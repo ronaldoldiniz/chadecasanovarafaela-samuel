@@ -1,340 +1,335 @@
 /* ============================================================================
-   Estilos da Lista de Presentes e Meus Presentes
+   Lista de Presentes (E-commerce Editorial) e Meus Presentes
    ============================================================================ */
 
-.page-hero {
-  background: linear-gradient(180deg, var(--cor-bege) 0%, var(--cor-offwhite) 100%);
-  padding: 2rem 0 1.5rem;
-  border-bottom: 1px solid var(--cor-bege-borda);
+.catalog-header {
+  padding: var(--space-8) 0 var(--space-5);
+  background: var(--color-white);
+  border-bottom: 1px solid var(--color-border);
 }
 
-.page-hero-inner {
+.catalog-header-top {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: var(--space-3);
 }
 
-.page-hero h1 {
-  font-size: clamp(1.9rem, 5vw, 2.75rem);
-  font-weight: 600;
+.catalog-header h1 {
+  font-size: var(--text-3xl);
+  color: var(--color-forest);
 }
 
-.page-hero p {
-  color: var(--cor-marrom-suave);
-  font-size: 0.92rem;
+.catalog-header p {
+  font-size: var(--text-sm);
+  color: var(--color-graphite-muted);
   max-width: 42rem;
 }
 
-.page-hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.65rem;
-}
-
-/* Barra de pesquisa e filtros */
-.filters-panel {
-  margin-top: 1.5rem;
-  background: var(--cor-bege);
-  border: 1px solid var(--cor-bege-borda);
-  border-radius: var(--radius-lg);
-  padding: 1rem;
+/* Barra de Busca e Filtros */
+.catalog-toolbar {
+  margin-top: var(--space-5);
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
+  gap: var(--space-3);
 }
 
-.filters-top {
+.toolbar-search-row {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
 
-.search-wrap {
+.search-field {
   position: relative;
 }
 
-.search-wrap svg {
+.search-field svg {
   position: absolute;
   left: 0.95rem;
   top: 50%;
   transform: translateY(-50%);
-  width: 1rem;
-  height: 1rem;
-  color: var(--cor-marrom-claro);
+  width: 18px;
+  height: 18px;
+  color: var(--color-graphite-subtle);
   pointer-events: none;
 }
 
-.search-wrap .form-control {
-  padding-left: 2.55rem;
+.search-field .form-control {
+  padding-left: 2.65rem;
   border-radius: var(--radius-pill);
+  background: var(--color-offwhite);
 }
 
-.filters-controls {
+.toolbar-selects {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-2);
+}
+
+.toolbar-secondary {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem;
+  justify-content: space-between;
+  gap: var(--space-3);
 }
 
-.checkbox-pill {
+.toggle-chip {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.55rem 0.95rem;
+  padding: 0.5rem 0.95rem;
   border-radius: var(--radius-pill);
-  background: var(--cor-branco);
-  border: 1px solid var(--cor-bege-borda);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-offwhite);
   font-size: 0.82rem;
   font-weight: 500;
+  color: var(--color-graphite);
   cursor: pointer;
 }
 
-.checkbox-pill input {
-  width: 1rem;
-  height: 1rem;
-  accent-color: var(--cor-salvia-escuro);
+.toggle-chip input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--color-forest);
 }
 
-.category-chips {
+.category-pills {
   display: flex;
-  gap: 0.5rem;
+  gap: var(--space-2);
   overflow-x: auto;
-  padding-bottom: 0.25rem;
-  scrollbar-width: thin;
+  padding: var(--space-1) 0 var(--space-2);
+  scrollbar-width: none;
 }
 
-.category-chip {
+.category-pills::-webkit-scrollbar {
+  display: none;
+}
+
+.category-pill {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
   flex-shrink: 0;
-  min-height: 2.4rem;
+  min-height: 38px;
   padding: 0.4rem 0.95rem;
   border-radius: var(--radius-pill);
-  border: 1px solid var(--cor-bege-borda);
-  background: var(--cor-branco);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-white);
   font-size: 0.82rem;
   font-weight: 500;
-  color: var(--cor-marrom-suave);
+  color: var(--color-graphite-muted);
   cursor: pointer;
-  transition: all var(--transicao);
+  transition: all var(--duration-fast) var(--ease-standard);
 }
 
-.category-chip svg {
-  width: 0.95rem;
-  height: 0.95rem;
-  color: var(--cor-salvia-escuro);
+.category-pill:hover {
+  border-color: var(--color-forest);
+  color: var(--color-forest);
 }
 
-.category-chip:hover {
-  border-color: var(--cor-salvia);
-  color: var(--cor-marrom);
+.category-pill.is-active {
+  background: var(--color-forest);
+  border-color: var(--color-forest);
+  color: var(--color-white);
 }
 
-.category-chip.is-active {
-  background: var(--cor-marrom);
-  border-color: var(--cor-marrom);
-  color: var(--cor-offwhite);
-}
-
-.category-chip.is-active svg {
-  color: var(--cor-bege);
-}
-
-.results-bar {
+.catalog-meta-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
-  margin: 1.25rem 0 1rem;
+  gap: var(--space-2);
+  padding: var(--space-5) 0 var(--space-4);
   font-size: 0.84rem;
-  color: var(--cor-marrom-suave);
+  color: var(--color-graphite-muted);
 }
 
-.realtime-pill {
+.live-indicator {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.45rem;
   font-size: 0.76rem;
-  color: var(--cor-salvia-escuro);
-  background: var(--cor-salvia-suave);
+  font-weight: 600;
+  color: var(--color-forest);
+  background: var(--color-forest-soft);
   padding: 0.3rem 0.75rem;
   border-radius: var(--radius-pill);
-  font-weight: 500;
 }
 
-.realtime-dot {
-  width: 0.45rem;
-  height: 0.45rem;
+.live-dot {
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: var(--cor-sucesso);
+  background: var(--color-success);
 }
 
-/* Grid de Cards de Presentes */
-.gifts-grid {
+/* ============================================================================
+   Grid de Produtos (E-commerce Premium)
+   ============================================================================ */
+.products-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 1.15rem;
-  padding-bottom: 2.5rem;
+  gap: var(--space-4);
+  padding-bottom: var(--space-10);
 }
 
-.gift-card {
+.product-card {
   display: flex;
   flex-direction: column;
   height: 100%;
-  background: var(--cor-branco);
-  border: 1px solid var(--cor-bege-borda);
-  border-radius: var(--radius-md);
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
   overflow: hidden;
-  box-shadow: var(--sombra-card);
-  transition: transform var(--transicao), box-shadow var(--transicao), border-color var(--transicao);
+  transition: transform var(--duration-base) var(--ease-standard),
+    box-shadow var(--duration-base) var(--ease-standard),
+    border-color var(--duration-base) var(--ease-standard);
 }
 
-.gift-card:hover:not(.is-unavailable) {
-  transform: translateY(-2px);
-  border-color: rgba(138, 154, 134, 0.6);
-  box-shadow: var(--sombra-elevada);
+.product-card:hover:not(.is-unavailable) {
+  transform: translateY(-3px);
+  border-color: var(--color-champagne);
+  box-shadow: var(--shadow-md);
 }
 
-.gift-card.is-unavailable {
-  opacity: 0.86;
-  background: #FAF8F4;
+.product-card.is-unavailable {
+  background: #F5F3EE;
+  border-color: var(--color-border);
 }
 
-.gift-card-media {
+.product-media {
   position: relative;
   aspect-ratio: 4 / 3;
-  background: var(--cor-bege);
+  background: var(--color-surface-muted);
   overflow: hidden;
 }
 
-.gift-card-media img {
+.product-media img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.45s ease;
+  transition: transform var(--duration-slow) var(--ease-standard);
 }
 
-.gift-card:hover:not(.is-unavailable) .gift-card-media img {
+.product-card:hover:not(.is-unavailable) .product-media img {
   transform: scale(1.04);
 }
 
-.gift-card.is-unavailable .gift-card-media img {
-  filter: grayscale(40%);
+.product-card.is-unavailable .product-media img {
+  filter: grayscale(68%) contrast(0.94);
 }
 
-.gift-card-category {
+.product-status-badge {
   position: absolute;
   top: 0.65rem;
   left: 0.65rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0.28rem 0.65rem;
-  border-radius: var(--radius-pill);
-  background: rgba(253, 251, 247, 0.92);
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--cor-marrom);
-  backdrop-filter: blur(4px);
+  backdrop-filter: blur(6px);
 }
 
-.gift-card-status {
-  position: absolute;
-  top: 0.65rem;
-  right: 0.65rem;
-}
-
-.gift-card-body {
+.product-body {
   display: flex;
   flex-direction: column;
   flex: 1;
-  padding: 1.05rem;
+  padding: var(--space-4);
+  gap: 0.35rem;
 }
 
-.gift-card-title {
-  font-size: 1.25rem;
+.product-category {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-sage-dark);
+}
+
+.product-title {
+  font-family: var(--font-sans);
+  font-size: 0.98rem;
   font-weight: 600;
-  color: var(--cor-marrom);
+  color: var(--color-graphite);
+  line-height: 1.3;
 }
 
-.gift-card-desc {
-  margin-top: 0.45rem;
-  font-size: 0.83rem;
-  color: var(--cor-marrom-suave);
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+.product-availability {
+  font-size: 0.78rem;
+  color: var(--color-graphite-muted);
 }
 
-.gift-card-meta {
+.product-price {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-forest);
+  margin-top: 0.15rem;
+}
+
+.product-actions {
+  margin-top: auto;
+  padding-top: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.product-ref-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--color-graphite-muted);
+  padding: 0.3rem 0.5rem;
+  border-radius: var(--radius-sm);
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.product-ref-link:hover {
+  color: var(--color-forest);
+}
+
+.product-ref-link svg {
+  width: 13px;
+  height: 13px;
+}
+
+.product-chosen-btn {
+  background: var(--color-unavailable-bg);
+  color: var(--color-unavailable);
+  border-color: transparent;
+}
+
+/* Preview do item dentro do modal de reserva */
+.modal-product-summary {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  margin-top: 0.9rem;
-  padding: 0.55rem 0.75rem;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-offwhite);
+  border: 1px solid var(--color-border);
+  margin-bottom: var(--space-4);
+}
+
+.modal-product-summary img {
+  width: 68px;
+  height: 68px;
   border-radius: var(--radius-sm);
-  background: var(--cor-bege);
-  font-size: 0.78rem;
-  color: var(--cor-marrom-suave);
+  object-fit: cover;
+  flex-shrink: 0;
 }
 
-.gift-card-meta strong {
-  color: var(--cor-marrom);
-}
-
-.gift-card-price {
-  margin-top: 0.65rem;
-  font-size: 0.82rem;
+.modal-product-summary h3 {
+  font-family: var(--font-sans);
+  font-size: 1rem;
   font-weight: 600;
-  color: var(--cor-terracota-escuro);
 }
 
-.gift-card-footer {
-  margin-top: auto;
-  padding-top: 0.95rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.gift-chosen-note {
-  text-align: center;
-  font-size: 0.78rem;
-  color: var(--cor-indisponivel);
-  font-weight: 500;
-}
-
-/* Destaque Presente Livre */
-.custom-gift-banner {
-  margin: 0.5rem 0 3rem;
-  padding: 1.75rem 1.4rem;
-  border-radius: var(--radius-lg);
-  background: linear-gradient(135deg, var(--cor-bege) 0%, var(--cor-terracota-suave) 100%);
-  border: 1px solid rgba(201, 137, 112, 0.35);
-  display: flex;
-  flex-direction: column;
-  gap: 1.15rem;
-}
-
-.custom-gift-banner h2 {
-  font-size: 1.65rem;
-}
-
-.custom-gift-banner p {
-  font-size: 0.88rem;
-  color: var(--cor-marrom-suave);
-  margin-top: 0.35rem;
-}
-
-/* Alerta de duplicidades no modal de presente livre */
+/* Alerta de duplicidade */
 .duplicate-list {
   list-style: none;
   padding: 0;
-  margin: 0.6rem 0 0;
+  margin: 0.55rem 0 0;
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
@@ -347,109 +342,128 @@
   gap: 0.5rem;
   background: rgba(255, 255, 255, 0.85);
   padding: 0.45rem 0.65rem;
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   font-size: 0.8rem;
 }
 
-/* Resumo do item dentro do modal de reserva */
-.modal-gift-preview {
-  display: flex;
-  gap: 0.9rem;
-  align-items: center;
-  padding: 0.85rem;
-  border-radius: var(--radius-md);
-  background: var(--cor-bege);
-  border: 1px solid var(--cor-bege-borda);
-  margin-bottom: 1rem;
-}
-
-.modal-gift-preview img {
-  width: 4.5rem;
-  height: 4.5rem;
-  border-radius: var(--radius-sm);
-  object-fit: cover;
-  flex-shrink: 0;
-}
-
-/* Estado vazio */
+/* Estado vazio elegante */
 .empty-state {
   text-align: center;
-  padding: 3rem 1.5rem;
-  background: var(--cor-bege);
-  border: 1px solid var(--cor-bege-borda);
-  border-radius: var(--radius-lg);
-  margin: 1rem 0 2.5rem;
+  padding: var(--space-12) var(--space-6);
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  margin: var(--space-4) 0 var(--space-10);
+}
+
+.empty-state-icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--color-forest-soft);
+  color: var(--color-forest);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .empty-state h3 {
-  font-size: 1.5rem;
-  margin-top: 0.75rem;
+  font-size: 1.55rem;
+  color: var(--color-forest);
 }
 
 .empty-state p {
-  font-size: 0.88rem;
-  color: var(--cor-marrom-suave);
+  margin: var(--space-2) auto var(--space-5);
   max-width: 28rem;
-  margin: 0.4rem auto 1.25rem;
+  font-size: 0.88rem;
+  color: var(--color-graphite-muted);
 }
 
-/* Página Meus Presentes */
-.my-gifts-section {
-  padding: 2rem 0 3.5rem;
+/* ============================================================================
+   Página Meus Presentes (Tracking elegante sem linguagem comercial)
+   ============================================================================ */
+.my-gifts-wrap {
+  padding: var(--space-6) 0 var(--space-12);
 }
 
-.my-gifts-list {
+.my-gifts-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 1rem;
-  margin-top: 1.25rem;
+  gap: var(--space-4);
+  margin-top: var(--space-5);
 }
 
-.reservation-item-card {
-  background: var(--cor-branco);
-  border: 1px solid var(--cor-bege-borda);
-  border-radius: var(--radius-md);
-  padding: 1.25rem;
-  box-shadow: var(--sombra-card);
+.choice-card {
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-xs);
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  transition: box-shadow var(--duration-base) var(--ease-standard);
+}
+
+.choice-card:hover {
+  box-shadow: var(--shadow-sm);
+}
+
+.choice-card-media {
+  background: var(--color-surface-muted);
+  height: 100%;
+  min-height: 120px;
+}
+
+.choice-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.choice-card-body {
+  padding: var(--space-4);
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
+  gap: 0.45rem;
+  min-width: 0;
 }
 
-.reservation-item-top {
+.choice-card-top {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: var(--space-2);
+  flex-wrap: wrap;
 }
 
-.reservation-meta-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.6rem;
-  font-size: 0.82rem;
-  padding: 0.75rem;
-  border-radius: var(--radius-sm);
-  background: var(--cor-bege);
+.choice-card-title {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-graphite);
 }
 
-.reservation-meta-grid span {
-  display: block;
-  font-size: 0.72rem;
-  color: var(--cor-marrom-suave);
-}
-
-.reservation-message {
-  font-size: 0.84rem;
-  font-style: italic;
-  color: var(--cor-marrom-suave);
-  border-left: 3px solid var(--cor-terracota);
-  padding-left: 0.75rem;
-}
-
-.disclaimer-note {
-  margin-top: 1.25rem;
+.choice-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
   font-size: 0.8rem;
-  color: var(--cor-marrom-suave);
-  text-align: center;
+  color: var(--color-graphite-muted);
+}
+
+.choice-message {
+  font-size: 0.82rem;
+  font-style: italic;
+  color: var(--color-graphite-muted);
+  padding-left: 0.7rem;
+  border-left: 2px solid var(--color-terracotta);
+}
+
+.choice-card-footer {
+  margin-top: auto;
+  padding-top: var(--space-2);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
 }
