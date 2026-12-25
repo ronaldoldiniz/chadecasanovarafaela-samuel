@@ -83,8 +83,8 @@ function renderizarGraficoRosca(kpis) {
             kpis.totalUnidadesReservadas,
             kpis.totalUnidadesRecebidas,
           ],
-          backgroundColor: ['#E4D8C7', '#8A9A86', '#C98970'],
-          borderColor: '#FDFBF7',
+          backgroundColor: ['#D8C6A6', '#243F35', '#C98970'],
+          borderColor: '#FFFFFF',
           borderWidth: 3,
         },
       ],
@@ -92,11 +92,11 @@ function renderizarGraficoRosca(kpis) {
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      cutout: '62%',
+      cutout: '64%',
       plugins: {
         legend: {
           position: 'bottom',
-          labels: { color: '#5C4B42', font: { family: 'Poppins', size: 12 } },
+          labels: { color: '#292D2B', font: { family: 'Manrope', size: 12 } },
         },
       },
     },
@@ -129,21 +129,21 @@ function renderizarGraficoCategorias(categorias, presentes) {
       labels,
       datasets: [
         { label: 'Recebidas', data: recebidas, backgroundColor: '#C98970' },
-        { label: 'Reservadas', data: reservadas, backgroundColor: '#8A9A86' },
-        { label: 'Disponíveis', data: disponiveis, backgroundColor: '#E4D8C7' },
+        { label: 'Reservadas', data: reservadas, backgroundColor: '#243F35' },
+        { label: 'Disponíveis', data: disponiveis, backgroundColor: '#D8C6A6' },
       ],
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
       scales: {
-        x: { stacked: true, ticks: { color: '#5C4B42', font: { size: 11 } } },
-        y: { stacked: true, beginAtZero: true, ticks: { precision: 0, color: '#7B695F' } },
+        x: { stacked: true, ticks: { color: '#292D2B', font: { size: 11 } } },
+        y: { stacked: true, beginAtZero: true, ticks: { precision: 0, color: '#585F5B' } },
       },
       plugins: {
         legend: {
           position: 'bottom',
-          labels: { color: '#5C4B42', font: { family: 'Poppins', size: 12 } },
+          labels: { color: '#292D2B', font: { family: 'Manrope', size: 12 } },
         },
       },
     },
@@ -175,8 +175,8 @@ function renderizarGraficoEvolucao(reservas) {
         {
           label: 'Unidades reservadas por dia',
           data: valores,
-          borderColor: '#8A9A86',
-          backgroundColor: 'rgba(138, 154, 134, 0.2)',
+          borderColor: '#243F35',
+          backgroundColor: 'rgba(36, 63, 53, 0.14)',
           fill: true,
           tension: 0.3,
           pointBackgroundColor: '#C98970',
@@ -188,8 +188,8 @@ function renderizarGraficoEvolucao(reservas) {
       responsive: true,
       maintainAspectRatio: false,
       scales: {
-        y: { beginAtZero: true, ticks: { precision: 0, color: '#7B695F' } },
-        x: { ticks: { color: '#5C4B42', font: { size: 11 } } },
+        y: { beginAtZero: true, ticks: { precision: 0, color: '#585F5B' } },
+        x: { ticks: { color: '#292D2B', font: { size: 11 } } },
       },
       plugins: {
         legend: { display: false },
@@ -242,3 +242,4 @@ function renderizarReservasRecentes(reservas, presentes) {
     );
   }
 }
+

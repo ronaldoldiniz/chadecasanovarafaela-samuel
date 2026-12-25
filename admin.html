@@ -3,15 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Área Administrativa | Chá de Casa Nova — Rafaela &amp; Samuel</title>
+    <title>Área Administrativa — Rafaela &amp; Samuel</title>
     <meta name="robots" content="noindex, nofollow" />
-    <meta name="theme-color" content="#8A9A86" />
+    <meta name="theme-color" content="#243F35" />
     <link rel="icon" type="image/svg+xml" href="./assets/icons/favicon.svg" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Poppins:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
 
@@ -20,20 +20,19 @@
     <link rel="stylesheet" href="./assets/css/admin.css" />
     <link rel="stylesheet" href="./assets/css/responsive.css" />
   </head>
-  <body>
+  <body class="admin-page no-bottom-nav">
     <!-- Tela de Login Administrativa -->
     <section id="admin-login-view" class="admin-login-screen" aria-labelledby="admin-login-title">
       <div class="admin-login-card">
         <div class="admin-login-head">
-          <img src="./assets/icons/favicon.svg" alt="" width="56" height="56" />
-          <span class="badge badge-recebido">Acesso Restrito</span>
-          <h1 id="admin-login-title" style="margin-top: 0.6rem;">Painel de Rafaela &amp; Samuel</h1>
+          <div class="admin-login-mark" aria-hidden="true">R&amp;S</div>
+          <span class="badge badge-recebido">Acesso Administrativo</span>
+          <h1 id="admin-login-title" style="margin-top: 0.65rem;">Rafaela &amp; Samuel</h1>
           <p>Entre com seu e-mail e senha autorizados no Firebase Authentication.</p>
         </div>
 
-        <div id="firebase-config-banner" class="config-banner hidden" role="status">
+        <div id="firebase-config-banner" class="alert alert-warning hidden" style="margin-bottom: 1rem;" role="status">
           <strong>Firebase não configurado</strong>
-          Preencha <code>assets/js/firebase-config.js</code> antes de realizar o login.
         </div>
 
         <div id="admin-login-error" class="alert alert-error hidden" style="margin-bottom: 1rem;" role="alert"></div>
@@ -62,23 +61,18 @@
                 autocomplete="current-password"
                 placeholder="••••••••"
               />
-              <button
-                id="btn-toggle-password"
-                type="button"
-                class="password-toggle"
-                aria-label="Mostrar senha"
-              >
+              <button id="btn-toggle-password" type="button" class="password-toggle" aria-label="Mostrar senha">
                 <i data-lucide="eye" aria-hidden="true"></i>
               </button>
             </div>
           </div>
 
           <button id="btn-admin-login" type="submit" class="btn btn-primary btn-block">
-            Entrar na área administrativa
+            Entrar no painel
           </button>
         </form>
 
-        <div style="margin-top: 1rem; display: flex; flex-direction: column; gap: 0.5rem; align-items: center;">
+        <div style="margin-top: 1.15rem; display: flex; flex-direction: column; gap: 0.4rem; align-items: center;">
           <button id="btn-forgot-password" type="button" class="btn btn-ghost btn-sm">
             Esqueci minha senha
           </button>
@@ -90,71 +84,85 @@
       </div>
     </section>
 
-    <!-- Painel Administrativo Autenticado -->
-    <div id="admin-app-view" class="admin-shell hidden">
-      <header class="admin-topbar">
-        <div class="container">
-          <div class="admin-topbar-inner">
-            <div class="brand-link">
-              <img src="./assets/icons/favicon.svg" alt="" class="brand-icon" width="38" height="38" />
-              <div class="brand-text">
-                <span class="brand-names">Painel • Rafaela &amp; Samuel</span>
-                <span id="admin-user-name" class="brand-sub">Administrador</span>
-              </div>
-            </div>
+    <!-- Painel Administrativo Autenticado (Sidebar Verde Profundo + Conteúdo Claro) -->
+    <div id="admin-app-view" class="admin-layout hidden">
+      <div id="admin-sidebar-backdrop" class="admin-sidebar-backdrop" aria-hidden="true"></div>
 
-            <div class="admin-toolbar">
-              <a href="./index.html" class="btn btn-secondary btn-sm">
-                <i data-lucide="external-link" aria-hidden="true"></i>
-                Ver site
-              </a>
-              <button id="btn-admin-logout" type="button" class="btn btn-danger-outline btn-sm">
-                <i data-lucide="log-out" aria-hidden="true"></i>
-                Sair
-              </button>
-            </div>
+      <aside id="admin-sidebar" class="admin-sidebar" aria-label="Menu administrativo">
+        <div class="admin-sidebar-brand">
+          <div>
+            <p class="admin-sidebar-title">Rafaela &amp; Samuel</p>
+            <p class="admin-sidebar-sub">Gestão do Evento</p>
+          </div>
+          <button id="admin-sidebar-close" type="button" class="admin-sidebar-close" aria-label="Fechar menu">
+            <i data-lucide="x" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <nav class="admin-nav-list">
+          <button type="button" class="admin-tab-btn is-active" data-admin-tab="dashboard" data-tab-label="Dashboard">
+            <i data-lucide="bar-chart-3" aria-hidden="true"></i>Dashboard
+          </button>
+          <button type="button" class="admin-tab-btn" data-admin-tab="presentes" data-tab-label="Presentes">
+            <i data-lucide="gift" aria-hidden="true"></i>Presentes
+          </button>
+          <button type="button" class="admin-tab-btn" data-admin-tab="categorias" data-tab-label="Categorias">
+            <i data-lucide="folder-kanban" aria-hidden="true"></i>Categorias
+          </button>
+          <button type="button" class="admin-tab-btn" data-admin-tab="reservas" data-tab-label="Reservas">
+            <i data-lucide="clipboard-list" aria-hidden="true"></i>Reservas
+          </button>
+          <button type="button" class="admin-tab-btn" data-admin-tab="livres" data-tab-label="Presentes livres">
+            <i data-lucide="sparkles" aria-hidden="true"></i>Presentes livres
+          </button>
+          <button type="button" class="admin-tab-btn" data-admin-tab="mensagens" data-tab-label="Mensagens">
+            <i data-lucide="message-square-heart" aria-hidden="true"></i>Mensagens
+          </button>
+          <button type="button" class="admin-tab-btn" data-admin-tab="configuracoes" data-tab-label="Configurações">
+            <i data-lucide="settings" aria-hidden="true"></i>Configurações
+          </button>
+        </nav>
+
+        <div class="admin-sidebar-footer">
+          <a href="./index.html" class="admin-sidebar-link">
+            <i data-lucide="external-link" aria-hidden="true"></i>
+            Ver site público
+          </a>
+          <button id="btn-admin-logout" type="button" class="admin-sidebar-link">
+            <i data-lucide="log-out" aria-hidden="true"></i>
+            Sair
+          </button>
+        </div>
+      </aside>
+
+      <div class="admin-content-shell">
+        <header class="admin-topbar">
+          <div class="admin-topbar-left">
+            <button id="admin-menu-btn" type="button" class="admin-menu-btn" aria-label="Abrir menu lateral">
+              <i data-lucide="menu" aria-hidden="true"></i>
+            </button>
+            <h1 id="admin-topbar-title" class="admin-topbar-title">Dashboard</h1>
           </div>
 
-          <nav class="admin-nav" aria-label="Menu administrativo">
-            <button type="button" class="admin-tab-btn is-active" data-admin-tab="dashboard">
-              <i data-lucide="bar-chart-3" aria-hidden="true"></i>Dashboard
-            </button>
-            <button type="button" class="admin-tab-btn" data-admin-tab="presentes">
-              <i data-lucide="gift" aria-hidden="true"></i>Presentes
-            </button>
-            <button type="button" class="admin-tab-btn" data-admin-tab="categorias">
-              <i data-lucide="folder-kanban" aria-hidden="true"></i>Categorias
-            </button>
-            <button type="button" class="admin-tab-btn" data-admin-tab="reservas">
-              <i data-lucide="clipboard-list" aria-hidden="true"></i>Reservas
-            </button>
-            <button type="button" class="admin-tab-btn" data-admin-tab="livres">
-              <i data-lucide="sparkles" aria-hidden="true"></i>Presentes livres
-            </button>
-            <button type="button" class="admin-tab-btn" data-admin-tab="mensagens">
-              <i data-lucide="message-square-heart" aria-hidden="true"></i>Mensagens
-            </button>
-            <button type="button" class="admin-tab-btn" data-admin-tab="configuracoes">
-              <i data-lucide="settings" aria-hidden="true"></i>Configurações
-            </button>
-          </nav>
-        </div>
-      </header>
+          <span class="admin-user-pill">
+            <i data-lucide="user-check" style="width: 15px; height: 15px;" aria-hidden="true"></i>
+            <span id="admin-user-name">Administrador</span>
+          </span>
+        </header>
 
-      <main class="admin-main">
-        <div class="container">
+        <main class="admin-main">
           <!-- ABA 1: DASHBOARD -->
           <section data-admin-panel="dashboard">
             <div class="admin-section-head">
               <div>
-                <h2>Dashboard do Evento</h2>
+                <h2>Visão Geral do Evento</h2>
                 <p>Indicadores reais atualizados automaticamente pelo Cloud Firestore.</p>
               </div>
             </div>
 
             <div class="progress-card">
               <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; flex-wrap: wrap;">
-                <h3 style="font-size: 1.25rem;">Progresso Geral da Lista</h3>
+                <h3 style="font-family: var(--font-sans); font-size: 1rem; font-weight: 700;">Progresso da Lista</h3>
                 <span id="dashboard-progress-resumo" class="form-hint"></span>
               </div>
               <div class="progress-track">
@@ -165,7 +173,7 @@
             <div class="kpi-grid">
               <div class="kpi-card">
                 <div id="kpi-tipos" class="kpi-value">0</div>
-                <div class="kpi-label">Tipos de presentes cadastrados</div>
+                <div class="kpi-label">Tipos de presentes</div>
               </div>
               <div class="kpi-card">
                 <div id="kpi-desejadas" class="kpi-value">0</div>
@@ -177,7 +185,7 @@
               </div>
               <div class="kpi-card">
                 <div id="kpi-reservadas" class="kpi-value">0</div>
-                <div class="kpi-label">Reservadas (não recebidas)</div>
+                <div class="kpi-label">Reservadas (aguardando)</div>
               </div>
               <div class="kpi-card">
                 <div id="kpi-recebidas" class="kpi-value">0</div>
@@ -189,11 +197,11 @@
               </div>
               <div class="kpi-card">
                 <div id="kpi-sessoes" class="kpi-value">0</div>
-                <div class="kpi-label">Sessões de convidados com escolhas</div>
+                <div class="kpi-label">Sessões com escolhas</div>
               </div>
               <div class="kpi-card">
                 <div id="kpi-pct-comprometido" class="kpi-value">0%</div>
-                <div class="kpi-label">Comprometido (reservado + recebido)</div>
+                <div class="kpi-label">Lista comprometida</div>
               </div>
               <div class="kpi-card">
                 <div id="kpi-pct-recebido" class="kpi-value">0%</div>
@@ -204,7 +212,7 @@
             <div class="charts-grid">
               <div class="chart-card">
                 <h3>Status das Unidades</h3>
-                <p class="chart-sub">Distribuição entre disponíveis, reservadas e recebidas</p>
+                <p class="chart-sub">Disponíveis, reservadas e recebidas</p>
                 <div class="chart-canvas-box">
                   <canvas id="chart-status-unidades"></canvas>
                 </div>
@@ -212,24 +220,24 @@
 
               <div class="chart-card">
                 <h3>Presentes por Categoria</h3>
-                <p class="chart-sub">Comparativo de unidades por ambiente da casa</p>
+                <p class="chart-sub">Distribuição de unidades por ambiente</p>
                 <div class="chart-canvas-box">
                   <canvas id="chart-categorias"></canvas>
                 </div>
               </div>
             </div>
 
-            <div class="chart-card" style="margin-bottom: 1.25rem;">
+            <div class="chart-card" style="margin-bottom: var(--space-5);">
               <h3>Evolução das Reservas por Data</h3>
-              <p class="chart-sub">Unidades escolhidas ao longo dos dias</p>
+              <p class="chart-sub">Unidades escolhidas ao longo do período</p>
               <div class="chart-canvas-box">
                 <canvas id="chart-evolucao"></canvas>
               </div>
             </div>
 
             <div class="table-card">
-              <div style="padding: 1rem 1.15rem; border-bottom: 1px solid var(--cor-bege-borda);">
-                <h3 style="font-size: 1.2rem;">Reservas Mais Recentes</h3>
+              <div style="padding: 1rem 1.15rem; border-bottom: 1px solid var(--color-border);">
+                <h3 style="font-family: var(--font-sans); font-size: 0.98rem; font-weight: 700;">Reservas Mais Recentes</h3>
               </div>
               <div class="table-scroll">
                 <table class="admin-table">
@@ -267,7 +275,7 @@
               </div>
             </div>
 
-            <div class="form-row" style="margin-bottom: 1rem;">
+            <div class="form-row" style="margin-bottom: var(--space-4);">
               <input id="admin-presentes-search" type="search" class="form-control" placeholder="Pesquisar presente..." />
               <select id="admin-presentes-cat-filter" class="form-control"></select>
             </div>
@@ -298,7 +306,7 @@
             <div class="admin-section-head">
               <div>
                 <h2>Categorias</h2>
-                <p>Organize os ambientes exibidos na lista pública de presentes.</p>
+                <p>Organize os ambientes exibidos na lista pública.</p>
               </div>
               <button id="btn-nova-categoria" type="button" class="btn btn-primary btn-sm">
                 <i data-lucide="plus" aria-hidden="true"></i>
@@ -313,7 +321,7 @@
             <div class="admin-section-head">
               <div>
                 <h2>Reservas da Lista</h2>
-                <p>Consulte quem escolheu cada item, registre recebimentos ou cancele reservas.</p>
+                <p>Consulte os convidados responsáveis, confirme recebimentos ou cancele reservas.</p>
               </div>
               <button id="btn-export-reservas" type="button" class="btn btn-secondary btn-sm">
                 <i data-lucide="download" aria-hidden="true"></i>
@@ -321,21 +329,21 @@
               </button>
             </div>
 
-            <div class="filters-top" style="margin-bottom: 1rem;">
+            <div class="form-row" style="margin-bottom: var(--space-3);">
               <input id="admin-reservas-search" type="search" class="form-control" placeholder="Pesquisar convidado ou presente..." />
               <select id="admin-reservas-cat-filter" class="form-control"></select>
-              <div class="form-row">
-                <select id="admin-reservas-status-filter" class="form-control">
-                  <option value="todos">Todos os status</option>
-                  <option value="reservado">Reservado</option>
-                  <option value="recebido">Recebido</option>
-                  <option value="cancelado">Cancelado</option>
-                </select>
-                <select id="admin-reservas-sort" class="form-control">
-                  <option value="desc">Mais recentes</option>
-                  <option value="asc">Mais antigas</option>
-                </select>
-              </div>
+            </div>
+            <div class="form-row" style="margin-bottom: var(--space-4);">
+              <select id="admin-reservas-status-filter" class="form-control">
+                <option value="todos">Todos os status</option>
+                <option value="reservado">Reservado</option>
+                <option value="recebido">Recebido</option>
+                <option value="cancelado">Cancelado</option>
+              </select>
+              <select id="admin-reservas-sort" class="form-control">
+                <option value="desc">Mais recentes</option>
+                <option value="asc">Mais antigas</option>
+              </select>
             </div>
 
             <div class="table-card">
@@ -364,7 +372,7 @@
             <div class="admin-section-head">
               <div>
                 <h2>Presentes Livres</h2>
-                <p>Itens oferecidos pelos convidados fora da lista principal.</p>
+                <p>Itens cadastrados pelos convidados fora da lista principal.</p>
               </div>
               <button id="btn-export-livres" type="button" class="btn btn-secondary btn-sm">
                 <i data-lucide="download" aria-hidden="true"></i>
@@ -372,8 +380,8 @@
               </button>
             </div>
 
-            <div class="form-row" style="margin-bottom: 1rem;">
-              <input id="admin-livres-search" type="search" class="form-control" placeholder="Pesquisar convidado ou presente livre..." />
+            <div class="form-row" style="margin-bottom: var(--space-4);">
+              <input id="admin-livres-search" type="search" class="form-control" placeholder="Pesquisar convidado ou presente..." />
               <select id="admin-livres-status-filter" class="form-control">
                 <option value="todos">Todos os status</option>
                 <option value="reservado">Reservado</option>
@@ -407,7 +415,7 @@
             <div class="admin-section-head">
               <div>
                 <h2>Mensagens dos Convidados</h2>
-                <p>Todos os recados de carinho deixados para Rafaela &amp; Samuel.</p>
+                <p>Recados deixados para Rafaela &amp; Samuel.</p>
               </div>
             </div>
             <div id="admin-mensagens-grid" class="messages-grid"></div>
@@ -418,7 +426,7 @@
             <div class="admin-section-head">
               <div>
                 <h2>Configurações do Evento</h2>
-                <p>Todas as alterações refletem automaticamente na página pública.</p>
+                <p>Alterações refletem automaticamente na área pública.</p>
               </div>
             </div>
 
@@ -440,7 +448,7 @@
               </div>
 
               <div class="form-group">
-                <label for="cfg-mensagem" class="form-label">Mensagem de boas-vindas</label>
+                <label for="cfg-mensagem" class="form-label">Mensagem completa do casal</label>
                 <textarea id="cfg-mensagem" class="form-control" rows="5"></textarea>
               </div>
 
@@ -450,18 +458,18 @@
                   <input id="cfg-data" type="date" class="form-control" />
                 </div>
                 <div class="form-group">
-                  <label for="cfg-horario" class="form-label">Horário (24h, ex.: 15:00)</label>
+                  <label for="cfg-horario" class="form-label">Horário (24h)</label>
                   <input id="cfg-horario" type="time" class="form-control" />
                 </div>
               </div>
 
               <div class="form-row">
                 <div class="form-group">
-                  <label for="cfg-local" class="form-label">Local do evento</label>
-                  <input id="cfg-local" type="text" class="form-control" placeholder="Nome do espaço ou salão" />
+                  <label for="cfg-local" class="form-label">Local</label>
+                  <input id="cfg-local" type="text" class="form-control" placeholder="Nome do espaço" />
                 </div>
                 <div class="form-group">
-                  <label for="cfg-endereco" class="form-label">Endereço completo</label>
+                  <label for="cfg-endereco" class="form-label">Endereço</label>
                   <input id="cfg-endereco" type="text" class="form-control" placeholder="Rua, número, bairro, cidade" />
                 </div>
               </div>
@@ -472,31 +480,31 @@
                   <input id="cfg-maps" type="url" class="form-control" placeholder="https://maps.google.com/..." />
                 </div>
                 <div class="form-group">
-                  <label for="cfg-foto" class="form-label">Fotografia do casal (URL https:// ou ./assets/images/casal/...)</label>
-                  <input id="cfg-foto" type="text" class="form-control" placeholder="./assets/images/casal/foto-casal.jpg" />
+                  <label for="cfg-foto" class="form-label">Fotografia real do casal (URL https:// ou ./assets/images/casal/...)</label>
+                  <input id="cfg-foto" type="text" class="form-control" placeholder="Deixe vazio para usar o ambiente residencial editorial" />
                 </div>
               </div>
 
               <div class="form-group">
-                <label for="cfg-contato" class="form-label">Informações de contato para suporte aos convidados</label>
+                <label for="cfg-contato" class="form-label">Contato para suporte aos convidados</label>
                 <input id="cfg-contato" type="text" class="form-control" placeholder="Ex.: WhatsApp da Rafaela ou do Samuel" />
               </div>
 
               <div style="display: grid; gap: 0.65rem; margin: 1.25rem 0;">
                 <label class="switch-row">
-                  <span>Reservas habilitadas (permite que convidados escolham presentes)</span>
+                  <span>Reservas habilitadas</span>
                   <input id="cfg-reservas-habilitadas" type="checkbox" checked />
                 </label>
                 <label class="switch-row">
-                  <span>Exibir contagem regressiva na página inicial (requer data válida)</span>
+                  <span>Exibir contagem regressiva na página inicial</span>
                   <input id="cfg-contagem-regressiva" type="checkbox" />
                 </label>
                 <label class="switch-row">
-                  <span>Exibir preços estimados e filtro por faixa de preço</span>
+                  <span>Exibir preços estimados nos cards</span>
                   <input id="cfg-exibir-precos" type="checkbox" />
                 </label>
                 <label class="switch-row">
-                  <span>Exibir links de referência para compra nos cards</span>
+                  <span>Exibir links de referência para compra</span>
                   <input id="cfg-exibir-links" type="checkbox" checked />
                 </label>
               </div>
@@ -507,13 +515,14 @@
               </button>
             </form>
           </section>
-        </div>
-      </main>
+        </main>
+      </div>
     </div>
 
-    <!-- Modal: Criar / Editar Presente -->
+    <!-- Modais Administrativos -->
     <div id="modal-presente" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-presente-titulo">
       <div class="modal-dialog">
+        <div class="modal-sheet-handle" aria-hidden="true"></div>
         <div class="modal-header">
           <h2 id="modal-presente-titulo" class="modal-title">Cadastrar presente</h2>
           <button type="button" class="modal-close" data-modal-close aria-label="Fechar janela">
@@ -527,7 +536,6 @@
               <label for="form-presente-nome" class="form-label">Nome do presente *</label>
               <input id="form-presente-nome" type="text" class="form-control" required maxlength="140" />
             </div>
-
             <div class="form-row">
               <div class="form-group">
                 <label for="form-presente-categoria" class="form-label">Categoria *</label>
@@ -538,38 +546,32 @@
                 <input id="form-presente-qtd" type="number" min="1" max="500" class="form-control" required />
               </div>
             </div>
-
             <div class="form-group">
               <label for="form-presente-descricao" class="form-label">Descrição</label>
               <textarea id="form-presente-descricao" class="form-control" maxlength="600"></textarea>
             </div>
-
             <div class="form-group">
-              <label for="form-presente-imagem" class="form-label">Imagem (caminho relativo ./assets/... ou URL https://)</label>
-              <input id="form-presente-imagem" type="text" class="form-control" placeholder="./assets/images/presentes/..." />
+              <label for="form-presente-imagem" class="form-label">Fotografia (./assets/... ou https://)</label>
+              <input id="form-presente-imagem" type="text" class="form-control" placeholder="Opcional — usa foto editorial da categoria por padrão" />
             </div>
-
             <div class="form-row">
               <div class="form-group">
-                <label for="form-presente-preco" class="form-label">Preço estimado em R$ (opcional)</label>
-                <input id="form-presente-preco" type="number" step="0.01" min="0" class="form-control" placeholder="Ex.: 199.90" />
+                <label for="form-presente-preco" class="form-label">Preço estimado R$ (opcional)</label>
+                <input id="form-presente-preco" type="number" step="0.01" min="0" class="form-control" />
               </div>
               <div class="form-group">
-                <label for="form-presente-ordem" class="form-label">Ordem de exibição</label>
+                <label for="form-presente-ordem" class="form-label">Ordem</label>
                 <input id="form-presente-ordem" type="number" class="form-control" value="1" />
               </div>
             </div>
-
             <div class="form-group">
-              <label for="form-presente-link" class="form-label">Link de referência (https://, opcional)</label>
-              <input id="form-presente-link" type="url" class="form-control" placeholder="https://..." />
+              <label for="form-presente-link" class="form-label">Link de compra (https://, opcional)</label>
+              <input id="form-presente-link" type="url" class="form-control" />
             </div>
-
             <label class="switch-row" style="margin-bottom: 1rem;">
-              <span>Presente ativo na lista pública</span>
+              <span>Ativo na lista pública</span>
               <input id="form-presente-ativo" type="checkbox" checked />
             </label>
-
             <div class="modal-actions">
               <button type="button" class="btn btn-secondary" data-modal-close>Cancelar</button>
               <button type="submit" class="btn btn-primary">Salvar presente</button>
@@ -579,9 +581,9 @@
       </div>
     </div>
 
-    <!-- Modal: Criar / Editar Categoria -->
     <div id="modal-categoria" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-cat-titulo">
-      <div class="modal-dialog" style="max-width: 28rem;">
+      <div class="modal-dialog" style="max-width: 440px;">
+        <div class="modal-sheet-handle" aria-hidden="true"></div>
         <div class="modal-header">
           <h2 id="modal-cat-titulo" class="modal-title">Nova categoria</h2>
           <button type="button" class="modal-close" data-modal-close aria-label="Fechar janela">
@@ -610,16 +612,16 @@
             </label>
             <div class="modal-actions">
               <button type="button" class="btn btn-secondary" data-modal-close>Cancelar</button>
-              <button type="submit" class="btn btn-primary">Salvar categoria</button>
+              <button type="submit" class="btn btn-primary">Salvar</button>
             </div>
           </form>
         </div>
       </div>
     </div>
 
-    <!-- Modal: Responsáveis por um Presente -->
     <div id="modal-responsaveis" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-resp-title">
       <div class="modal-dialog">
+        <div class="modal-sheet-handle" aria-hidden="true"></div>
         <div class="modal-header">
           <h2 id="modal-resp-title" class="modal-title">Responsáveis</h2>
           <button type="button" class="modal-close" data-modal-close aria-label="Fechar janela">
@@ -640,4 +642,3 @@
     <script type="module" src="./assets/js/admin.js"></script>
   </body>
 </html>
-

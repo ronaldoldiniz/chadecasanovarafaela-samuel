@@ -93,14 +93,27 @@ function alternarTelas(autenticado) {
   }
 }
 
+function fecharSidebarMobile() {
+  document.getElementById('admin-sidebar')?.classList.remove('is-open');
+  document.getElementById('admin-sidebar-backdrop')?.classList.remove('is-open');
+}
+
 function selecionarAba(abaId) {
   estado.abaAtiva = abaId;
+  let rotuloAtivo = 'Dashboard';
   document.querySelectorAll('[data-admin-tab]').forEach((btn) => {
-    btn.classList.toggle('is-active', btn.dataset.adminTab === abaId);
+    const ativo = btn.dataset.adminTab === abaId;
+    btn.classList.toggle('is-active', ativo);
+    if (ativo && btn.dataset.tabLabel) rotuloAtivo = btn.dataset.tabLabel;
   });
   document.querySelectorAll('[data-admin-panel]').forEach((panel) => {
     panel.classList.toggle('hidden', panel.dataset.adminPanel !== abaId);
   });
+
+  const topbarTitle = document.getElementById('admin-topbar-title');
+  if (topbarTitle) topbarTitle.textContent = rotuloAtivo;
+
+  fecharSidebarMobile();
 
   if (abaId === 'dashboard') {
     renderizarDashboard(estado);
@@ -223,7 +236,7 @@ function renderizarAbaPresentes() {
     const temHistorico = estado.reservas.some((r) => r.presenteId === p.id);
 
     const img = el('img', {
-      src: resolverImagemPresente(p.imagemUrl),
+      src: resolverImagemPresente(p.imagemUrl, p.categoriaId),
       alt: p.nome,
       className: 'table-thumb',
       loading: 'lazy',
@@ -1114,10 +1127,17 @@ function vincularEventosAdmin() {
     });
   }
 
-  // Navegação por abas
+  // Navegação por abas + drawer lateral mobile
   document.querySelectorAll('[data-admin-tab]').forEach((btn) => {
     btn.addEventListener('click', () => selecionarAba(btn.dataset.adminTab));
   });
+
+  document.getElementById('admin-menu-btn')?.addEventListener('click', () => {
+    document.getElementById('admin-sidebar')?.classList.add('is-open');
+    document.getElementById('admin-sidebar-backdrop')?.classList.add('is-open');
+  });
+  document.getElementById('admin-sidebar-close')?.addEventListener('click', fecharSidebarMobile);
+  document.getElementById('admin-sidebar-backdrop')?.addEventListener('click', fecharSidebarMobile);
 
   // Botões de criação e importação inicial
   document.getElementById('btn-novo-presente')?.addEventListener('click', () => abrirModalPresente());

@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'cha-casa-nova-rs-v1.0.0';
+const CACHE_VERSION = 'cha-casa-nova-rs-v2.0.0';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 
 const PRECACHE_ASSETS = [
@@ -16,8 +16,15 @@ const PRECACHE_ASSETS = [
   './assets/icons/favicon.svg',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
-  './assets/images/presentes/presente-padrao.svg',
-  './assets/images/casal/placeholder-casal.svg',
+  './assets/images/backgrounds/hero-home.jpg',
+  './assets/images/categorias/cozinha.jpg',
+  './assets/images/categorias/quarto.jpg',
+  './assets/images/categorias/banheiro.jpg',
+  './assets/images/categorias/sala.jpg',
+  './assets/images/categorias/lavanderia.jpg',
+  './assets/images/categorias/organizacao.jpg',
+  './assets/images/categorias/decoracao.jpg',
+  './assets/images/categorias/eletrodomesticos.jpg',
 ];
 
 self.addEventListener('install', (event) => {
@@ -103,3 +110,4 @@ self.addEventListener('fetch', (event) => {
     );
   }
 });
+

@@ -357,11 +357,15 @@ describe('4. Integridade do catálogo inicial, arquivos PWA e caminhos relativos
       assert.equal(existsSync(resolve(ROOT, arq)), true, `Arquivo ausente: ${arq}`);
     }
 
-    // Garante que nenhuma página HTML usa href="/assets/..." ou src="/assets/..." que quebra em subdiretório
+    // Garante que nenhuma página HTML usa href="/assets/..." ou src="/assets/..." e que todos os caminhos ./ existem
     for (const html of ['index.html', 'presentes.html', 'meus-presentes.html', 'admin.html', 'privacidade.html', 'offline.html', '404.html']) {
       const content = readFileSync(resolve(ROOT, html), 'utf8');
       assert.equal(/(href|src)="\/assets\//.test(content), false, `Caminho absoluto encontrado em ${html}`);
       assert.equal(/(href|src)="\/manifest\.webmanifest"/.test(content), false, `Manifest absoluto em ${html}`);
+      for (const match of content.matchAll(/(?:src|href)="(\.\/[^"?#]+)(?:[?#][^"]*)?"/g)) {
+        const targetPath = resolve(ROOT, match[1]);
+        assert.equal(existsSync(targetPath), true, `Referência quebrada em ${html}: ${match[1]}`);
+      }
     }
 
     // Verifica que firestore.rules utiliza getAfter() para acoplamento transacional
