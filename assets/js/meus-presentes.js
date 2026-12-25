@@ -111,7 +111,7 @@ function renderizarLista() {
         tipo: 'reserva',
         id: r.id,
         nomePresente: pres?.nome || 'Presente da lista',
-        imagemUrl: resolverImagemPresente(pres?.imagemUrl, pres?.categoriaId),
+        imagemUrl: resolverImagemPresente(pres?.imagemUrl, pres?.categoriaId, r.presenteId),
         quantidade: r.quantidade,
         status: r.status,
         mensagem: r.mensagem,

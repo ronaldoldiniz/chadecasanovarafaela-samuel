@@ -329,6 +329,8 @@ describe('4. Integridade do catálogo inicial, arquivos PWA e caminhos relativos
       assert.equal(p.quantidadeDesejada, 1);
       assert.equal(p.precoEstimado ?? null, null);
       assert.equal(p.linkCompra ?? null, null);
+      assert.equal(p.imagemUrl, `./assets/images/presentes/${p.id}.jpg`);
+      assert.equal(existsSync(resolve(ROOT, p.imagemUrl)), true, `Imagem ausente para ${p.id}`);
     }
   });
 

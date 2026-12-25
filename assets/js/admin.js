@@ -236,7 +236,7 @@ function renderizarAbaPresentes() {
     const temHistorico = estado.reservas.some((r) => r.presenteId === p.id);
 
     const img = el('img', {
-      src: resolverImagemPresente(p.imagemUrl, p.categoriaId),
+      src: resolverImagemPresente(p.imagemUrl, p.categoriaId, p.id),
       alt: p.nome,
       className: 'table-thumb',
       loading: 'lazy',

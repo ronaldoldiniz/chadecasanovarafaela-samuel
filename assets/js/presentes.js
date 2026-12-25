@@ -212,14 +212,14 @@ function criarCardProduto(item) {
   }
 
   const img = el('img', {
-    src: resolverImagemPresente(item.imagemUrl, item.categoriaId),
+    src: resolverImagemPresente(item.imagemUrl, item.categoriaId, item.id),
     alt: item.nome,
     loading: 'lazy',
   });
   img.addEventListener('error', () => {
     if (!img.dataset.fallback) {
       img.dataset.fallback = '1';
-      img.src = './assets/images/categorias/decoracao.jpg';
+      img.src = resolverImagemPresente('', item.categoriaId);
     }
   });
 
@@ -434,7 +434,7 @@ function abrirModalReserva(item) {
   const avisoEl = document.getElementById('reserva-aviso-texto');
 
   if (imgEl) {
-    imgEl.src = resolverImagemPresente(item.imagemUrl, item.categoriaId);
+    imgEl.src = resolverImagemPresente(item.imagemUrl, item.categoriaId, item.id);
     imgEl.alt = item.nome;
   }
   if (nomeEl) nomeEl.textContent = item.nome;

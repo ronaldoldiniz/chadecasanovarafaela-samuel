@@ -159,9 +159,12 @@ export function validarUrlSegura(url, permitirRelativa = false) {
   }
 }
 
-export function resolverImagemPresente(url, categoriaId = '') {
+export function resolverImagemPresente(url, categoriaId = '', itemId = '') {
   const segura = validarUrlSegura(url, true);
   if (segura) return segura;
+  if (itemId && /^[a-z0-9-]+$/.test(itemId)) {
+    return `./assets/images/presentes/${itemId}.jpg`;
+  }
   if (categoriaId && IMAGENS_CATEGORIAS[categoriaId]) {
     return IMAGENS_CATEGORIAS[categoriaId];
   }

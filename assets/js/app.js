@@ -251,9 +251,15 @@ function renderizarPresentesDestaque(presentes) {
         : '';
 
     const img = el('img', {
-      src: resolverImagemPresente(item.imagemUrl, item.categoriaId),
+      src: resolverImagemPresente(item.imagemUrl, item.categoriaId, item.id),
       alt: item.nome,
       loading: 'lazy',
+    });
+    img.addEventListener('error', () => {
+      if (!img.dataset.fallback) {
+        img.dataset.fallback = '1';
+        img.src = resolverImagemPresente('', item.categoriaId);
+      }
     });
 
     const card = el('article', { className: 'product-card' }, [

@@ -18,144 +18,1150 @@
     "exibirLinksCompra": true
   },
   "categorias": [
-    { "id": "cozinha", "nome": "Cozinha", "icone": "utensils-crossed", "ordem": 1, "ativo": true },
-    { "id": "quarto", "nome": "Quarto", "icone": "bed-double", "ordem": 2, "ativo": true },
-    { "id": "banheiro", "nome": "Banheiro", "icone": "bath", "ordem": 3, "ativo": true },
-    { "id": "sala", "nome": "Sala", "icone": "sofa", "ordem": 4, "ativo": true },
-    { "id": "lavanderia", "nome": "Lavanderia", "icone": "shirt", "ordem": 5, "ativo": true },
-    { "id": "organizacao", "nome": "Organização", "icone": "package", "ordem": 6, "ativo": true },
-    { "id": "decoracao", "nome": "Decoração", "icone": "flower-2", "ordem": 7, "ativo": true },
-    { "id": "eletrodomesticos", "nome": "Eletrodomésticos", "icone": "zap", "ordem": 8, "ativo": true },
-    { "id": "outros", "nome": "Outros", "icone": "sparkles", "ordem": 9, "ativo": true }
+    {
+      "id": "cozinha",
+      "nome": "Cozinha",
+      "icone": "utensils-crossed",
+      "ordem": 1,
+      "ativo": true
+    },
+    {
+      "id": "quarto",
+      "nome": "Quarto",
+      "icone": "bed-double",
+      "ordem": 2,
+      "ativo": true
+    },
+    {
+      "id": "banheiro",
+      "nome": "Banheiro",
+      "icone": "bath",
+      "ordem": 3,
+      "ativo": true
+    },
+    {
+      "id": "sala",
+      "nome": "Sala",
+      "icone": "sofa",
+      "ordem": 4,
+      "ativo": true
+    },
+    {
+      "id": "lavanderia",
+      "nome": "Lavanderia",
+      "icone": "shirt",
+      "ordem": 5,
+      "ativo": true
+    },
+    {
+      "id": "organizacao",
+      "nome": "Organização",
+      "icone": "package",
+      "ordem": 6,
+      "ativo": true
+    },
+    {
+      "id": "decoracao",
+      "nome": "Decoração",
+      "icone": "flower-2",
+      "ordem": 7,
+      "ativo": true
+    },
+    {
+      "id": "eletrodomesticos",
+      "nome": "Eletrodomésticos",
+      "icone": "zap",
+      "ordem": 8,
+      "ativo": true
+    },
+    {
+      "id": "outros",
+      "nome": "Outros",
+      "icone": "sparkles",
+      "ordem": 9,
+      "ativo": true
+    }
   ],
   "presentes": [
-    { "id": "cozinha-jogo-de-panelas", "nome": "Jogo de panelas", "categoriaId": "cozinha", "descricao": "Conjunto de panelas para preparar refeições especiais no nosso novo lar.", "quantidadeDesejada": 1, "ordem": 1 },
-    { "id": "cozinha-panela-de-pressao", "nome": "Panela de pressão", "categoriaId": "cozinha", "descricao": "Panela de pressão prática e segura para o dia a dia na cozinha.", "quantidadeDesejada": 1, "ordem": 2 },
-    { "id": "cozinha-frigideira-antiaderente", "nome": "Frigideira antiaderente", "categoriaId": "cozinha", "descricao": "Frigideira antiaderente ideal para preparos rápidos e versáteis.", "quantidadeDesejada": 1, "ordem": 3 },
-    { "id": "cozinha-panela-de-arroz", "nome": "Panela de arroz", "categoriaId": "cozinha", "descricao": "Panela prática para preparar arroz soltinho e acompanhamentos.", "quantidadeDesejada": 1, "ordem": 4 },
-    { "id": "cozinha-jogo-de-pratos", "nome": "Jogo de pratos", "categoriaId": "cozinha", "descricao": "Conjunto de pratos para o dia a dia e para receber pessoas queridas.", "quantidadeDesejada": 1, "ordem": 5 },
-    { "id": "cozinha-jogo-de-talheres", "nome": "Jogo de talheres", "categoriaId": "cozinha", "descricao": "Faqueiro completo para compor nossa mesa posta.", "quantidadeDesejada": 1, "ordem": 6 },
-    { "id": "cozinha-jogo-de-copos", "nome": "Jogo de copos", "categoriaId": "cozinha", "descricao": "Conjunto de copos de vidro para água, sucos e encontros em casa.", "quantidadeDesejada": 1, "ordem": 7 },
-    { "id": "cozinha-jogo-de-tacas", "nome": "Jogo de taças", "categoriaId": "cozinha", "descricao": "Taças elegantes para brindar conquistas e momentos especiais.", "quantidadeDesejada": 1, "ordem": 8 },
-    { "id": "cozinha-jogo-de-xicaras", "nome": "Jogo de xícaras", "categoriaId": "cozinha", "descricao": "Xícaras delicadas para cafés da manhã e tardes de conversa.", "quantidadeDesejada": 1, "ordem": 9 },
-    { "id": "cozinha-jogo-de-facas", "nome": "Jogo de facas", "categoriaId": "cozinha", "descricao": "Conjunto de facas de cozinha para diferentes cortes e preparos.", "quantidadeDesejada": 1, "ordem": 10 },
-    { "id": "cozinha-kit-de-utensilios-de-silicone", "nome": "Kit de utensílios de silicone", "categoriaId": "cozinha", "descricao": "Utensílios de silicone que protegem as panelas durante o preparo.", "quantidadeDesejada": 1, "ordem": 11 },
-    { "id": "cozinha-potes-hermeticos", "nome": "Potes herméticos", "categoriaId": "cozinha", "descricao": "Potes com vedação hermética para conservar alimentos na despensa.", "quantidadeDesejada": 1, "ordem": 12 },
-    { "id": "cozinha-potes-de-vidro", "nome": "Potes de vidro", "categoriaId": "cozinha", "descricao": "Potes de vidro com tampa para armazenar refeições com praticidade.", "quantidadeDesejada": 1, "ordem": 13 },
-    { "id": "cozinha-escorredor-de-loucas", "nome": "Escorredor de louças", "categoriaId": "cozinha", "descricao": "Escorredor funcional para manter a pia organizada.", "quantidadeDesejada": 1, "ordem": 14 },
-    { "id": "cozinha-tabua-de-corte", "nome": "Tábua de corte", "categoriaId": "cozinha", "descricao": "Tábua resistente para preparar ingredientes e servir petiscos.", "quantidadeDesejada": 1, "ordem": 15 },
-    { "id": "cozinha-assadeiras", "nome": "Assadeiras", "categoriaId": "cozinha", "descricao": "Conjunto de assadeiras para assados, lasanhas e receitas de forno.", "quantidadeDesejada": 1, "ordem": 16 },
-    { "id": "cozinha-travessas", "nome": "Travessas", "categoriaId": "cozinha", "descricao": "Travessas charmosas para levar os pratos à mesa.", "quantidadeDesejada": 1, "ordem": 17 },
-    { "id": "cozinha-jarra-de-suco", "nome": "Jarra de suco", "categoriaId": "cozinha", "descricao": "Jarra de vidro para servir sucos naturais e água saborizada.", "quantidadeDesejada": 1, "ordem": 18 },
-    { "id": "cozinha-garrafa-termica", "nome": "Garrafa térmica", "categoriaId": "cozinha", "descricao": "Garrafa térmica para manter o café ou chá quentinho por mais tempo.", "quantidadeDesejada": 1, "ordem": 19 },
-    { "id": "cozinha-forma-de-bolo", "nome": "Forma de bolo", "categoriaId": "cozinha", "descricao": "Forma para preparar bolos caseiros e sobremesas especiais.", "quantidadeDesejada": 1, "ordem": 20 },
-    { "id": "cozinha-saladeira", "nome": "Saladeira", "categoriaId": "cozinha", "descricao": "Tigela saladeira prática e bonita para servir à mesa.", "quantidadeDesejada": 1, "ordem": 21 },
-    { "id": "cozinha-kit-de-panos-de-prato", "nome": "Kit de panos de prato", "categoriaId": "cozinha", "descricao": "Panos de prato macios e absorventes em tons neutros.", "quantidadeDesejada": 1, "ordem": 22 },
-    { "id": "cozinha-porta-temperos", "nome": "Porta-temperos", "categoriaId": "cozinha", "descricao": "Conjunto organizador para manter temperos sempre à mão.", "quantidadeDesejada": 1, "ordem": 23 },
-    { "id": "cozinha-acucareiro", "nome": "Açucareiro", "categoriaId": "cozinha", "descricao": "Açucareiro delicado para compor o cantinho do café.", "quantidadeDesejada": 1, "ordem": 24 },
-    { "id": "cozinha-saleiro", "nome": "Saleiro", "categoriaId": "cozinha", "descricao": "Saleiro funcional para a bancada e para a mesa.", "quantidadeDesejada": 1, "ordem": 25 },
-    { "id": "cozinha-ralador", "nome": "Ralador", "categoriaId": "cozinha", "descricao": "Ralador multiuso em aço inox para queijos, legumes e temperos.", "quantidadeDesejada": 1, "ordem": 26 },
-    { "id": "cozinha-peneira", "nome": "Peneira", "categoriaId": "cozinha", "descricao": "Peneira de cozinha prática para coar e peneirar ingredientes.", "quantidadeDesejada": 1, "ordem": 27 },
-    { "id": "cozinha-abridor-de-latas", "nome": "Abridor de latas", "categoriaId": "cozinha", "descricao": "Abridor resistente e ergonômico para o dia a dia.", "quantidadeDesejada": 1, "ordem": 28 },
-    { "id": "cozinha-concha", "nome": "Concha", "categoriaId": "cozinha", "descricao": "Concha prática para servir caldos, sopas e feijão.", "quantidadeDesejada": 1, "ordem": 29 },
-    { "id": "cozinha-espatula", "nome": "Espátula", "categoriaId": "cozinha", "descricao": "Espátula versátil para cozinhar e servir receitas.", "quantidadeDesejada": 1, "ordem": 30 },
-    { "id": "cozinha-pegador-de-massas", "nome": "Pegador de massas", "categoriaId": "cozinha", "descricao": "Pegador prático para servir massas com facilidade.", "quantidadeDesejada": 1, "ordem": 31 },
-    { "id": "cozinha-jogo-americano", "nome": "Jogo americano", "categoriaId": "cozinha", "descricao": "Conjunto de lugares americanos em tons neutros para compor a mesa.", "quantidadeDesejada": 1, "ordem": 32 },
-    { "id": "cozinha-toalha-de-mesa", "nome": "Toalha de mesa", "categoriaId": "cozinha", "descricao": "Toalha de mesa delicada para refeições em família e visitas.", "quantidadeDesejada": 1, "ordem": 33 },
-    { "id": "cozinha-escorredor-de-macarrao", "nome": "Escorredor de macarrão", "categoriaId": "cozinha", "descricao": "Escorredor prático em inox ou silicone para massas e legumes.", "quantidadeDesejada": 1, "ordem": 34 },
-    { "id": "cozinha-espremedor-de-alho", "nome": "Espremedor de alho", "categoriaId": "cozinha", "descricao": "Utensílio prático para agilizar o tempero das refeições.", "quantidadeDesejada": 1, "ordem": 35 },
-    { "id": "cozinha-descascador-de-legumes", "nome": "Descascador de legumes", "categoriaId": "cozinha", "descricao": "Descascador ergonômico com lâmina resistente em inox.", "quantidadeDesejada": 1, "ordem": 36 },
-    { "id": "cozinha-medidores-culinarios", "nome": "Kit de medidores culinários", "categoriaId": "cozinha", "descricao": "Xícaras e colheres medidoras para acertar todas as receitas.", "quantidadeDesejada": 1, "ordem": 37 },
-    { "id": "cozinha-saca-rolhas", "nome": "Saca-rolhas e abridor de garrafas", "categoriaId": "cozinha", "descricao": "Abridor prático para vinhos e bebidas em momentos especiais.", "quantidadeDesejada": 1, "ordem": 38 },
-    { "id": "cozinha-luva-termica", "nome": "Luva térmica e descanso de panela", "categoriaId": "cozinha", "descricao": "Proteção segura para manusear assadeiras e panelas quentes.", "quantidadeDesejada": 1, "ordem": 39 },
-    { "id": "cozinha-porta-guardanapos", "nome": "Porta-guardanapos", "categoriaId": "cozinha", "descricao": "Porta-guardanapos minimalista para a mesa de jantar.", "quantidadeDesejada": 1, "ordem": 40 },
-    { "id": "cozinha-fruteira", "nome": "Fruteira de mesa", "categoriaId": "cozinha", "descricao": "Fruteira funcional para decorar a bancada ou mesa da cozinha.", "quantidadeDesejada": 1, "ordem": 41 },
-    { "id": "cozinha-lixeira-de-pia", "nome": "Lixeira de cozinha", "categoriaId": "cozinha", "descricao": "Lixeira prática com tampa para manter a cozinha limpa e organizada.", "quantidadeDesejada": 1, "ordem": 42 },
-    { "id": "cozinha-jogo-de-sobremesa", "nome": "Jogo de sobremesa", "categoriaId": "cozinha", "descricao": "Tacinhas ou bowls delicados para servir sobremesas e frutas.", "quantidadeDesejada": 1, "ordem": 43 },
-    { "id": "cozinha-petisqueira", "nome": "Petisqueira", "categoriaId": "cozinha", "descricao": "Petisqueira em madeira ou cerâmica para receber amigos em casa.", "quantidadeDesejada": 1, "ordem": 44 },
-
-    { "id": "quarto-jogo-de-cama", "nome": "Jogo de cama", "categoriaId": "quarto", "descricao": "Jogo de cama confortável em tons suaves para o nosso quarto.", "quantidadeDesejada": 1, "ordem": 45 },
-    { "id": "quarto-jogo-de-lencois", "nome": "Jogo de lençóis", "categoriaId": "quarto", "descricao": "Lençóis macios e frescos para noites tranquilas de descanso.", "quantidadeDesejada": 1, "ordem": 46 },
-    { "id": "quarto-edredom", "nome": "Edredom", "categoriaId": "quarto", "descricao": "Edredom aconchegante em paleta neutra e acolhedora.", "quantidadeDesejada": 1, "ordem": 47 },
-    { "id": "quarto-cobertor", "nome": "Cobertor", "categoriaId": "quarto", "descricao": "Cobertor quentinho e macio para noites mais frias.", "quantidadeDesejada": 1, "ordem": 48 },
-    { "id": "quarto-travesseiros", "nome": "Travesseiros", "categoriaId": "quarto", "descricao": "Par de travesseiros confortáveis para um sono reparador.", "quantidadeDesejada": 1, "ordem": 49 },
-    { "id": "quarto-protetor-de-colchao", "nome": "Protetor de colchão", "categoriaId": "quarto", "descricao": "Protetor respirável para conservar o colchão por muito mais tempo.", "quantidadeDesejada": 1, "ordem": 50 },
-    { "id": "quarto-manta", "nome": "Manta", "categoriaId": "quarto", "descricao": "Manta delicada para aquecer e decorar a cama.", "quantidadeDesejada": 1, "ordem": 51 },
-    { "id": "quarto-cabides", "nome": "Cabides", "categoriaId": "quarto", "descricao": "Kit de cabides padronizados para organizar o guarda-roupa.", "quantidadeDesejada": 1, "ordem": 52 },
-    { "id": "quarto-cesto-organizador", "nome": "Cesto organizador", "categoriaId": "quarto", "descricao": "Cesto organizador funcional para manter o quarto em ordem.", "quantidadeDesejada": 1, "ordem": 53 },
-    { "id": "quarto-kit-fronhas", "nome": "Kit de fronhas", "categoriaId": "quarto", "descricao": "Fronhas extras em algodão macio em cores neutras.", "quantidadeDesejada": 1, "ordem": 54 },
-    { "id": "quarto-protetor-de-travesseiro", "nome": "Protetor de travesseiro", "categoriaId": "quarto", "descricao": "Capas protetoras laváveis para aumentar a durabilidade dos travesseiros.", "quantidadeDesejada": 1, "ordem": 55 },
-    { "id": "quarto-colcha-cobre-leito", "nome": "Cobre-leito / Colcha", "categoriaId": "quarto", "descricao": "Cobre-leito leve e elegante para vestir a cama no dia a dia.", "quantidadeDesejada": 1, "ordem": 56 },
-    { "id": "quarto-cortina-quarto", "nome": "Cortina para quarto", "categoriaId": "quarto", "descricao": "Cortina em tecido claro ou blackout para maior conforto ao descansar.", "quantidadeDesejada": 1, "ordem": 57 },
-
-    { "id": "banheiro-jogo-de-toalhas-de-banho", "nome": "Jogo de toalhas de banho", "categoriaId": "banheiro", "descricao": "Toalhas de banho felpudas e macias em cores neutras.", "quantidadeDesejada": 1, "ordem": 58 },
-    { "id": "banheiro-jogo-de-toalhas-de-rosto", "nome": "Jogo de toalhas de rosto", "categoriaId": "banheiro", "descricao": "Toalhas de rosto macias para compor o banheiro e lavabo.", "quantidadeDesejada": 1, "ordem": 59 },
-    { "id": "banheiro-tapete-de-banheiro", "nome": "Tapete de banheiro", "categoriaId": "banheiro", "descricao": "Tapete absorvente e antiderrapante para mais conforto.", "quantidadeDesejada": 1, "ordem": 60 },
-    { "id": "banheiro-kit-de-acessorios-para-banheiro", "nome": "Kit de acessórios para banheiro", "categoriaId": "banheiro", "descricao": "Conjunto harmonioso para a bancada do banheiro.", "quantidadeDesejada": 1, "ordem": 61 },
-    { "id": "banheiro-lixeira", "nome": "Lixeira", "categoriaId": "banheiro", "descricao": "Lixeira discreta com pedal para o banheiro.", "quantidadeDesejada": 1, "ordem": 62 },
-    { "id": "banheiro-porta-sabonete", "nome": "Porta-sabonete", "categoriaId": "banheiro", "descricao": "Porta-sabonete líquido elegante para a pia.", "quantidadeDesejada": 1, "ordem": 63 },
-    { "id": "banheiro-porta-escovas", "nome": "Porta-escovas", "categoriaId": "banheiro", "descricao": "Porta-escovas minimalista para organizar a bancada.", "quantidadeDesejada": 1, "ordem": 64 },
-    { "id": "banheiro-cesto-de-roupas", "nome": "Cesto de roupas", "categoriaId": "banheiro", "descricao": "Cesto ventilado para acomodar roupas para lavar.", "quantidadeDesejada": 1, "ordem": 65 },
-    { "id": "banheiro-organizador-de-banheiro", "nome": "Organizador de banheiro", "categoriaId": "banheiro", "descricao": "Organizador prático para itens de higiene e cuidados pessoais.", "quantidadeDesejada": 1, "ordem": 66 },
-    { "id": "banheiro-toalha-de-piso", "nome": "Toalha de piso", "categoriaId": "banheiro", "descricao": "Toalha de piso felpuda e macia para a saída do banho.", "quantidadeDesejada": 1, "ordem": 67 },
-    { "id": "banheiro-escova-sanitaria", "nome": "Escova sanitária com suporte", "categoriaId": "banheiro", "descricao": "Suporte discreto e higiênico em cor neutra para o banheiro.", "quantidadeDesejada": 1, "ordem": 68 },
-    { "id": "banheiro-kit-lavabo", "nome": "Kit lavabo (saboneteira e difusor)", "categoriaId": "banheiro", "descricao": "Conjunto delicado para deixar o lavabo sempre acolhedor.", "quantidadeDesejada": 1, "ordem": 69 },
-
-    { "id": "lavanderia-varal-de-chao", "nome": "Varal de chão", "categoriaId": "lavanderia", "descricao": "Varal dobrável resistente para otimizar a área de serviço.", "quantidadeDesejada": 1, "ordem": 70 },
-    { "id": "lavanderia-tabua-de-passar-roupas", "nome": "Tábua de passar roupas", "categoriaId": "lavanderia", "descricao": "Tábua dobrável e estável para facilitar o cuidado com as roupas.", "quantidadeDesejada": 1, "ordem": 71 },
-    { "id": "lavanderia-ferro-de-passar-roupas", "nome": "Ferro de passar roupas", "categoriaId": "lavanderia", "descricao": "Ferro a vapor prático para deixar as roupas alinhadas.", "quantidadeDesejada": 1, "ordem": 72 },
-    { "id": "lavanderia-balde", "nome": "Balde", "categoriaId": "lavanderia", "descricao": "Balde resistente para auxiliar na rotina da casa.", "quantidadeDesejada": 1, "ordem": 73 },
-    { "id": "lavanderia-kit-de-limpeza", "nome": "Kit de limpeza", "categoriaId": "lavanderia", "descricao": "Kit completo com acessórios essenciais para limpeza residencial.", "quantidadeDesejada": 1, "ordem": 74 },
-    { "id": "lavanderia-cesto-organizador", "nome": "Cesto organizador", "categoriaId": "lavanderia", "descricao": "Cesto para organizar produtos e utensílios da lavanderia.", "quantidadeDesejada": 1, "ordem": 75 },
-    { "id": "lavanderia-rodo", "nome": "Rodo", "categoriaId": "lavanderia", "descricao": "Rodo resistente para auxiliar na limpeza dos pisos.", "quantidadeDesejada": 1, "ordem": 76 },
-    { "id": "lavanderia-vassoura", "nome": "Vassoura", "categoriaId": "lavanderia", "descricao": "Vassoura de cerdas macias para o cuidado diário da casa.", "quantidadeDesejada": 1, "ordem": 77 },
-    { "id": "lavanderia-pa-de-lixo", "nome": "Pá de lixo", "categoriaId": "lavanderia", "descricao": "Pá de lixo prática com cabo confortável.", "quantidadeDesejada": 1, "ordem": 78 },
-    { "id": "lavanderia-prendedores-de-roupa", "nome": "Prendedores de roupa", "categoriaId": "lavanderia", "descricao": "Kit de prendedores resistentes para o varal.", "quantidadeDesejada": 1, "ordem": 79 },
-    { "id": "lavanderia-mop-giratorio", "nome": "Mop giratório com balde", "categoriaId": "lavanderia", "descricao": "Mop prático para facilitar a limpeza rápida dos pisos.", "quantidadeDesejada": 1, "ordem": 80 },
-    { "id": "lavanderia-sacos-lavar-roupas", "nome": "Sacos protetores para lavar roupas", "categoriaId": "lavanderia", "descricao": "Kit de saquinhos com zíper para proteger peças delicadas na máquina.", "quantidadeDesejada": 1, "ordem": 81 },
-
-    { "id": "eletrodomesticos-air-fryer", "nome": "Air fryer", "categoriaId": "eletrodomesticos", "descricao": "Fritadeira elétrica sem óleo para receitas práticas no dia a dia.", "quantidadeDesejada": 1, "ordem": 82 },
-    { "id": "eletrodomesticos-liquidificador", "nome": "Liquidificador", "categoriaId": "eletrodomesticos", "descricao": "Liquidificador para sucos, vitaminas, molhos e massas.", "quantidadeDesejada": 1, "ordem": 83 },
-    { "id": "eletrodomesticos-sanduicheira", "nome": "Sanduicheira", "categoriaId": "eletrodomesticos", "descricao": "Sanduicheira grill prática para cafés da manhã e lanches.", "quantidadeDesejada": 1, "ordem": 84 },
-    { "id": "eletrodomesticos-cafeteira", "nome": "Cafeteira", "categoriaId": "eletrodomesticos", "descricao": "Cafeteira para perfumar o novo lar com café fresquinho.", "quantidadeDesejada": 1, "ordem": 85 },
-    { "id": "eletrodomesticos-batedeira", "nome": "Batedeira", "categoriaId": "eletrodomesticos", "descricao": "Batedeira para preparar bolos e sobremesas em família.", "quantidadeDesejada": 1, "ordem": 86 },
-    { "id": "eletrodomesticos-aspirador-de-po", "nome": "Aspirador de pó", "categoriaId": "eletrodomesticos", "descricao": "Aspirador prático para facilitar a limpeza dos ambientes.", "quantidadeDesejada": 1, "ordem": 87 },
-    { "id": "eletrodomesticos-chaleira-eletrica", "nome": "Chaleira elétrica", "categoriaId": "eletrodomesticos", "descricao": "Chaleira elétrica rápida para chás, cafés e receitas.", "quantidadeDesejada": 1, "ordem": 88 },
-    { "id": "eletrodomesticos-espremedor-de-frutas", "nome": "Espremedor de frutas", "categoriaId": "eletrodomesticos", "descricao": "Espremedor prático para sucos naturais fresquinhos.", "quantidadeDesejada": 1, "ordem": 89 },
-    { "id": "eletrodomesticos-mixer", "nome": "Mixer", "categoriaId": "eletrodomesticos", "descricao": "Mixer compacto e versátil para caldos, cremes e molhos.", "quantidadeDesejada": 1, "ordem": 90 },
-    { "id": "eletrodomesticos-processador-de-alimentos", "nome": "Processador de alimentos", "categoriaId": "eletrodomesticos", "descricao": "Processador para agilizar o preparo de temperos e receitas.", "quantidadeDesejada": 1, "ordem": 91 },
-    { "id": "eletrodomesticos-torradeira", "nome": "Torradeira", "categoriaId": "eletrodomesticos", "descricao": "Torradeira elétrica para pães quentinhos no café da manhã.", "quantidadeDesejada": 1, "ordem": 92 },
-    { "id": "eletrodomesticos-micro-ondas", "nome": "Micro-ondas", "categoriaId": "eletrodomesticos", "descricao": "Forno micro-ondas para praticidade nas refeições do dia a dia.", "quantidadeDesejada": 1, "ordem": 93 },
-    { "id": "eletrodomesticos-ventilador", "nome": "Ventilador", "categoriaId": "eletrodomesticos", "descricao": "Ventilador silencioso para os dias mais quentes.", "quantidadeDesejada": 1, "ordem": 94 },
-
-    { "id": "sala-almofadas", "nome": "Almofadas", "categoriaId": "sala", "descricao": "Almofadas macias para trazer ainda mais aconchego à sala.", "quantidadeDesejada": 1, "ordem": 95 },
-    { "id": "sala-manta-para-sofa", "nome": "Manta para sofá", "categoriaId": "sala", "descricao": "Manta acolhedora para noites de filme no sofá.", "quantidadeDesejada": 1, "ordem": 96 },
-    { "id": "sala-abajur", "nome": "Abajur", "categoriaId": "sala", "descricao": "Abajur com iluminação aconchegante para a sala ou quarto.", "quantidadeDesejada": 1, "ordem": 97 },
-    { "id": "sala-relogio-de-parede", "nome": "Relógio de parede", "categoriaId": "sala", "descricao": "Relógio de parede com design limpo e atemporal.", "quantidadeDesejada": 1, "ordem": 98 },
-    { "id": "sala-bandeja-decorativa", "nome": "Bandeja decorativa", "categoriaId": "sala", "descricao": "Bandeja elegante para servir ou decorar o cantinho do café.", "quantidadeDesejada": 1, "ordem": 99 },
-    { "id": "sala-tapete-para-sala", "nome": "Tapete para sala", "categoriaId": "sala", "descricao": "Tapete acolhedor em tons claros para deixar a sala ainda mais convidativa.", "quantidadeDesejada": 1, "ordem": 100 },
-    { "id": "sala-cortina-para-sala", "nome": "Cortina para sala", "categoriaId": "sala", "descricao": "Cortina leve em linho ou voil para suavizar a luz natural.", "quantidadeDesejada": 1, "ordem": 101 },
-
-    { "id": "decoracao-vasos-decorativos", "nome": "Vasos decorativos", "categoriaId": "decoracao", "descricao": "Vasos minimalistas para compor estantes, aparadores e mesas.", "quantidadeDesejada": 1, "ordem": 102 },
-    { "id": "decoracao-plantas-ornamentais", "nome": "Plantas ornamentais", "categoriaId": "decoracao", "descricao": "Plantinhas para trazer vida, frescor e natureza ao novo lar.", "quantidadeDesejada": 1, "ordem": 103 },
-    { "id": "decoracao-porta-retratos", "nome": "Porta-retratos", "categoriaId": "decoracao", "descricao": "Porta-retratos delicados para guardar nossas melhores lembranças.", "quantidadeDesejada": 1, "ordem": 104 },
-    { "id": "decoracao-quadros-decorativos", "nome": "Quadros decorativos", "categoriaId": "decoracao", "descricao": "Quadros em paleta neutra e botânica para vestir as paredes.", "quantidadeDesejada": 1, "ordem": 105 },
-    { "id": "decoracao-difusor-de-ambientes", "nome": "Difusor de ambientes", "categoriaId": "decoracao", "descricao": "Difusor de aromas suaves para deixar a casa sempre perfumada.", "quantidadeDesejada": 1, "ordem": 106 },
-    { "id": "decoracao-velas-aromaticas", "nome": "Velas aromáticas", "categoriaId": "decoracao", "descricao": "Velas perfumadas para criar um clima aconchegante à noite.", "quantidadeDesejada": 1, "ordem": 107 },
-    { "id": "decoracao-tapete-capacho", "nome": "Capacho de entrada", "categoriaId": "decoracao", "descricao": "Tapete de entrada simpático para receber bem quem chega ao nosso lar.", "quantidadeDesejada": 1, "ordem": 108 },
-
-    { "id": "organizacao-caixas-organizadoras", "nome": "Caixas organizadoras", "categoriaId": "organizacao", "descricao": "Caixas organizadoras para armários, prateleiras e closets.", "quantidadeDesejada": 1, "ordem": 109 },
-    { "id": "organizacao-organizadores-de-gaveta", "nome": "Organizadores de gaveta", "categoriaId": "organizacao", "descricao": "Divisórias práticas para manter gavetas sempre organizadas.", "quantidadeDesejada": 1, "ordem": 110 },
-    { "id": "organizacao-cestos-decorativos", "nome": "Cestos decorativos", "categoriaId": "organizacao", "descricao": "Cestos em fibra natural ou tecido para organizar com charme.", "quantidadeDesejada": 1, "ordem": 111 },
-    { "id": "organizacao-organizador-de-armario", "nome": "Organizador de armário", "categoriaId": "organizacao", "descricao": "Prateleiras aramadas ou cestos para otimizar os armários.", "quantidadeDesejada": 1, "ordem": 112 },
-    { "id": "organizacao-organizador-de-talheres", "nome": "Organizador de talheres", "categoriaId": "organizacao", "descricao": "Porta-talheres com divisórias para a gaveta da cozinha.", "quantidadeDesejada": 1, "ordem": 113 },
-    { "id": "organizacao-sapateira", "nome": "Sapateira", "categoriaId": "organizacao", "descricao": "Sapateira compacta e funcional para o hall ou quarto.", "quantidadeDesejada": 1, "ordem": 114 },
-    { "id": "organizacao-organizador-de-geladeira", "nome": "Organizadores de geladeira", "categoriaId": "organizacao", "descricao": "Cestos transparentes para manter frutas, legumes e bebidas organizados.", "quantidadeDesejada": 1, "ordem": 115 },
-
-    { "id": "outros-kit-ferramentas", "nome": "Kit de ferramentas básicas", "categoriaId": "outros", "descricao": "Martelo, chaves, trena e itens indispensáveis para pequenos reparos em casa.", "quantidadeDesejada": 1, "ordem": 116 },
-    { "id": "outros-escada-dobravel", "nome": "Escada dobrável doméstica", "categoriaId": "outros", "descricao": "Escada compacta de 3 ou 4 degraus para alcançar armários altos com segurança.", "quantidadeDesejada": 1, "ordem": 117 },
-    { "id": "outros-extensao-eletrica", "nome": "Extensão elétrica / Filtro de linha", "categoriaId": "outros", "descricao": "Filtro de linha com proteção contra surtos para eletrônicos da casa.", "quantidadeDesejada": 1, "ordem": 118 },
-    { "id": "outros-kit-churrasco", "nome": "Kit churrasco", "categoriaId": "outros", "descricao": "Faca, garfo trinchante e pegador para almoços de domingo com a família.", "quantidadeDesejada": 1, "ordem": 119 },
-    { "id": "outros-caixa-primeiros-socorros", "nome": "Caixa organizadora para medicamentos", "categoriaId": "outros", "descricao": "Caixa com divisórias para guardar itens de primeiros socorros.", "quantidadeDesejada": 1, "ordem": 120 }
+    {
+      "id": "cozinha-jogo-de-panelas",
+      "nome": "Jogo de panelas",
+      "categoriaId": "cozinha",
+      "descricao": "Conjunto de panelas para preparar refeições especiais no nosso novo lar.",
+      "quantidadeDesejada": 1,
+      "ordem": 1,
+      "imagemUrl": "./assets/images/presentes/cozinha-jogo-de-panelas.jpg"
+    },
+    {
+      "id": "cozinha-panela-de-pressao",
+      "nome": "Panela de pressão",
+      "categoriaId": "cozinha",
+      "descricao": "Panela de pressão prática e segura para o dia a dia na cozinha.",
+      "quantidadeDesejada": 1,
+      "ordem": 2,
+      "imagemUrl": "./assets/images/presentes/cozinha-panela-de-pressao.jpg"
+    },
+    {
+      "id": "cozinha-frigideira-antiaderente",
+      "nome": "Frigideira antiaderente",
+      "categoriaId": "cozinha",
+      "descricao": "Frigideira antiaderente ideal para preparos rápidos e versáteis.",
+      "quantidadeDesejada": 1,
+      "ordem": 3,
+      "imagemUrl": "./assets/images/presentes/cozinha-frigideira-antiaderente.jpg"
+    },
+    {
+      "id": "cozinha-panela-de-arroz",
+      "nome": "Panela de arroz",
+      "categoriaId": "cozinha",
+      "descricao": "Panela prática para preparar arroz soltinho e acompanhamentos.",
+      "quantidadeDesejada": 1,
+      "ordem": 4,
+      "imagemUrl": "./assets/images/presentes/cozinha-panela-de-arroz.jpg"
+    },
+    {
+      "id": "cozinha-jogo-de-pratos",
+      "nome": "Jogo de pratos",
+      "categoriaId": "cozinha",
+      "descricao": "Conjunto de pratos para o dia a dia e para receber pessoas queridas.",
+      "quantidadeDesejada": 1,
+      "ordem": 5,
+      "imagemUrl": "./assets/images/presentes/cozinha-jogo-de-pratos.jpg"
+    },
+    {
+      "id": "cozinha-jogo-de-talheres",
+      "nome": "Jogo de talheres",
+      "categoriaId": "cozinha",
+      "descricao": "Faqueiro completo para compor nossa mesa posta.",
+      "quantidadeDesejada": 1,
+      "ordem": 6,
+      "imagemUrl": "./assets/images/presentes/cozinha-jogo-de-talheres.jpg"
+    },
+    {
+      "id": "cozinha-jogo-de-copos",
+      "nome": "Jogo de copos",
+      "categoriaId": "cozinha",
+      "descricao": "Conjunto de copos de vidro para água, sucos e encontros em casa.",
+      "quantidadeDesejada": 1,
+      "ordem": 7,
+      "imagemUrl": "./assets/images/presentes/cozinha-jogo-de-copos.jpg"
+    },
+    {
+      "id": "cozinha-jogo-de-tacas",
+      "nome": "Jogo de taças",
+      "categoriaId": "cozinha",
+      "descricao": "Taças elegantes para brindar conquistas e momentos especiais.",
+      "quantidadeDesejada": 1,
+      "ordem": 8,
+      "imagemUrl": "./assets/images/presentes/cozinha-jogo-de-tacas.jpg"
+    },
+    {
+      "id": "cozinha-jogo-de-xicaras",
+      "nome": "Jogo de xícaras",
+      "categoriaId": "cozinha",
+      "descricao": "Xícaras delicadas para cafés da manhã e tardes de conversa.",
+      "quantidadeDesejada": 1,
+      "ordem": 9,
+      "imagemUrl": "./assets/images/presentes/cozinha-jogo-de-xicaras.jpg"
+    },
+    {
+      "id": "cozinha-jogo-de-facas",
+      "nome": "Jogo de facas",
+      "categoriaId": "cozinha",
+      "descricao": "Conjunto de facas de cozinha para diferentes cortes e preparos.",
+      "quantidadeDesejada": 1,
+      "ordem": 10,
+      "imagemUrl": "./assets/images/presentes/cozinha-jogo-de-facas.jpg"
+    },
+    {
+      "id": "cozinha-kit-de-utensilios-de-silicone",
+      "nome": "Kit de utensílios de silicone",
+      "categoriaId": "cozinha",
+      "descricao": "Utensílios de silicone que protegem as panelas durante o preparo.",
+      "quantidadeDesejada": 1,
+      "ordem": 11,
+      "imagemUrl": "./assets/images/presentes/cozinha-kit-de-utensilios-de-silicone.jpg"
+    },
+    {
+      "id": "cozinha-potes-hermeticos",
+      "nome": "Potes herméticos",
+      "categoriaId": "cozinha",
+      "descricao": "Potes com vedação hermética para conservar alimentos na despensa.",
+      "quantidadeDesejada": 1,
+      "ordem": 12,
+      "imagemUrl": "./assets/images/presentes/cozinha-potes-hermeticos.jpg"
+    },
+    {
+      "id": "cozinha-potes-de-vidro",
+      "nome": "Potes de vidro",
+      "categoriaId": "cozinha",
+      "descricao": "Potes de vidro com tampa para armazenar refeições com praticidade.",
+      "quantidadeDesejada": 1,
+      "ordem": 13,
+      "imagemUrl": "./assets/images/presentes/cozinha-potes-de-vidro.jpg"
+    },
+    {
+      "id": "cozinha-escorredor-de-loucas",
+      "nome": "Escorredor de louças",
+      "categoriaId": "cozinha",
+      "descricao": "Escorredor funcional para manter a pia organizada.",
+      "quantidadeDesejada": 1,
+      "ordem": 14,
+      "imagemUrl": "./assets/images/presentes/cozinha-escorredor-de-loucas.jpg"
+    },
+    {
+      "id": "cozinha-tabua-de-corte",
+      "nome": "Tábua de corte",
+      "categoriaId": "cozinha",
+      "descricao": "Tábua resistente para preparar ingredientes e servir petiscos.",
+      "quantidadeDesejada": 1,
+      "ordem": 15,
+      "imagemUrl": "./assets/images/presentes/cozinha-tabua-de-corte.jpg"
+    },
+    {
+      "id": "cozinha-assadeiras",
+      "nome": "Assadeiras",
+      "categoriaId": "cozinha",
+      "descricao": "Conjunto de assadeiras para assados, lasanhas e receitas de forno.",
+      "quantidadeDesejada": 1,
+      "ordem": 16,
+      "imagemUrl": "./assets/images/presentes/cozinha-assadeiras.jpg"
+    },
+    {
+      "id": "cozinha-travessas",
+      "nome": "Travessas",
+      "categoriaId": "cozinha",
+      "descricao": "Travessas charmosas para levar os pratos à mesa.",
+      "quantidadeDesejada": 1,
+      "ordem": 17,
+      "imagemUrl": "./assets/images/presentes/cozinha-travessas.jpg"
+    },
+    {
+      "id": "cozinha-jarra-de-suco",
+      "nome": "Jarra de suco",
+      "categoriaId": "cozinha",
+      "descricao": "Jarra de vidro para servir sucos naturais e água saborizada.",
+      "quantidadeDesejada": 1,
+      "ordem": 18,
+      "imagemUrl": "./assets/images/presentes/cozinha-jarra-de-suco.jpg"
+    },
+    {
+      "id": "cozinha-garrafa-termica",
+      "nome": "Garrafa térmica",
+      "categoriaId": "cozinha",
+      "descricao": "Garrafa térmica para manter o café ou chá quentinho por mais tempo.",
+      "quantidadeDesejada": 1,
+      "ordem": 19,
+      "imagemUrl": "./assets/images/presentes/cozinha-garrafa-termica.jpg"
+    },
+    {
+      "id": "cozinha-forma-de-bolo",
+      "nome": "Forma de bolo",
+      "categoriaId": "cozinha",
+      "descricao": "Forma para preparar bolos caseiros e sobremesas especiais.",
+      "quantidadeDesejada": 1,
+      "ordem": 20,
+      "imagemUrl": "./assets/images/presentes/cozinha-forma-de-bolo.jpg"
+    },
+    {
+      "id": "cozinha-saladeira",
+      "nome": "Saladeira",
+      "categoriaId": "cozinha",
+      "descricao": "Tigela saladeira prática e bonita para servir à mesa.",
+      "quantidadeDesejada": 1,
+      "ordem": 21,
+      "imagemUrl": "./assets/images/presentes/cozinha-saladeira.jpg"
+    },
+    {
+      "id": "cozinha-kit-de-panos-de-prato",
+      "nome": "Kit de panos de prato",
+      "categoriaId": "cozinha",
+      "descricao": "Panos de prato macios e absorventes em tons neutros.",
+      "quantidadeDesejada": 1,
+      "ordem": 22,
+      "imagemUrl": "./assets/images/presentes/cozinha-kit-de-panos-de-prato.jpg"
+    },
+    {
+      "id": "cozinha-porta-temperos",
+      "nome": "Porta-temperos",
+      "categoriaId": "cozinha",
+      "descricao": "Conjunto organizador para manter temperos sempre à mão.",
+      "quantidadeDesejada": 1,
+      "ordem": 23,
+      "imagemUrl": "./assets/images/presentes/cozinha-porta-temperos.jpg"
+    },
+    {
+      "id": "cozinha-acucareiro",
+      "nome": "Açucareiro",
+      "categoriaId": "cozinha",
+      "descricao": "Açucareiro delicado para compor o cantinho do café.",
+      "quantidadeDesejada": 1,
+      "ordem": 24,
+      "imagemUrl": "./assets/images/presentes/cozinha-acucareiro.jpg"
+    },
+    {
+      "id": "cozinha-saleiro",
+      "nome": "Saleiro",
+      "categoriaId": "cozinha",
+      "descricao": "Saleiro funcional para a bancada e para a mesa.",
+      "quantidadeDesejada": 1,
+      "ordem": 25,
+      "imagemUrl": "./assets/images/presentes/cozinha-saleiro.jpg"
+    },
+    {
+      "id": "cozinha-ralador",
+      "nome": "Ralador",
+      "categoriaId": "cozinha",
+      "descricao": "Ralador multiuso em aço inox para queijos, legumes e temperos.",
+      "quantidadeDesejada": 1,
+      "ordem": 26,
+      "imagemUrl": "./assets/images/presentes/cozinha-ralador.jpg"
+    },
+    {
+      "id": "cozinha-peneira",
+      "nome": "Peneira",
+      "categoriaId": "cozinha",
+      "descricao": "Peneira de cozinha prática para coar e peneirar ingredientes.",
+      "quantidadeDesejada": 1,
+      "ordem": 27,
+      "imagemUrl": "./assets/images/presentes/cozinha-peneira.jpg"
+    },
+    {
+      "id": "cozinha-abridor-de-latas",
+      "nome": "Abridor de latas",
+      "categoriaId": "cozinha",
+      "descricao": "Abridor resistente e ergonômico para o dia a dia.",
+      "quantidadeDesejada": 1,
+      "ordem": 28,
+      "imagemUrl": "./assets/images/presentes/cozinha-abridor-de-latas.jpg"
+    },
+    {
+      "id": "cozinha-concha",
+      "nome": "Concha",
+      "categoriaId": "cozinha",
+      "descricao": "Concha prática para servir caldos, sopas e feijão.",
+      "quantidadeDesejada": 1,
+      "ordem": 29,
+      "imagemUrl": "./assets/images/presentes/cozinha-concha.jpg"
+    },
+    {
+      "id": "cozinha-espatula",
+      "nome": "Espátula",
+      "categoriaId": "cozinha",
+      "descricao": "Espátula versátil para cozinhar e servir receitas.",
+      "quantidadeDesejada": 1,
+      "ordem": 30,
+      "imagemUrl": "./assets/images/presentes/cozinha-espatula.jpg"
+    },
+    {
+      "id": "cozinha-pegador-de-massas",
+      "nome": "Pegador de massas",
+      "categoriaId": "cozinha",
+      "descricao": "Pegador prático para servir massas com facilidade.",
+      "quantidadeDesejada": 1,
+      "ordem": 31,
+      "imagemUrl": "./assets/images/presentes/cozinha-pegador-de-massas.jpg"
+    },
+    {
+      "id": "cozinha-jogo-americano",
+      "nome": "Jogo americano",
+      "categoriaId": "cozinha",
+      "descricao": "Conjunto de lugares americanos em tons neutros para compor a mesa.",
+      "quantidadeDesejada": 1,
+      "ordem": 32,
+      "imagemUrl": "./assets/images/presentes/cozinha-jogo-americano.jpg"
+    },
+    {
+      "id": "cozinha-toalha-de-mesa",
+      "nome": "Toalha de mesa",
+      "categoriaId": "cozinha",
+      "descricao": "Toalha de mesa delicada para refeições em família e visitas.",
+      "quantidadeDesejada": 1,
+      "ordem": 33,
+      "imagemUrl": "./assets/images/presentes/cozinha-toalha-de-mesa.jpg"
+    },
+    {
+      "id": "cozinha-escorredor-de-macarrao",
+      "nome": "Escorredor de macarrão",
+      "categoriaId": "cozinha",
+      "descricao": "Escorredor prático em inox ou silicone para massas e legumes.",
+      "quantidadeDesejada": 1,
+      "ordem": 34,
+      "imagemUrl": "./assets/images/presentes/cozinha-escorredor-de-macarrao.jpg"
+    },
+    {
+      "id": "cozinha-espremedor-de-alho",
+      "nome": "Espremedor de alho",
+      "categoriaId": "cozinha",
+      "descricao": "Utensílio prático para agilizar o tempero das refeições.",
+      "quantidadeDesejada": 1,
+      "ordem": 35,
+      "imagemUrl": "./assets/images/presentes/cozinha-espremedor-de-alho.jpg"
+    },
+    {
+      "id": "cozinha-descascador-de-legumes",
+      "nome": "Descascador de legumes",
+      "categoriaId": "cozinha",
+      "descricao": "Descascador ergonômico com lâmina resistente em inox.",
+      "quantidadeDesejada": 1,
+      "ordem": 36,
+      "imagemUrl": "./assets/images/presentes/cozinha-descascador-de-legumes.jpg"
+    },
+    {
+      "id": "cozinha-medidores-culinarios",
+      "nome": "Kit de medidores culinários",
+      "categoriaId": "cozinha",
+      "descricao": "Xícaras e colheres medidoras para acertar todas as receitas.",
+      "quantidadeDesejada": 1,
+      "ordem": 37,
+      "imagemUrl": "./assets/images/presentes/cozinha-medidores-culinarios.jpg"
+    },
+    {
+      "id": "cozinha-saca-rolhas",
+      "nome": "Saca-rolhas e abridor de garrafas",
+      "categoriaId": "cozinha",
+      "descricao": "Abridor prático para vinhos e bebidas em momentos especiais.",
+      "quantidadeDesejada": 1,
+      "ordem": 38,
+      "imagemUrl": "./assets/images/presentes/cozinha-saca-rolhas.jpg"
+    },
+    {
+      "id": "cozinha-luva-termica",
+      "nome": "Luva térmica e descanso de panela",
+      "categoriaId": "cozinha",
+      "descricao": "Proteção segura para manusear assadeiras e panelas quentes.",
+      "quantidadeDesejada": 1,
+      "ordem": 39,
+      "imagemUrl": "./assets/images/presentes/cozinha-luva-termica.jpg"
+    },
+    {
+      "id": "cozinha-porta-guardanapos",
+      "nome": "Porta-guardanapos",
+      "categoriaId": "cozinha",
+      "descricao": "Porta-guardanapos minimalista para a mesa de jantar.",
+      "quantidadeDesejada": 1,
+      "ordem": 40,
+      "imagemUrl": "./assets/images/presentes/cozinha-porta-guardanapos.jpg"
+    },
+    {
+      "id": "cozinha-fruteira",
+      "nome": "Fruteira de mesa",
+      "categoriaId": "cozinha",
+      "descricao": "Fruteira funcional para decorar a bancada ou mesa da cozinha.",
+      "quantidadeDesejada": 1,
+      "ordem": 41,
+      "imagemUrl": "./assets/images/presentes/cozinha-fruteira.jpg"
+    },
+    {
+      "id": "cozinha-lixeira-de-pia",
+      "nome": "Lixeira de cozinha",
+      "categoriaId": "cozinha",
+      "descricao": "Lixeira prática com tampa para manter a cozinha limpa e organizada.",
+      "quantidadeDesejada": 1,
+      "ordem": 42,
+      "imagemUrl": "./assets/images/presentes/cozinha-lixeira-de-pia.jpg"
+    },
+    {
+      "id": "cozinha-jogo-de-sobremesa",
+      "nome": "Jogo de sobremesa",
+      "categoriaId": "cozinha",
+      "descricao": "Tacinhas ou bowls delicados para servir sobremesas e frutas.",
+      "quantidadeDesejada": 1,
+      "ordem": 43,
+      "imagemUrl": "./assets/images/presentes/cozinha-jogo-de-sobremesa.jpg"
+    },
+    {
+      "id": "cozinha-petisqueira",
+      "nome": "Petisqueira",
+      "categoriaId": "cozinha",
+      "descricao": "Petisqueira em madeira ou cerâmica para receber amigos em casa.",
+      "quantidadeDesejada": 1,
+      "ordem": 44,
+      "imagemUrl": "./assets/images/presentes/cozinha-petisqueira.jpg"
+    },
+    {
+      "id": "quarto-jogo-de-cama",
+      "nome": "Jogo de cama",
+      "categoriaId": "quarto",
+      "descricao": "Jogo de cama confortável em tons suaves para o nosso quarto.",
+      "quantidadeDesejada": 1,
+      "ordem": 45,
+      "imagemUrl": "./assets/images/presentes/quarto-jogo-de-cama.jpg"
+    },
+    {
+      "id": "quarto-jogo-de-lencois",
+      "nome": "Jogo de lençóis",
+      "categoriaId": "quarto",
+      "descricao": "Lençóis macios e frescos para noites tranquilas de descanso.",
+      "quantidadeDesejada": 1,
+      "ordem": 46,
+      "imagemUrl": "./assets/images/presentes/quarto-jogo-de-lencois.jpg"
+    },
+    {
+      "id": "quarto-edredom",
+      "nome": "Edredom",
+      "categoriaId": "quarto",
+      "descricao": "Edredom aconchegante em paleta neutra e acolhedora.",
+      "quantidadeDesejada": 1,
+      "ordem": 47,
+      "imagemUrl": "./assets/images/presentes/quarto-edredom.jpg"
+    },
+    {
+      "id": "quarto-cobertor",
+      "nome": "Cobertor",
+      "categoriaId": "quarto",
+      "descricao": "Cobertor quentinho e macio para noites mais frias.",
+      "quantidadeDesejada": 1,
+      "ordem": 48,
+      "imagemUrl": "./assets/images/presentes/quarto-cobertor.jpg"
+    },
+    {
+      "id": "quarto-travesseiros",
+      "nome": "Travesseiros",
+      "categoriaId": "quarto",
+      "descricao": "Par de travesseiros confortáveis para um sono reparador.",
+      "quantidadeDesejada": 1,
+      "ordem": 49,
+      "imagemUrl": "./assets/images/presentes/quarto-travesseiros.jpg"
+    },
+    {
+      "id": "quarto-protetor-de-colchao",
+      "nome": "Protetor de colchão",
+      "categoriaId": "quarto",
+      "descricao": "Protetor respirável para conservar o colchão por muito mais tempo.",
+      "quantidadeDesejada": 1,
+      "ordem": 50,
+      "imagemUrl": "./assets/images/presentes/quarto-protetor-de-colchao.jpg"
+    },
+    {
+      "id": "quarto-manta",
+      "nome": "Manta",
+      "categoriaId": "quarto",
+      "descricao": "Manta delicada para aquecer e decorar a cama.",
+      "quantidadeDesejada": 1,
+      "ordem": 51,
+      "imagemUrl": "./assets/images/presentes/quarto-manta.jpg"
+    },
+    {
+      "id": "quarto-cabides",
+      "nome": "Cabides",
+      "categoriaId": "quarto",
+      "descricao": "Kit de cabides padronizados para organizar o guarda-roupa.",
+      "quantidadeDesejada": 1,
+      "ordem": 52,
+      "imagemUrl": "./assets/images/presentes/quarto-cabides.jpg"
+    },
+    {
+      "id": "quarto-cesto-organizador",
+      "nome": "Cesto organizador",
+      "categoriaId": "quarto",
+      "descricao": "Cesto organizador funcional para manter o quarto em ordem.",
+      "quantidadeDesejada": 1,
+      "ordem": 53,
+      "imagemUrl": "./assets/images/presentes/quarto-cesto-organizador.jpg"
+    },
+    {
+      "id": "quarto-kit-fronhas",
+      "nome": "Kit de fronhas",
+      "categoriaId": "quarto",
+      "descricao": "Fronhas extras em algodão macio em cores neutras.",
+      "quantidadeDesejada": 1,
+      "ordem": 54,
+      "imagemUrl": "./assets/images/presentes/quarto-kit-fronhas.jpg"
+    },
+    {
+      "id": "quarto-protetor-de-travesseiro",
+      "nome": "Protetor de travesseiro",
+      "categoriaId": "quarto",
+      "descricao": "Capas protetoras laváveis para aumentar a durabilidade dos travesseiros.",
+      "quantidadeDesejada": 1,
+      "ordem": 55,
+      "imagemUrl": "./assets/images/presentes/quarto-protetor-de-travesseiro.jpg"
+    },
+    {
+      "id": "quarto-colcha-cobre-leito",
+      "nome": "Cobre-leito / Colcha",
+      "categoriaId": "quarto",
+      "descricao": "Cobre-leito leve e elegante para vestir a cama no dia a dia.",
+      "quantidadeDesejada": 1,
+      "ordem": 56,
+      "imagemUrl": "./assets/images/presentes/quarto-colcha-cobre-leito.jpg"
+    },
+    {
+      "id": "quarto-cortina-quarto",
+      "nome": "Cortina para quarto",
+      "categoriaId": "quarto",
+      "descricao": "Cortina em tecido claro ou blackout para maior conforto ao descansar.",
+      "quantidadeDesejada": 1,
+      "ordem": 57,
+      "imagemUrl": "./assets/images/presentes/quarto-cortina-quarto.jpg"
+    },
+    {
+      "id": "banheiro-jogo-de-toalhas-de-banho",
+      "nome": "Jogo de toalhas de banho",
+      "categoriaId": "banheiro",
+      "descricao": "Toalhas de banho felpudas e macias em cores neutras.",
+      "quantidadeDesejada": 1,
+      "ordem": 58,
+      "imagemUrl": "./assets/images/presentes/banheiro-jogo-de-toalhas-de-banho.jpg"
+    },
+    {
+      "id": "banheiro-jogo-de-toalhas-de-rosto",
+      "nome": "Jogo de toalhas de rosto",
+      "categoriaId": "banheiro",
+      "descricao": "Toalhas de rosto macias para compor o banheiro e lavabo.",
+      "quantidadeDesejada": 1,
+      "ordem": 59,
+      "imagemUrl": "./assets/images/presentes/banheiro-jogo-de-toalhas-de-rosto.jpg"
+    },
+    {
+      "id": "banheiro-tapete-de-banheiro",
+      "nome": "Tapete de banheiro",
+      "categoriaId": "banheiro",
+      "descricao": "Tapete absorvente e antiderrapante para mais conforto.",
+      "quantidadeDesejada": 1,
+      "ordem": 60,
+      "imagemUrl": "./assets/images/presentes/banheiro-tapete-de-banheiro.jpg"
+    },
+    {
+      "id": "banheiro-kit-de-acessorios-para-banheiro",
+      "nome": "Kit de acessórios para banheiro",
+      "categoriaId": "banheiro",
+      "descricao": "Conjunto harmonioso para a bancada do banheiro.",
+      "quantidadeDesejada": 1,
+      "ordem": 61,
+      "imagemUrl": "./assets/images/presentes/banheiro-kit-de-acessorios-para-banheiro.jpg"
+    },
+    {
+      "id": "banheiro-lixeira",
+      "nome": "Lixeira",
+      "categoriaId": "banheiro",
+      "descricao": "Lixeira discreta com pedal para o banheiro.",
+      "quantidadeDesejada": 1,
+      "ordem": 62,
+      "imagemUrl": "./assets/images/presentes/banheiro-lixeira.jpg"
+    },
+    {
+      "id": "banheiro-porta-sabonete",
+      "nome": "Porta-sabonete",
+      "categoriaId": "banheiro",
+      "descricao": "Porta-sabonete líquido elegante para a pia.",
+      "quantidadeDesejada": 1,
+      "ordem": 63,
+      "imagemUrl": "./assets/images/presentes/banheiro-porta-sabonete.jpg"
+    },
+    {
+      "id": "banheiro-porta-escovas",
+      "nome": "Porta-escovas",
+      "categoriaId": "banheiro",
+      "descricao": "Porta-escovas minimalista para organizar a bancada.",
+      "quantidadeDesejada": 1,
+      "ordem": 64,
+      "imagemUrl": "./assets/images/presentes/banheiro-porta-escovas.jpg"
+    },
+    {
+      "id": "banheiro-cesto-de-roupas",
+      "nome": "Cesto de roupas",
+      "categoriaId": "banheiro",
+      "descricao": "Cesto ventilado para acomodar roupas para lavar.",
+      "quantidadeDesejada": 1,
+      "ordem": 65,
+      "imagemUrl": "./assets/images/presentes/banheiro-cesto-de-roupas.jpg"
+    },
+    {
+      "id": "banheiro-organizador-de-banheiro",
+      "nome": "Organizador de banheiro",
+      "categoriaId": "banheiro",
+      "descricao": "Organizador prático para itens de higiene e cuidados pessoais.",
+      "quantidadeDesejada": 1,
+      "ordem": 66,
+      "imagemUrl": "./assets/images/presentes/banheiro-organizador-de-banheiro.jpg"
+    },
+    {
+      "id": "banheiro-toalha-de-piso",
+      "nome": "Toalha de piso",
+      "categoriaId": "banheiro",
+      "descricao": "Toalha de piso felpuda e macia para a saída do banho.",
+      "quantidadeDesejada": 1,
+      "ordem": 67,
+      "imagemUrl": "./assets/images/presentes/banheiro-toalha-de-piso.jpg"
+    },
+    {
+      "id": "banheiro-escova-sanitaria",
+      "nome": "Escova sanitária com suporte",
+      "categoriaId": "banheiro",
+      "descricao": "Suporte discreto e higiênico em cor neutra para o banheiro.",
+      "quantidadeDesejada": 1,
+      "ordem": 68,
+      "imagemUrl": "./assets/images/presentes/banheiro-escova-sanitaria.jpg"
+    },
+    {
+      "id": "banheiro-kit-lavabo",
+      "nome": "Kit lavabo (saboneteira e difusor)",
+      "categoriaId": "banheiro",
+      "descricao": "Conjunto delicado para deixar o lavabo sempre acolhedor.",
+      "quantidadeDesejada": 1,
+      "ordem": 69,
+      "imagemUrl": "./assets/images/presentes/banheiro-kit-lavabo.jpg"
+    },
+    {
+      "id": "lavanderia-varal-de-chao",
+      "nome": "Varal de chão",
+      "categoriaId": "lavanderia",
+      "descricao": "Varal dobrável resistente para otimizar a área de serviço.",
+      "quantidadeDesejada": 1,
+      "ordem": 70,
+      "imagemUrl": "./assets/images/presentes/lavanderia-varal-de-chao.jpg"
+    },
+    {
+      "id": "lavanderia-tabua-de-passar-roupas",
+      "nome": "Tábua de passar roupas",
+      "categoriaId": "lavanderia",
+      "descricao": "Tábua dobrável e estável para facilitar o cuidado com as roupas.",
+      "quantidadeDesejada": 1,
+      "ordem": 71,
+      "imagemUrl": "./assets/images/presentes/lavanderia-tabua-de-passar-roupas.jpg"
+    },
+    {
+      "id": "lavanderia-ferro-de-passar-roupas",
+      "nome": "Ferro de passar roupas",
+      "categoriaId": "lavanderia",
+      "descricao": "Ferro a vapor prático para deixar as roupas alinhadas.",
+      "quantidadeDesejada": 1,
+      "ordem": 72,
+      "imagemUrl": "./assets/images/presentes/lavanderia-ferro-de-passar-roupas.jpg"
+    },
+    {
+      "id": "lavanderia-balde",
+      "nome": "Balde",
+      "categoriaId": "lavanderia",
+      "descricao": "Balde resistente para auxiliar na rotina da casa.",
+      "quantidadeDesejada": 1,
+      "ordem": 73,
+      "imagemUrl": "./assets/images/presentes/lavanderia-balde.jpg"
+    },
+    {
+      "id": "lavanderia-kit-de-limpeza",
+      "nome": "Kit de limpeza",
+      "categoriaId": "lavanderia",
+      "descricao": "Kit completo com acessórios essenciais para limpeza residencial.",
+      "quantidadeDesejada": 1,
+      "ordem": 74,
+      "imagemUrl": "./assets/images/presentes/lavanderia-kit-de-limpeza.jpg"
+    },
+    {
+      "id": "lavanderia-cesto-organizador",
+      "nome": "Cesto organizador",
+      "categoriaId": "lavanderia",
+      "descricao": "Cesto para organizar produtos e utensílios da lavanderia.",
+      "quantidadeDesejada": 1,
+      "ordem": 75,
+      "imagemUrl": "./assets/images/presentes/lavanderia-cesto-organizador.jpg"
+    },
+    {
+      "id": "lavanderia-rodo",
+      "nome": "Rodo",
+      "categoriaId": "lavanderia",
+      "descricao": "Rodo resistente para auxiliar na limpeza dos pisos.",
+      "quantidadeDesejada": 1,
+      "ordem": 76,
+      "imagemUrl": "./assets/images/presentes/lavanderia-rodo.jpg"
+    },
+    {
+      "id": "lavanderia-vassoura",
+      "nome": "Vassoura",
+      "categoriaId": "lavanderia",
+      "descricao": "Vassoura de cerdas macias para o cuidado diário da casa.",
+      "quantidadeDesejada": 1,
+      "ordem": 77,
+      "imagemUrl": "./assets/images/presentes/lavanderia-vassoura.jpg"
+    },
+    {
+      "id": "lavanderia-pa-de-lixo",
+      "nome": "Pá de lixo",
+      "categoriaId": "lavanderia",
+      "descricao": "Pá de lixo prática com cabo confortável.",
+      "quantidadeDesejada": 1,
+      "ordem": 78,
+      "imagemUrl": "./assets/images/presentes/lavanderia-pa-de-lixo.jpg"
+    },
+    {
+      "id": "lavanderia-prendedores-de-roupa",
+      "nome": "Prendedores de roupa",
+      "categoriaId": "lavanderia",
+      "descricao": "Kit de prendedores resistentes para o varal.",
+      "quantidadeDesejada": 1,
+      "ordem": 79,
+      "imagemUrl": "./assets/images/presentes/lavanderia-prendedores-de-roupa.jpg"
+    },
+    {
+      "id": "lavanderia-mop-giratorio",
+      "nome": "Mop giratório com balde",
+      "categoriaId": "lavanderia",
+      "descricao": "Mop prático para facilitar a limpeza rápida dos pisos.",
+      "quantidadeDesejada": 1,
+      "ordem": 80,
+      "imagemUrl": "./assets/images/presentes/lavanderia-mop-giratorio.jpg"
+    },
+    {
+      "id": "lavanderia-sacos-lavar-roupas",
+      "nome": "Sacos protetores para lavar roupas",
+      "categoriaId": "lavanderia",
+      "descricao": "Kit de saquinhos com zíper para proteger peças delicadas na máquina.",
+      "quantidadeDesejada": 1,
+      "ordem": 81,
+      "imagemUrl": "./assets/images/presentes/lavanderia-sacos-lavar-roupas.jpg"
+    },
+    {
+      "id": "eletrodomesticos-air-fryer",
+      "nome": "Air fryer",
+      "categoriaId": "eletrodomesticos",
+      "descricao": "Fritadeira elétrica sem óleo para receitas práticas no dia a dia.",
+      "quantidadeDesejada": 1,
+      "ordem": 82,
+      "imagemUrl": "./assets/images/presentes/eletrodomesticos-air-fryer.jpg"
+    },
+    {
+      "id": "eletrodomesticos-liquidificador",
+      "nome": "Liquidificador",
+      "categoriaId": "eletrodomesticos",
+      "descricao": "Liquidificador para sucos, vitaminas, molhos e massas.",
+      "quantidadeDesejada": 1,
+      "ordem": 83,
+      "imagemUrl": "./assets/images/presentes/eletrodomesticos-liquidificador.jpg"
+    },
+    {
+      "id": "eletrodomesticos-sanduicheira",
+      "nome": "Sanduicheira",
+      "categoriaId": "eletrodomesticos",
+      "descricao": "Sanduicheira grill prática para cafés da manhã e lanches.",
+      "quantidadeDesejada": 1,
+      "ordem": 84,
+      "imagemUrl": "./assets/images/presentes/eletrodomesticos-sanduicheira.jpg"
+    },
+    {
+      "id": "eletrodomesticos-cafeteira",
+      "nome": "Cafeteira",
+      "categoriaId": "eletrodomesticos",
+      "descricao": "Cafeteira para perfumar o novo lar com café fresquinho.",
+      "quantidadeDesejada": 1,
+      "ordem": 85,
+      "imagemUrl": "./assets/images/presentes/eletrodomesticos-cafeteira.jpg"
+    },
+    {
+      "id": "eletrodomesticos-batedeira",
+      "nome": "Batedeira",
+      "categoriaId": "eletrodomesticos",
+      "descricao": "Batedeira para preparar bolos e sobremesas em família.",
+      "quantidadeDesejada": 1,
+      "ordem": 86,
+      "imagemUrl": "./assets/images/presentes/eletrodomesticos-batedeira.jpg"
+    },
+    {
+      "id": "eletrodomesticos-aspirador-de-po",
+      "nome": "Aspirador de pó",
+      "categoriaId": "eletrodomesticos",
+      "descricao": "Aspirador prático para facilitar a limpeza dos ambientes.",
+      "quantidadeDesejada": 1,
+      "ordem": 87,
+      "imagemUrl": "./assets/images/presentes/eletrodomesticos-aspirador-de-po.jpg"
+    },
+    {
+      "id": "eletrodomesticos-chaleira-eletrica",
+      "nome": "Chaleira elétrica",
+      "categoriaId": "eletrodomesticos",
+      "descricao": "Chaleira elétrica rápida para chás, cafés e receitas.",
+      "quantidadeDesejada": 1,
+      "ordem": 88,
+      "imagemUrl": "./assets/images/presentes/eletrodomesticos-chaleira-eletrica.jpg"
+    },
+    {
+      "id": "eletrodomesticos-espremedor-de-frutas",
+      "nome": "Espremedor de frutas",
+      "categoriaId": "eletrodomesticos",
+      "descricao": "Espremedor prático para sucos naturais fresquinhos.",
+      "quantidadeDesejada": 1,
+      "ordem": 89,
+      "imagemUrl": "./assets/images/presentes/eletrodomesticos-espremedor-de-frutas.jpg"
+    },
+    {
+      "id": "eletrodomesticos-mixer",
+      "nome": "Mixer",
+      "categoriaId": "eletrodomesticos",
+      "descricao": "Mixer compacto e versátil para caldos, cremes e molhos.",
+      "quantidadeDesejada": 1,
+      "ordem": 90,
+      "imagemUrl": "./assets/images/presentes/eletrodomesticos-mixer.jpg"
+    },
+    {
+      "id": "eletrodomesticos-processador-de-alimentos",
+      "nome": "Processador de alimentos",
+      "categoriaId": "eletrodomesticos",
+      "descricao": "Processador para agilizar o preparo de temperos e receitas.",
+      "quantidadeDesejada": 1,
+      "ordem": 91,
+      "imagemUrl": "./assets/images/presentes/eletrodomesticos-processador-de-alimentos.jpg"
+    },
+    {
+      "id": "eletrodomesticos-torradeira",
+      "nome": "Torradeira",
+      "categoriaId": "eletrodomesticos",
+      "descricao": "Torradeira elétrica para pães quentinhos no café da manhã.",
+      "quantidadeDesejada": 1,
+      "ordem": 92,
+      "imagemUrl": "./assets/images/presentes/eletrodomesticos-torradeira.jpg"
+    },
+    {
+      "id": "eletrodomesticos-micro-ondas",
+      "nome": "Micro-ondas",
+      "categoriaId": "eletrodomesticos",
+      "descricao": "Forno micro-ondas para praticidade nas refeições do dia a dia.",
+      "quantidadeDesejada": 1,
+      "ordem": 93,
+      "imagemUrl": "./assets/images/presentes/eletrodomesticos-micro-ondas.jpg"
+    },
+    {
+      "id": "eletrodomesticos-ventilador",
+      "nome": "Ventilador",
+      "categoriaId": "eletrodomesticos",
+      "descricao": "Ventilador silencioso para os dias mais quentes.",
+      "quantidadeDesejada": 1,
+      "ordem": 94,
+      "imagemUrl": "./assets/images/presentes/eletrodomesticos-ventilador.jpg"
+    },
+    {
+      "id": "sala-almofadas",
+      "nome": "Almofadas",
+      "categoriaId": "sala",
+      "descricao": "Almofadas macias para trazer ainda mais aconchego à sala.",
+      "quantidadeDesejada": 1,
+      "ordem": 95,
+      "imagemUrl": "./assets/images/presentes/sala-almofadas.jpg"
+    },
+    {
+      "id": "sala-manta-para-sofa",
+      "nome": "Manta para sofá",
+      "categoriaId": "sala",
+      "descricao": "Manta acolhedora para noites de filme no sofá.",
+      "quantidadeDesejada": 1,
+      "ordem": 96,
+      "imagemUrl": "./assets/images/presentes/sala-manta-para-sofa.jpg"
+    },
+    {
+      "id": "sala-abajur",
+      "nome": "Abajur",
+      "categoriaId": "sala",
+      "descricao": "Abajur com iluminação aconchegante para a sala ou quarto.",
+      "quantidadeDesejada": 1,
+      "ordem": 97,
+      "imagemUrl": "./assets/images/presentes/sala-abajur.jpg"
+    },
+    {
+      "id": "sala-relogio-de-parede",
+      "nome": "Relógio de parede",
+      "categoriaId": "sala",
+      "descricao": "Relógio de parede com design limpo e atemporal.",
+      "quantidadeDesejada": 1,
+      "ordem": 98,
+      "imagemUrl": "./assets/images/presentes/sala-relogio-de-parede.jpg"
+    },
+    {
+      "id": "sala-bandeja-decorativa",
+      "nome": "Bandeja decorativa",
+      "categoriaId": "sala",
+      "descricao": "Bandeja elegante para servir ou decorar o cantinho do café.",
+      "quantidadeDesejada": 1,
+      "ordem": 99,
+      "imagemUrl": "./assets/images/presentes/sala-bandeja-decorativa.jpg"
+    },
+    {
+      "id": "sala-tapete-para-sala",
+      "nome": "Tapete para sala",
+      "categoriaId": "sala",
+      "descricao": "Tapete acolhedor em tons claros para deixar a sala ainda mais convidativa.",
+      "quantidadeDesejada": 1,
+      "ordem": 100,
+      "imagemUrl": "./assets/images/presentes/sala-tapete-para-sala.jpg"
+    },
+    {
+      "id": "sala-cortina-para-sala",
+      "nome": "Cortina para sala",
+      "categoriaId": "sala",
+      "descricao": "Cortina leve em linho ou voil para suavizar a luz natural.",
+      "quantidadeDesejada": 1,
+      "ordem": 101,
+      "imagemUrl": "./assets/images/presentes/sala-cortina-para-sala.jpg"
+    },
+    {
+      "id": "decoracao-vasos-decorativos",
+      "nome": "Vasos decorativos",
+      "categoriaId": "decoracao",
+      "descricao": "Vasos minimalistas para compor estantes, aparadores e mesas.",
+      "quantidadeDesejada": 1,
+      "ordem": 102,
+      "imagemUrl": "./assets/images/presentes/decoracao-vasos-decorativos.jpg"
+    },
+    {
+      "id": "decoracao-plantas-ornamentais",
+      "nome": "Plantas ornamentais",
+      "categoriaId": "decoracao",
+      "descricao": "Plantinhas para trazer vida, frescor e natureza ao novo lar.",
+      "quantidadeDesejada": 1,
+      "ordem": 103,
+      "imagemUrl": "./assets/images/presentes/decoracao-plantas-ornamentais.jpg"
+    },
+    {
+      "id": "decoracao-porta-retratos",
+      "nome": "Porta-retratos",
+      "categoriaId": "decoracao",
+      "descricao": "Porta-retratos delicados para guardar nossas melhores lembranças.",
+      "quantidadeDesejada": 1,
+      "ordem": 104,
+      "imagemUrl": "./assets/images/presentes/decoracao-porta-retratos.jpg"
+    },
+    {
+      "id": "decoracao-quadros-decorativos",
+      "nome": "Quadros decorativos",
+      "categoriaId": "decoracao",
+      "descricao": "Quadros em paleta neutra e botânica para vestir as paredes.",
+      "quantidadeDesejada": 1,
+      "ordem": 105,
+      "imagemUrl": "./assets/images/presentes/decoracao-quadros-decorativos.jpg"
+    },
+    {
+      "id": "decoracao-difusor-de-ambientes",
+      "nome": "Difusor de ambientes",
+      "categoriaId": "decoracao",
+      "descricao": "Difusor de aromas suaves para deixar a casa sempre perfumada.",
+      "quantidadeDesejada": 1,
+      "ordem": 106,
+      "imagemUrl": "./assets/images/presentes/decoracao-difusor-de-ambientes.jpg"
+    },
+    {
+      "id": "decoracao-velas-aromaticas",
+      "nome": "Velas aromáticas",
+      "categoriaId": "decoracao",
+      "descricao": "Velas perfumadas para criar um clima aconchegante à noite.",
+      "quantidadeDesejada": 1,
+      "ordem": 107,
+      "imagemUrl": "./assets/images/presentes/decoracao-velas-aromaticas.jpg"
+    },
+    {
+      "id": "decoracao-tapete-capacho",
+      "nome": "Capacho de entrada",
+      "categoriaId": "decoracao",
+      "descricao": "Tapete de entrada simpático para receber bem quem chega ao nosso lar.",
+      "quantidadeDesejada": 1,
+      "ordem": 108,
+      "imagemUrl": "./assets/images/presentes/decoracao-tapete-capacho.jpg"
+    },
+    {
+      "id": "organizacao-caixas-organizadoras",
+      "nome": "Caixas organizadoras",
+      "categoriaId": "organizacao",
+      "descricao": "Caixas organizadoras para armários, prateleiras e closets.",
+      "quantidadeDesejada": 1,
+      "ordem": 109,
+      "imagemUrl": "./assets/images/presentes/organizacao-caixas-organizadoras.jpg"
+    },
+    {
+      "id": "organizacao-organizadores-de-gaveta",
+      "nome": "Organizadores de gaveta",
+      "categoriaId": "organizacao",
+      "descricao": "Divisórias práticas para manter gavetas sempre organizadas.",
+      "quantidadeDesejada": 1,
+      "ordem": 110,
+      "imagemUrl": "./assets/images/presentes/organizacao-organizadores-de-gaveta.jpg"
+    },
+    {
+      "id": "organizacao-cestos-decorativos",
+      "nome": "Cestos decorativos",
+      "categoriaId": "organizacao",
+      "descricao": "Cestos em fibra natural ou tecido para organizar com charme.",
+      "quantidadeDesejada": 1,
+      "ordem": 111,
+      "imagemUrl": "./assets/images/presentes/organizacao-cestos-decorativos.jpg"
+    },
+    {
+      "id": "organizacao-organizador-de-armario",
+      "nome": "Organizador de armário",
+      "categoriaId": "organizacao",
+      "descricao": "Prateleiras aramadas ou cestos para otimizar os armários.",
+      "quantidadeDesejada": 1,
+      "ordem": 112,
+      "imagemUrl": "./assets/images/presentes/organizacao-organizador-de-armario.jpg"
+    },
+    {
+      "id": "organizacao-organizador-de-talheres",
+      "nome": "Organizador de talheres",
+      "categoriaId": "organizacao",
+      "descricao": "Porta-talheres com divisórias para a gaveta da cozinha.",
+      "quantidadeDesejada": 1,
+      "ordem": 113,
+      "imagemUrl": "./assets/images/presentes/organizacao-organizador-de-talheres.jpg"
+    },
+    {
+      "id": "organizacao-sapateira",
+      "nome": "Sapateira",
+      "categoriaId": "organizacao",
+      "descricao": "Sapateira compacta e funcional para o hall ou quarto.",
+      "quantidadeDesejada": 1,
+      "ordem": 114,
+      "imagemUrl": "./assets/images/presentes/organizacao-sapateira.jpg"
+    },
+    {
+      "id": "organizacao-organizador-de-geladeira",
+      "nome": "Organizadores de geladeira",
+      "categoriaId": "organizacao",
+      "descricao": "Cestos transparentes para manter frutas, legumes e bebidas organizados.",
+      "quantidadeDesejada": 1,
+      "ordem": 115,
+      "imagemUrl": "./assets/images/presentes/organizacao-organizador-de-geladeira.jpg"
+    },
+    {
+      "id": "outros-kit-ferramentas",
+      "nome": "Kit de ferramentas básicas",
+      "categoriaId": "outros",
+      "descricao": "Martelo, chaves, trena e itens indispensáveis para pequenos reparos em casa.",
+      "quantidadeDesejada": 1,
+      "ordem": 116,
+      "imagemUrl": "./assets/images/presentes/outros-kit-ferramentas.jpg"
+    },
+    {
+      "id": "outros-escada-dobravel",
+      "nome": "Escada dobrável doméstica",
+      "categoriaId": "outros",
+      "descricao": "Escada compacta de 3 ou 4 degraus para alcançar armários altos com segurança.",
+      "quantidadeDesejada": 1,
+      "ordem": 117,
+      "imagemUrl": "./assets/images/presentes/outros-escada-dobravel.jpg"
+    },
+    {
+      "id": "outros-extensao-eletrica",
+      "nome": "Extensão elétrica / Filtro de linha",
+      "categoriaId": "outros",
+      "descricao": "Filtro de linha com proteção contra surtos para eletrônicos da casa.",
+      "quantidadeDesejada": 1,
+      "ordem": 118,
+      "imagemUrl": "./assets/images/presentes/outros-extensao-eletrica.jpg"
+    },
+    {
+      "id": "outros-kit-churrasco",
+      "nome": "Kit churrasco",
+      "categoriaId": "outros",
+      "descricao": "Faca, garfo trinchante e pegador para almoços de domingo com a família.",
+      "quantidadeDesejada": 1,
+      "ordem": 119,
+      "imagemUrl": "./assets/images/presentes/outros-kit-churrasco.jpg"
+    },
+    {
+      "id": "outros-caixa-primeiros-socorros",
+      "nome": "Caixa organizadora para medicamentos",
+      "categoriaId": "outros",
+      "descricao": "Caixa com divisórias para guardar itens de primeiros socorros.",
+      "quantidadeDesejada": 1,
+      "ordem": 120,
+      "imagemUrl": "./assets/images/presentes/outros-caixa-primeiros-socorros.jpg"
+    }
   ]
 }
