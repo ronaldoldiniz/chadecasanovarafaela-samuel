@@ -3,12 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Lista de Presentes | Chá de Casa Nova — Rafaela &amp; Samuel</title>
+    <title>Lista de Presentes — Rafaela &amp; Samuel</title>
     <meta
       name="description"
-      content="Escolha um presente para o Chá de Casa Nova da Rafaela &amp; Samuel com atualização em tempo real."
+      content="Explore a lista de presentes do Chá de Casa Nova de Rafaela &amp; Samuel com disponibilidade atualizada em tempo real."
     />
-    <meta name="theme-color" content="#8A9A86" />
+    <meta name="theme-color" content="#243F35" />
     <link rel="icon" type="image/svg+xml" href="./assets/icons/favicon.svg" />
     <link rel="apple-touch-icon" href="./assets/icons/icon-192.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
@@ -16,11 +16,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Poppins:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
 
     <link rel="stylesheet" href="./assets/css/global.css" />
+    <link rel="stylesheet" href="./assets/css/home.css" />
     <link rel="stylesheet" href="./assets/css/presentes.css" />
     <link rel="stylesheet" href="./assets/css/responsive.css" />
   </head>
@@ -30,203 +31,175 @@
     <header class="site-header">
       <div class="container header-inner">
         <a href="./index.html" class="brand-link">
-          <img src="./assets/icons/favicon.svg" alt="" class="brand-icon" width="38" height="38" />
+          <span class="brand-mark" aria-hidden="true">R&amp;S</span>
           <span class="brand-text">
             <span class="brand-names">Rafaela &amp; Samuel</span>
             <span class="brand-sub">Chá de Casa Nova</span>
           </span>
         </a>
 
-        <button
-          type="button"
-          id="nav-toggle"
-          class="nav-toggle"
-          aria-label="Abrir menu de navegação"
-          aria-expanded="false"
-          aria-controls="site-nav"
-        >
-          <i data-lucide="menu" aria-hidden="true"></i>
-        </button>
-
-        <nav id="site-nav" class="site-nav" aria-label="Navegação principal">
-          <a href="./index.html" class="nav-link">
-            <i data-lucide="home" aria-hidden="true"></i>
-            Início
-          </a>
-          <a href="./presentes.html" class="nav-link is-active">
-            <i data-lucide="gift" aria-hidden="true"></i>
-            Lista de presentes
-          </a>
-          <button type="button" data-open-custom-gift class="nav-link" style="background:none;border:none;cursor:pointer;">
-            <i data-lucide="sparkles" aria-hidden="true"></i>
-            Outro presente
-          </button>
-          <a href="./meus-presentes.html" class="nav-link">
-            <i data-lucide="heart-handshake" aria-hidden="true"></i>
-            Meus presentes
-          </a>
-          <a href="./privacidade.html" class="nav-link">
-            <i data-lucide="shield-check" aria-hidden="true"></i>
-            Privacidade
-          </a>
+        <nav class="desktop-nav" aria-label="Navegação principal">
+          <a href="./index.html" class="nav-link">Início</a>
+          <a href="./presentes.html" class="nav-link is-active">Lista de presentes</a>
+          <button type="button" data-open-custom-gift class="nav-link">Outro presente</button>
+          <a href="./meus-presentes.html" class="nav-link">Meus presentes</a>
         </nav>
+
+        <div class="header-actions">
+          <button
+            type="button"
+            data-open-share
+            class="share-icon-btn"
+            aria-label="Compartilhar lista de presentes"
+          >
+            <i data-lucide="share-2" aria-hidden="true"></i>
+            <span class="share-btn-label">Compartilhar</span>
+          </button>
+        </div>
       </div>
     </header>
 
     <main id="conteudo-principal">
-      <section class="page-hero">
-        <div class="container page-hero-inner">
-          <div>
-            <span class="section-tag">Sugestões para o Novo Lar</span>
+      <!-- Cabeçalho editorial da loja/lista -->
+      <section class="catalog-header">
+        <div class="container">
+          <div class="catalog-header-top">
+            <p class="section-eyebrow">Sugestões para nosso lar</p>
             <h1>Lista de Presentes</h1>
             <p>
-              Escolha o presente com que deseja nos presentear. A reserva apenas organiza a lista
-              para evitar repetições e não representa uma compra ou obrigação em loja específica.
+              Escolha com carinho o item que deseja reservar. A reserva organiza a lista em tempo
+              real para evitar presentes repetidos e não envolve pagamentos online.
             </p>
           </div>
-          <div class="page-hero-actions">
-            <button type="button" data-open-custom-gift class="btn btn-terracota">
-              <i data-lucide="sparkles" aria-hidden="true"></i>
-              Quero dar outro presente
-            </button>
-            <a href="./meus-presentes.html" class="btn btn-secondary">
-              <i data-lucide="heart-handshake" aria-hidden="true"></i>
-              Meus presentes
-            </a>
+
+          <div class="catalog-toolbar" aria-label="Busca e filtros da lista de presentes">
+            <div class="toolbar-search-row">
+              <div class="search-field">
+                <i data-lucide="search" aria-hidden="true"></i>
+                <label for="filter-search" class="sr-only">Pesquisar presente pelo nome</label>
+                <input
+                  id="filter-search"
+                  type="search"
+                  class="form-control"
+                  placeholder="Buscar por nome (ex.: cafeteira, jogo de pratos, toalhas)..."
+                />
+              </div>
+
+              <div class="toolbar-selects">
+                <div>
+                  <label for="filter-sort" class="sr-only">Ordenar presentes</label>
+                  <select id="filter-sort" class="form-control">
+                    <option value="ordem">Ordenação: Recomendados</option>
+                    <option value="alfabetica">Ordem alfabética (A–Z)</option>
+                    <option value="menor-preco" data-price-sort hidden>Menor preço estimado</option>
+                    <option value="maior-preco" data-price-sort hidden>Maior preço estimado</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="filter-price" class="sr-only">Filtrar por faixa de preço</label>
+                  <select id="filter-price" class="form-control hidden">
+                    <option value="todas">Todas as faixas de preço</option>
+                    <option value="ate-100">Até R$ 100</option>
+                    <option value="100-300">De R$ 100 a R$ 300</option>
+                    <option value="acima-300">Acima de R$ 300</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="toolbar-secondary">
+              <label class="toggle-chip">
+                <input id="filter-available-only" type="checkbox" />
+                <span>Mostrar somente presentes disponíveis</span>
+              </label>
+
+              <button type="button" data-clear-filters class="btn btn-ghost btn-sm">
+                <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+                Limpar filtros
+              </button>
+            </div>
+
+            <div id="category-chips" class="category-pills" role="group" aria-label="Filtrar por categoria"></div>
           </div>
         </div>
       </section>
 
       <div class="container">
-        <div id="firebase-config-banner" class="config-banner hidden" role="status">
-          <strong>Configuração do Firebase pendente</strong>
-          Configure o arquivo <code>assets/js/firebase-config.js</code> e importe os presentes
-          iniciais pela área administrativa (<code>admin.html</code>) para visualizar a lista real.
-        </div>
-
-        <div id="catalogo-preview-banner" class="alert alert-info hidden" style="margin-top: 1rem;" role="status">
+        <div id="catalogo-preview-banner" class="alert alert-info hidden" style="margin-top: var(--space-4);" role="status">
           <i data-lucide="info" aria-hidden="true"></i>
           <div>
-            <strong>Pré-visualização do catálogo inicial (120 itens):</strong> o banco Firestore do
-            projeto ainda está vazio. Para liberar reservas em tempo real, acesse a
-            <a href="./admin.html" style="text-decoration: underline; font-weight: 600;">Área Administrativa</a>,
-            abra a aba <strong>Presentes</strong> e clique em <strong>Importar lista inicial</strong>.
+            <strong>Pré-visualização do catálogo inicial (120 itens):</strong> o banco Firestore
+            ainda não foi populado. Para liberar reservas em tempo real, acesse a
+            <a href="./admin.html" style="text-decoration: underline; font-weight: 700;">Área Administrativa</a>
+            e clique em <strong>Importar lista inicial</strong> na aba <strong>Presentes</strong>.
           </div>
         </div>
 
-        <div id="reservas-encerradas-banner" class="alert alert-warning hidden" style="margin-top: 1rem;">
+        <div id="reservas-encerradas-banner" class="alert alert-warning hidden" style="margin-top: var(--space-4);">
           <i data-lucide="info" aria-hidden="true"></i>
           <div>
-            <strong>Reservas encerradas:</strong> no momento não é possível escolher novos
+            <strong>Período de reservas encerrado:</strong> no momento não é possível reservar novos
             presentes.
           </div>
         </div>
 
-        <!-- Pesquisa e Filtros -->
-        <section class="filters-panel" aria-label="Pesquisa e filtros da lista de presentes">
-          <div class="filters-top">
-            <div class="search-wrap">
-              <i data-lucide="search" aria-hidden="true"></i>
-              <label for="filter-search" class="sr-only">Pesquisar presente pelo nome</label>
-              <input
-                id="filter-search"
-                type="search"
-                class="form-control"
-                placeholder="Pesquisar presente pelo nome (ex.: panelas, cafeteira, toalhas)..."
-              />
-            </div>
-
-            <div>
-              <label for="filter-sort" class="sr-only">Ordenar presentes</label>
-              <select id="filter-sort" class="form-control">
-                <option value="ordem">Ordenação recomendada</option>
-                <option value="alfabetica">Ordem alfabética (A–Z)</option>
-                <option value="menor-preco" data-price-sort hidden>Menor preço estimado</option>
-                <option value="maior-preco" data-price-sort hidden>Maior preço estimado</option>
-              </select>
-            </div>
-
-            <div>
-              <label for="filter-price" class="sr-only">Filtrar por faixa de preço</label>
-              <select id="filter-price" class="form-control hidden">
-                <option value="todas">Todas as faixas de preço</option>
-                <option value="ate-100">Até R$ 100</option>
-                <option value="100-300">De R$ 100 a R$ 300</option>
-                <option value="acima-300">Acima de R$ 300</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="filters-controls">
-            <label class="checkbox-pill">
-              <input id="filter-available-only" type="checkbox" />
-              <span>Mostrar somente presentes disponíveis</span>
-            </label>
-
-            <button type="button" data-clear-filters class="btn btn-ghost btn-sm">
-              <i data-lucide="rotate-ccw" aria-hidden="true"></i>
-              Limpar filtros
-            </button>
-          </div>
-
-          <div id="category-chips" class="category-chips" role="group" aria-label="Filtrar por categoria"></div>
-        </section>
-
-        <!-- Barra de Contagem + Status Tempo Real -->
-        <div class="results-bar">
-          <span id="results-count">Carregando lista...</span>
-          <span class="realtime-pill">
-            <span class="realtime-dot" aria-hidden="true"></span>
-            Atualização em tempo real
+        <div class="catalog-meta-bar">
+          <span id="results-count">Carregando sugestões...</span>
+          <span class="live-indicator">
+            <span class="live-dot" aria-hidden="true"></span>
+            Disponibilidade em tempo real
           </span>
         </div>
 
-        <!-- Grade de Cards -->
-        <section id="gifts-grid" class="gifts-grid" aria-live="polite"></section>
+        <section id="gifts-grid" class="products-grid" aria-live="polite"></section>
 
-        <!-- Estado Vazio -->
         <div id="gifts-empty" class="empty-state hidden">
-          <i data-lucide="search-x" style="width: 2.5rem; height: 2.5rem; color: var(--cor-salvia);" aria-hidden="true"></i>
+          <div class="empty-state-icon">
+            <i data-lucide="search-x" aria-hidden="true"></i>
+          </div>
           <h3>Nenhum presente encontrado</h3>
           <p>
-            Não encontramos itens com os filtros atuais. Você pode limpar os filtros ou registrar um
-            presente livre com a sua ideia!
+            Não encontramos itens com os filtros atuais. Você pode limpar os filtros ou oferecer um
+            presente livre com a sua ideia.
           </p>
-          <div class="page-hero-actions" style="justify-content: center;">
-            <button type="button" data-clear-filters class="btn btn-secondary">
-              Limpar filtros
-            </button>
-            <button type="button" data-open-custom-gift class="btn btn-terracota">
+          <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem;">
+            <button type="button" data-clear-filters class="btn btn-secondary">Limpar filtros</button>
+            <button type="button" data-open-custom-gift class="btn btn-primary">
               <i data-lucide="sparkles" aria-hidden="true"></i>
-              Quero dar outro presente
+              Oferecer outro presente
             </button>
           </div>
         </div>
 
-        <!-- Banner Destaque Presente Livre -->
-        <section class="custom-gift-banner" aria-labelledby="titulo-presente-livre">
-          <div>
-            <h2 id="titulo-presente-livre">Quero dar outro presente</h2>
-            <p>
-              Pensou em algo especial fora da lista? Registre aqui para que Rafaela &amp; Samuel
-              saibam e para ajudarmos a evitar presentes repetidos.
-            </p>
+        <!-- Seção Especial: Presentes Livres -->
+        <section style="padding: 0 0 var(--space-12);" aria-labelledby="titulo-outro-presente-lista">
+          <div class="custom-gift-bento">
+            <div>
+              <p class="section-eyebrow" style="color: var(--color-forest);">Escolha livre</p>
+              <h2 id="titulo-outro-presente-lista">Pensou em outro presente?</h2>
+              <p>
+                Fique à vontade para escolher algo que tenha a ver com o nosso novo lar. O mais
+                importante é o carinho de ter você fazendo parte dessa história.
+              </p>
+            </div>
+            <button type="button" data-open-custom-gift class="btn btn-primary">
+              <i data-lucide="sparkles" aria-hidden="true"></i>
+              Oferecer outro presente
+            </button>
           </div>
-          <button type="button" data-open-custom-gift class="btn btn-terracota">
-            <i data-lucide="sparkles" aria-hidden="true"></i>
-            Registrar presente livre
-          </button>
         </section>
       </div>
     </main>
 
-    <!-- Modal: Escolher Presente -->
+    <!-- Modal / Bottom Sheet: Reservar Presente -->
     <div id="modal-reserva" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-reserva-titulo">
       <div class="modal-dialog">
+        <div class="modal-sheet-handle" aria-hidden="true"></div>
         <div class="modal-header">
           <div>
             <h2 id="modal-reserva-titulo" class="modal-title">Escolher presente</h2>
-            <p class="modal-subtitle">Reserve sua escolha em tempo real para Rafaela &amp; Samuel</p>
+            <p class="modal-subtitle">Confirme seus dados para reservar em tempo real</p>
           </div>
           <button type="button" class="modal-close" data-modal-close aria-label="Fechar janela">
             <i data-lucide="x" aria-hidden="true"></i>
@@ -235,25 +208,25 @@
 
         <div class="modal-body">
           <div id="reserva-etapa-form">
-            <div class="modal-gift-preview">
-              <img id="reserva-item-img" src="./assets/images/presentes/presente-padrao.svg" alt="" />
+            <div class="modal-product-summary">
+              <img id="reserva-item-img" src="./assets/images/categorias/decoracao.jpg" alt="" />
               <div>
-                <h3 id="reserva-item-nome" style="font-size: 1.2rem;"></h3>
+                <h3 id="reserva-item-nome"></h3>
                 <p id="reserva-item-desc" class="form-hint"></p>
-                <p id="reserva-item-disp" style="font-size: 0.78rem; font-weight: 600; color: var(--cor-salvia-escuro); margin-top: 0.2rem;"></p>
+                <p id="reserva-item-disp" style="font-size: 0.78rem; font-weight: 700; color: var(--color-forest); margin-top: 0.2rem;"></p>
               </div>
             </div>
 
-            <div class="alert alert-info" style="margin-bottom: 1rem;">
+            <div class="alert alert-info" style="margin-bottom: var(--space-4);">
               <i data-lucide="info" aria-hidden="true"></i>
               <p id="reserva-aviso-texto"></p>
             </div>
 
-            <div id="reserva-erro" class="alert alert-error hidden" style="margin-bottom: 1rem;" role="alert"></div>
+            <div id="reserva-erro" class="alert alert-error hidden" style="margin-bottom: var(--space-4);" role="alert"></div>
 
             <form id="form-reserva" novalidate>
               <div class="form-group">
-                <label for="reserva-nome" class="form-label">Nome completo *</label>
+                <label for="reserva-nome" class="form-label">Seu nome completo *</label>
                 <input
                   id="reserva-nome"
                   type="text"
@@ -264,6 +237,7 @@
                   autocomplete="name"
                   placeholder="Ex.: Maria Clara Oliveira"
                 />
+                <span id="reserva-nome-hint" class="form-field-error hidden"></span>
               </div>
 
               <div class="form-row">
@@ -276,10 +250,11 @@
                     autocomplete="tel"
                     placeholder="(11) 99999-9999"
                   />
+                  <span id="reserva-wpp-hint" class="form-field-error hidden"></span>
                 </div>
 
                 <div id="reserva-qtd-group" class="form-group">
-                  <label for="reserva-quantidade" class="form-label">Quantidade desejada</label>
+                  <label for="reserva-quantidade" class="form-label">Quantidade</label>
                   <select id="reserva-quantidade" class="form-control"></select>
                 </div>
               </div>
@@ -290,13 +265,13 @@
                   id="reserva-mensagem"
                   class="form-control"
                   maxlength="500"
-                  placeholder="Deixe uma mensagem carinhosa para Rafaela &amp; Samuel..."
+                  placeholder="Deixe uma mensagem especial para Rafaela &amp; Samuel..."
                 ></textarea>
               </div>
 
               <p class="form-hint">
-                Seus dados ficam privados e são utilizados somente para organização do evento.
-                <a href="./privacidade.html" style="text-decoration: underline;">Saiba mais</a>.
+                Seus dados são privados e usados somente para organização do evento.
+                <a href="./privacidade.html" style="text-decoration: underline;">Política de privacidade</a>.
               </p>
 
               <div class="modal-actions">
@@ -308,13 +283,16 @@
             </form>
           </div>
 
-          <div id="reserva-etapa-sucesso" class="hidden" style="text-align: center; padding: 0.75rem 0;">
-            <i data-lucide="heart" style="width: 3rem; height: 3rem; color: var(--cor-terracota); margin: 0 auto 0.75rem;" aria-hidden="true"></i>
-            <p id="reserva-sucesso-texto" style="white-space: pre-line; font-size: 0.92rem; color: var(--cor-marrom);"></p>
-            <div class="modal-actions" style="justify-content: center; margin-top: 1.5rem;">
-              <button type="button" class="btn btn-primary" data-modal-close>
-                Escolher outro presente
-              </button>
+          <div id="reserva-etapa-sucesso" class="hidden" style="text-align: center; padding: var(--space-4) 0;">
+            <div class="empty-state-icon" style="background: var(--color-terracotta-soft); color: var(--color-terracotta-hover);">
+              <i data-lucide="heart" aria-hidden="true"></i>
+            </div>
+            <h3 style="font-size: 1.75rem; color: var(--color-forest); margin-bottom: 0.75rem;">
+              Obrigado pelo carinho!
+            </h3>
+            <p id="reserva-sucesso-texto" style="white-space: pre-line; font-size: 0.92rem; color: var(--color-graphite-muted);"></p>
+            <div class="modal-actions" style="justify-content: center; margin-top: var(--space-6);">
+              <button type="button" class="btn btn-primary" data-modal-close>Escolher outro presente</button>
               <a href="./meus-presentes.html" class="btn btn-terracota">Meus presentes</a>
               <a href="./index.html" class="btn btn-secondary">Voltar ao início</a>
             </div>
@@ -323,13 +301,14 @@
       </div>
     </div>
 
-    <!-- Modal: Quero Dar Outro Presente (Presente Livre) -->
+    <!-- Modal / Bottom Sheet: Oferecer Outro Presente -->
     <div id="modal-presente-livre" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-livre-titulo">
       <div class="modal-dialog">
+        <div class="modal-sheet-handle" aria-hidden="true"></div>
         <div class="modal-header">
           <div>
-            <h2 id="modal-livre-titulo" class="modal-title">Quero dar outro presente</h2>
-            <p class="modal-subtitle">Cadastre um presente especial que não esteja na lista</p>
+            <h2 id="modal-livre-titulo" class="modal-title">Oferecer outro presente</h2>
+            <p class="modal-subtitle">Registre um presente fora da lista para evitar repetições</p>
           </div>
           <button type="button" class="modal-close" data-modal-close aria-label="Fechar janela">
             <i data-lucide="x" aria-hidden="true"></i>
@@ -338,11 +317,11 @@
 
         <div class="modal-body">
           <div id="livre-etapa-form">
-            <div id="livre-erro" class="alert alert-error hidden" style="margin-bottom: 1rem;" role="alert"></div>
+            <div id="livre-erro" class="alert alert-error hidden" style="margin-bottom: var(--space-4);" role="alert"></div>
 
             <form id="form-presente-livre" novalidate>
               <div class="form-group">
-                <label for="livre-convidado" class="form-label">Nome completo do convidado *</label>
+                <label for="livre-convidado" class="form-label">Seu nome completo *</label>
                 <input
                   id="livre-convidado"
                   type="text"
@@ -382,11 +361,10 @@
                 </div>
               </div>
 
-              <!-- Alerta de possíveis duplicidades -->
-              <div id="livre-duplicidade-box" class="alert alert-warning hidden" style="margin-bottom: 1rem; flex-direction: column;">
-                <div style="display: flex; align-items: center; gap: 0.5rem; font-weight: 600;">
+              <div id="livre-duplicidade-box" class="alert alert-warning hidden" style="margin-bottom: var(--space-4); flex-direction: column;">
+                <div style="display: flex; align-items: center; gap: 0.5rem; font-weight: 700;">
                   <i data-lucide="alert-triangle" aria-hidden="true"></i>
-                  <span>Atenção: encontramos itens semelhantes já cadastrados ou escolhidos</span>
+                  <span>Encontramos itens semelhantes já cadastrados ou escolhidos</span>
                 </div>
                 <ul id="livre-duplicidade-lista" class="duplicate-list"></ul>
               </div>
@@ -418,30 +396,30 @@
                   id="livre-mensagem"
                   class="form-control"
                   maxlength="500"
-                  placeholder="Deixe uma mensagem carinhosa para Rafaela &amp; Samuel..."
+                  placeholder="Escreva uma mensagem carinhosa para Rafaela &amp; Samuel..."
                 ></textarea>
               </div>
 
               <div class="modal-actions">
                 <button type="button" class="btn btn-secondary" data-modal-close>Voltar</button>
-                <button id="btn-confirmar-livre" type="submit" class="btn btn-terracota">
+                <button id="btn-confirmar-livre" type="submit" class="btn btn-primary">
                   Confirmar presente
                 </button>
               </div>
             </form>
           </div>
 
-          <div id="livre-etapa-sucesso" class="hidden" style="text-align: center; padding: 0.75rem 0;">
-            <i data-lucide="sparkles" style="width: 3rem; height: 3rem; color: var(--cor-terracota); margin: 0 auto 0.75rem;" aria-hidden="true"></i>
-            <h3>Presente livre registrado com sucesso!</h3>
-            <p class="form-hint" style="margin-top: 0.65rem; font-size: 0.9rem;">
-              Muito obrigado pelo carinho! Você pode acompanhar ou cancelar seu registro a qualquer
+          <div id="livre-etapa-sucesso" class="hidden" style="text-align: center; padding: var(--space-4) 0;">
+            <div class="empty-state-icon" style="background: var(--color-terracotta-soft); color: var(--color-terracotta-hover);">
+              <i data-lucide="sparkles" aria-hidden="true"></i>
+            </div>
+            <h3 style="font-size: 1.7rem; color: var(--color-forest);">Presente registrado!</h3>
+            <p class="form-hint" style="margin-top: 0.65rem; font-size: 0.92rem;">
+              Muito obrigado pelo carinho! Você pode acompanhar ou cancelar sua escolha a qualquer
               momento na página “Meus presentes”.
             </p>
-            <div class="modal-actions" style="justify-content: center; margin-top: 1.5rem;">
-              <button type="button" class="btn btn-primary" data-modal-close>
-                Continuar na lista
-              </button>
+            <div class="modal-actions" style="justify-content: center; margin-top: var(--space-6);">
+              <button type="button" class="btn btn-primary" data-modal-close>Continuar na lista</button>
               <a href="./meus-presentes.html" class="btn btn-terracota">Meus presentes</a>
             </div>
           </div>
@@ -449,21 +427,70 @@
       </div>
     </div>
 
+    <!-- Modal Global de Compartilhamento -->
+    <div id="modal-compartilhar" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-share-title">
+      <div class="modal-dialog" style="max-width: 420px;">
+        <div class="modal-sheet-handle" aria-hidden="true"></div>
+        <div class="modal-header">
+          <div>
+            <h2 id="modal-share-title" class="modal-title">Compartilhar lista</h2>
+            <p class="modal-subtitle">Envie para amigos e familiares ou use o QR Code</p>
+          </div>
+          <button type="button" class="modal-close" data-modal-close aria-label="Fechar janela">
+            <i data-lucide="x" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="modal-body share-modal-body">
+          <div id="share-qrcode-box" class="qr-canvas-wrap" aria-label="QR Code oficial"></div>
+          <p id="share-url-display" class="share-url-pill"></p>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; width: 100%;">
+            <button type="button" data-copy-link class="btn btn-secondary btn-sm">
+              <i data-lucide="copy" aria-hidden="true"></i>Copiar link
+            </button>
+            <button type="button" id="btn-download-qr-modal" class="btn btn-secondary btn-sm">
+              <i data-lucide="download" aria-hidden="true"></i>Baixar QR
+            </button>
+          </div>
+          <a data-whatsapp-share href="https://wa.me/" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-block">
+            <i data-lucide="message-circle" aria-hidden="true"></i>Compartilhar pelo WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+
     <footer class="site-footer">
-      <div class="container">
-        <p class="footer-couple">Rafaela &amp; Samuel</p>
-        <p class="footer-slogan">Um novo lar, uma nova história, o mesmo amor.</p>
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <p class="footer-couple">Rafaela &amp; Samuel</p>
+          <p class="footer-message">Um novo lar, uma nova história, o mesmo amor.</p>
+        </div>
         <div class="footer-links">
-          <a href="./index.html">Início</a>
-          <a href="./meus-presentes.html">Meus presentes</a>
-          <a href="./privacidade.html">Privacidade</a>
-          <a href="./admin.html">Área administrativa</a>
+          <button type="button" data-open-share>
+            <i data-lucide="share-2" aria-hidden="true"></i>Compartilhar
+          </button>
+          <a href="./privacidade.html">Política de privacidade</a>
+          <a href="./admin.html" class="footer-admin-link">Área administrativa</a>
         </div>
       </div>
     </footer>
 
+    <nav class="mobile-bottom-nav" aria-label="Navegação móvel">
+      <a href="./index.html" class="bottom-nav-item">
+        <i data-lucide="home" aria-hidden="true"></i><span>Início</span>
+      </a>
+      <a href="./presentes.html" class="bottom-nav-item is-active">
+        <i data-lucide="gift" aria-hidden="true"></i><span>Presentes</span>
+      </a>
+      <button type="button" data-open-custom-gift class="bottom-nav-item">
+        <i data-lucide="sparkles" aria-hidden="true"></i><span>Outro</span>
+      </button>
+      <a href="./meus-presentes.html" class="bottom-nav-item">
+        <i data-lucide="heart-handshake" aria-hidden="true"></i><span>Meus</span>
+      </a>
+    </nav>
+
     <script src="https://unpkg.com/lucide@0.475.0/dist/umd/lucide.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
     <script type="module" src="./assets/js/presentes.js"></script>
   </body>
 </html>
-

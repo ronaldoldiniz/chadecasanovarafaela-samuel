@@ -4,8 +4,21 @@
  */
 
 export const URL_OFICIAL = 'https://ronaldoldiniz.github.io/chadecasanovarafaela-samuel/';
-export const IMAGEM_PRESENTE_PADRAO = './assets/images/presentes/presente-padrao.svg';
-export const IMAGEM_CASAL_PLACEHOLDER = './assets/images/casal/placeholder-casal.svg';
+export const IMAGEM_PRESENTE_PADRAO = './assets/images/categorias/decoracao.jpg';
+export const IMAGEM_HERO_PADRAO = './assets/images/backgrounds/hero-home.jpg';
+export const IMAGEM_CASAL_PLACEHOLDER = IMAGEM_HERO_PADRAO;
+
+export const IMAGENS_CATEGORIAS = Object.freeze({
+  cozinha: './assets/images/categorias/cozinha.jpg',
+  quarto: './assets/images/categorias/quarto.jpg',
+  banheiro: './assets/images/categorias/banheiro.jpg',
+  sala: './assets/images/categorias/sala.jpg',
+  lavanderia: './assets/images/categorias/lavanderia.jpg',
+  organizacao: './assets/images/categorias/organizacao.jpg',
+  decoracao: './assets/images/categorias/decoracao.jpg',
+  eletrodomesticos: './assets/images/categorias/eletrodomesticos.jpg',
+  outros: './assets/images/categorias/decoracao.jpg',
+});
 
 export const TEXTOS_OFICIAIS = Object.freeze({
   tituloEvento: 'Chá de Casa Nova',
@@ -146,12 +159,17 @@ export function validarUrlSegura(url, permitirRelativa = false) {
   }
 }
 
-export function resolverImagemPresente(url) {
-  return validarUrlSegura(url, true) || IMAGEM_PRESENTE_PADRAO;
+export function resolverImagemPresente(url, categoriaId = '') {
+  const segura = validarUrlSegura(url, true);
+  if (segura) return segura;
+  if (categoriaId && IMAGENS_CATEGORIAS[categoriaId]) {
+    return IMAGENS_CATEGORIAS[categoriaId];
+  }
+  return IMAGEM_PRESENTE_PADRAO;
 }
 
 export function resolverImagemCasal(url) {
-  return validarUrlSegura(url, true) || IMAGEM_CASAL_PLACEHOLDER;
+  return validarUrlSegura(url, true) || IMAGEM_HERO_PADRAO;
 }
 
 export function formatarMoedaBRL(valor) {
@@ -461,6 +479,80 @@ export function inicializarMenuMobile() {
       btn.setAttribute('aria-expanded', 'false');
     });
   });
+}
+
+/**
+ * Inicializa o modal global de compartilhamento (WhatsApp, Copiar Link e QR Code oficial).
+ */
+export function inicializarCompartilhamentoModal() {
+  const modalEl = document.getElementById('modal-compartilhar');
+  if (!modalEl) return null;
+
+  const ctrl = criarControladorModal(modalEl);
+  let qrGerado = false;
+
+  const wppUrl = montarLinkWhatsAppCompartilhamento();
+  modalEl.querySelectorAll('[data-whatsapp-share]').forEach((a) => {
+    a.setAttribute('href', wppUrl);
+  });
+
+  const urlPill = document.getElementById('share-url-display');
+  if (urlPill) urlPill.textContent = URL_OFICIAL;
+
+  function abrirModal() {
+    if (!qrGerado) {
+      const container = document.getElementById('share-qrcode-box');
+      if (container) {
+        container.textContent = '';
+        if (typeof window.QRCode === 'function') {
+          new window.QRCode(container, {
+            text: URL_OFICIAL,
+            width: 176,
+            height: 176,
+            colorDark: '#243F35',
+            colorLight: '#FFFFFF',
+            correctLevel: window.QRCode.CorrectLevel ? window.QRCode.CorrectLevel.M : undefined,
+          });
+          qrGerado = true;
+        }
+      }
+    }
+    ctrl.abrir();
+  }
+
+  document.querySelectorAll('[data-open-share]').forEach((btn) => {
+    btn.addEventListener('click', abrirModal);
+  });
+
+  modalEl.querySelectorAll('[data-copy-link]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(URL_OFICIAL);
+        exibirToast('Link oficial copiado!', 'success');
+      } catch {
+        exibirToast('Copie o link exibido acima.', 'info');
+      }
+    });
+  });
+
+  const btnDownloadQr = document.getElementById('btn-download-qr-modal');
+  if (btnDownloadQr) {
+    btnDownloadQr.addEventListener('click', () => {
+      const canvas = modalEl.querySelector('#share-qrcode-box canvas');
+      const img = modalEl.querySelector('#share-qrcode-box img');
+      const dataUrl = canvas ? canvas.toDataURL('image/png') : img?.src;
+      if (!dataUrl) {
+        exibirToast('QR Code ainda está sendo gerado.', 'info');
+        return;
+      }
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = 'qrcode-cha-casa-nova-rafaela-samuel.png';
+      a.click();
+    });
+  }
+
+  return ctrl;
 }
 
 export function registrarServiceWorker() {

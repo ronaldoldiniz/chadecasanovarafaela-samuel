@@ -1,49 +1,69 @@
 /**
- * Controlador da Página Inicial (`index.html`):
- * - Carrega configurações do evento em tempo real;
- * - Atualiza fotografia do casal (ou placeholder), mensagem, local, mapa e contagem regressiva;
- * - Gera QR Code com a URL oficial e habilita compartilhamento pelo WhatsApp e cópia do link.
+ * Controlador da Página Inicial Editorial (`index.html`):
+ * - Carrega configurações do evento em tempo real (ocultando campos ainda não configurados);
+ * - Renderiza categorias em destaque ("Presentes para nosso lar");
+ * - Carrega dinamicamente presentes disponíveis reais do Cloud Firestore em "Presentes em destaque";
+ * - Gerencia contagem regressiva condicional e compartilhamento (WhatsApp + QR Code).
  */
 
+import {
+  collection,
+  limit,
+  onSnapshot,
+  orderBy,
+  query,
+} from 'https://www.gstatic.com/firebasejs/11.3.1/firebase-firestore.js';
+import { observarCategorias } from './categorias.js';
 import { observarConfiguracoes } from './configuracoes.js';
-import { isFirebaseConfigured } from './firebase-config.js';
+import { db, isFirebaseConfigured } from './firebase-config.js';
 import {
   atualizarIcones,
-  exibirToast,
+  criarIconeLucide,
+  el,
   formatarDataBR,
-  inicializarMenuMobile,
-  montarLinkWhatsAppCompartilhamento,
+  formatarMoedaBRL,
+  IMAGENS_CATEGORIAS,
+  inicializarCompartilhamentoModal,
   registrarServiceWorker,
   resolverImagemCasal,
+  resolverImagemPresente,
   TEXTOS_OFICIAIS,
-  URL_OFICIAL,
   validarUrlSegura,
 } from './utils.js';
 
+const CATEGORIAS_DESTAQUE_PADRAO = [
+  { id: 'cozinha', nome: 'Cozinha' },
+  { id: 'quarto', nome: 'Quarto' },
+  { id: 'banheiro', nome: 'Banheiro' },
+  { id: 'sala', nome: 'Sala' },
+  { id: 'lavanderia', nome: 'Lavanderia' },
+  { id: 'organizacao', nome: 'Organização' },
+  { id: 'decoracao', nome: 'Decoração' },
+  { id: 'eletrodomesticos', nome: 'Eletrodomésticos' },
+];
+
 let countdownTimer = null;
-let unsubscribeConfig = null;
+let unsubscribers = [];
+let mapaCategorias = new Map(CATEGORIAS_DESTAQUE_PADRAO.map((c) => [c.id, c.nome]));
+let configAtual = { exibirPrecos: false, reservasHabilitadas: true };
 
 function construirDataAlvoEvento(dataEvento, horarioEvento) {
   const dataStr = String(dataEvento || '').trim();
   if (!dataStr) return null;
-
   const horaStr = /^\d{2}:\d{2}$/.test(String(horarioEvento || '').trim())
     ? String(horarioEvento).trim()
     : '15:00';
 
-  // Aceita YYYY-MM-DD (input date) com fuso oficial de São Paulo (-03:00)
   if (/^\d{4}-\d{2}-\d{2}$/.test(dataStr)) {
     const dt = new Date(`${dataStr}T${horaStr}:00-03:00`);
     return Number.isNaN(dt.getTime()) ? null : dt;
   }
 
-  // Aceita DD/MM/AAAA
   const brMatch = dataStr.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
   if (brMatch) {
     const dt = new Date(`${brMatch[3]}-${brMatch[2]}-${brMatch[1]}T${horaStr}:00-03:00`);
     return Number.isNaN(dt.getTime()) ? null : dt;
   }
-
   return null;
 }
 
@@ -68,192 +88,241 @@ function atualizarContagemRegressiva(cfg) {
   const segEl = document.getElementById('cd-segundos');
   const labelEl = document.getElementById('countdown-label');
 
-  function renderTick() {
-    const agora = Date.now();
-    const diff = alvo.getTime() - agora;
-
+  function tick() {
+    const diff = alvo.getTime() - Date.now();
     if (diff <= 0) {
-      if (labelEl) labelEl.textContent = 'Chegou o grande dia de celebrar nosso novo lar!';
+      if (labelEl) labelEl.textContent = 'Chegou o dia de celebrar nosso novo lar!';
       if (diasEl) diasEl.textContent = '00';
       if (horasEl) horasEl.textContent = '00';
       if (minEl) minEl.textContent = '00';
       if (segEl) segEl.textContent = '00';
-      if (countdownTimer) {
-        window.clearInterval(countdownTimer);
-        countdownTimer = null;
-      }
+      window.clearInterval(countdownTimer);
+      countdownTimer = null;
       return;
     }
 
-    const totalSeg = Math.floor(diff / 1000);
-    const dias = Math.floor(totalSeg / 86400);
-    const horas = Math.floor((totalSeg % 86400) / 3600);
-    const minutos = Math.floor((totalSeg % 3600) / 60);
-    const segundos = totalSeg % 60;
-
-    if (labelEl) labelEl.textContent = 'Contagem regressiva para o nosso encontro';
-    if (diasEl) diasEl.textContent = String(dias).padStart(2, '0');
-    if (horasEl) horasEl.textContent = String(horas).padStart(2, '0');
-    if (minEl) minEl.textContent = String(minutos).padStart(2, '0');
-    if (segEl) segEl.textContent = String(segundos).padStart(2, '0');
+    const total = Math.floor(diff / 1000);
+    if (diasEl) diasEl.textContent = String(Math.floor(total / 86400)).padStart(2, '0');
+    if (horasEl) horasEl.textContent = String(Math.floor((total % 86400) / 3600)).padStart(2, '0');
+    if (minEl) minEl.textContent = String(Math.floor((total % 3600) / 60)).padStart(2, '0');
+    if (segEl) segEl.textContent = String(total % 60).padStart(2, '0');
   }
 
   box.classList.remove('hidden');
-  renderTick();
-  countdownTimer = window.setInterval(renderTick, 1000);
+  tick();
+  countdownTimer = window.setInterval(tick, 1000);
 }
 
 function aplicarConfiguracoesNaHome(cfg) {
-  const tituloEl = document.getElementById('hero-title');
-  const casalEl = document.getElementById('hero-couple');
-  const sloganEl = document.getElementById('hero-slogan');
-  const mensagemEl = document.getElementById('hero-welcome-message');
-  const fotoEl = document.getElementById('hero-couple-photo');
+  configAtual = cfg;
 
-  if (tituloEl) tituloEl.textContent = cfg.nomeEvento || TEXTOS_OFICIAIS.tituloEvento;
-  if (casalEl) casalEl.textContent = cfg.nomeCasal || TEXTOS_OFICIAIS.nomeCasal;
-  if (sloganEl) sloganEl.textContent = `“${cfg.slogan || TEXTOS_OFICIAIS.slogan}”`;
-  if (mensagemEl) {
-    mensagemEl.textContent = cfg.mensagemBoasVindas || TEXTOS_OFICIAIS.mensagemBoasVindas;
+  const eyebrowEl = document.getElementById('hero-eyebrow-text');
+  const heroImgEl = document.getElementById('hero-bg-photo');
+  const letterBodyEl = document.getElementById('couple-letter-body');
+  const letterSigEl = document.getElementById('couple-letter-signature');
+
+  const nomeEvento = cfg.nomeEvento || TEXTOS_OFICIAIS.tituloEvento;
+  const nomeCasal = cfg.nomeCasal || TEXTOS_OFICIAIS.nomeCasal;
+
+  if (eyebrowEl) eyebrowEl.textContent = `${nomeEvento} — ${nomeCasal}`;
+  if (heroImgEl) {
+    heroImgEl.src = resolverImagemCasal(cfg.fotoCasal);
+    heroImgEl.alt = cfg.fotoCasal
+      ? `Fotografia de ${nomeCasal}`
+      : 'Sala de estar contemporânea acolhedora iluminada com luz natural';
+  }
+  if (letterBodyEl) {
+    const rawMsg = (cfg.mensagemBoasVindas || TEXTOS_OFICIAIS.mensagemBoasVindas)
+      .replace(/Com carinho,[\s\S]*$/i, '')
+      .trim();
+    letterBodyEl.textContent = rawMsg;
+  }
+  if (letterSigEl) {
+    letterSigEl.textContent = `Com carinho, ${nomeCasal}.`;
   }
 
-  if (fotoEl) {
-    const srcSeguro = resolverImagemCasal(cfg.fotoCasal);
-    fotoEl.src = srcSeguro;
-    fotoEl.alt = cfg.fotoCasal
-      ? `Fotografia de ${cfg.nomeCasal || TEXTOS_OFICIAIS.nomeCasal}`
-      : 'Espaço reservado para fotografia do casal Rafaela e Samuel';
-  }
-
-  // Seção Informações do Evento: não inventa dados — exibe placeholder ou oculta
-  const cardData = document.getElementById('info-card-data');
+  // Informações do evento: somente exibe o que estiver efetivamente cadastrado (sem placeholders!)
+  const eventSection = document.getElementById('informacoes-evento');
+  const factData = document.getElementById('fact-data');
   const valData = document.getElementById('event-date-value');
-  const cardHora = document.getElementById('info-card-horario');
+  const factHora = document.getElementById('fact-horario');
   const valHora = document.getElementById('event-time-value');
-  const cardLocal = document.getElementById('info-card-local');
+  const factLocal = document.getElementById('fact-local');
   const valLocal = document.getElementById('event-location-value');
-  const valEndereco = document.getElementById('event-address-value');
-  const mapAction = document.getElementById('event-map-action');
-  const mapLink = document.getElementById('event-map-link');
-  const infoPlaceholder = document.getElementById('event-info-placeholder');
+  const valEnd = document.getElementById('event-address-value');
+  const mapBtn = document.getElementById('event-map-link');
 
   const temData = Boolean(cfg.dataEvento && cfg.dataEvento.trim());
   const temHora = Boolean(cfg.horarioEvento && cfg.horarioEvento.trim());
   const temLocal = Boolean(cfg.localEvento && cfg.localEvento.trim());
-  const temEndereco = Boolean(cfg.enderecoEvento && cfg.enderecoEvento.trim());
+  const temEnd = Boolean(cfg.enderecoEvento && cfg.enderecoEvento.trim());
   const mapsSeguro = validarUrlSegura(cfg.linkMaps, false);
 
-  if (cardData && valData) {
-    cardData.classList.toggle('hidden', !temData);
+  if (factData && valData) {
+    factData.classList.toggle('hidden', !temData);
     valData.textContent = temData ? formatarDataBR(cfg.dataEvento) : '';
   }
-
-  if (cardHora && valHora) {
-    cardHora.classList.toggle('hidden', !temHora);
+  if (factHora && valHora) {
+    factHora.classList.toggle('hidden', !temHora);
     valHora.textContent = temHora ? cfg.horarioEvento : '';
   }
-
-  if (cardLocal && valLocal) {
-    cardLocal.classList.toggle('hidden', !temLocal && !temEndereco);
+  if (factLocal && valLocal) {
+    factLocal.classList.toggle('hidden', !temLocal && !temEnd);
     valLocal.textContent = temLocal ? cfg.localEvento : 'Local do evento';
-    if (valEndereco) {
-      valEndereco.textContent = temEndereco ? cfg.enderecoEvento : '';
-      valEndereco.classList.toggle('hidden', !temEndereco);
+    if (valEnd) {
+      valEnd.textContent = temEnd ? cfg.enderecoEvento : '';
+      valEnd.classList.toggle('hidden', !temEnd);
     }
   }
-
-  if (mapAction && mapLink) {
-    mapAction.classList.toggle('hidden', !mapsSeguro);
-    if (mapsSeguro) mapLink.href = mapsSeguro;
-  }
-
-  const temAlgumaInfo = temData || temHora || temLocal || temEndereco;
-  if (infoPlaceholder) {
-    infoPlaceholder.classList.toggle('hidden', temAlgumaInfo);
-  }
-
-  // Aviso de reservas encerradas
-  const avisoEncerrado = document.getElementById('reservas-encerradas-banner');
-  if (avisoEncerrado) {
-    avisoEncerrado.classList.toggle('hidden', cfg.reservasHabilitadas !== false);
+  if (mapBtn) {
+    mapBtn.classList.toggle('hidden', !mapsSeguro);
+    if (mapsSeguro) mapBtn.href = mapsSeguro;
   }
 
   atualizarContagemRegressiva(cfg);
-}
 
-function renderizarQrCodeOficial() {
-  const container = document.getElementById('qrcode-container');
-  if (!container) return;
-  container.textContent = '';
-
-  if (typeof window.QRCode === 'function') {
-    new window.QRCode(container, {
-      text: URL_OFICIAL,
-      width: 176,
-      height: 176,
-      colorDark: '#5C4B42',
-      colorLight: '#FFFFFF',
-      correctLevel: window.QRCode.CorrectLevel ? window.QRCode.CorrectLevel.M : undefined,
-    });
-  } else {
-    const fallback = document.createElement('p');
-    fallback.className = 'form-hint';
-    fallback.textContent = URL_OFICIAL;
-    container.appendChild(fallback);
+  const countdownVisible = !document.getElementById('countdown-box')?.classList.contains('hidden');
+  const temAlgo = temData || temHora || temLocal || temEnd || Boolean(mapsSeguro) || countdownVisible;
+  if (eventSection) {
+    eventSection.classList.toggle('hidden', !temAlgo);
   }
 }
 
-function configurarCompartilhamento() {
-  const linkWpp = montarLinkWhatsAppCompartilhamento();
-  document.querySelectorAll('[data-whatsapp-share]').forEach((elLink) => {
-    elLink.setAttribute('href', linkWpp);
-  });
+function renderizarCategoriasDestaque() {
+  const grid = document.getElementById('categories-showcase-grid');
+  if (!grid) return;
+  grid.textContent = '';
 
-  document.querySelectorAll('[data-copy-link]').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(URL_OFICIAL);
-        exibirToast('Link oficial copiado com sucesso!', 'success');
-      } catch {
-        exibirToast('Não foi possível copiar automaticamente. Copie o link da barra de endereço.', 'info');
-      }
-    });
-  });
+  for (const cat of CATEGORIAS_DESTAQUE_PADRAO) {
+    const nomeAtual = mapaCategorias.get(cat.id) || cat.nome;
+    const imgSrc = IMAGENS_CATEGORIAS[cat.id] || './assets/images/categorias/decoracao.jpg';
 
-  const btnBaixarQr = document.getElementById('btn-download-qr');
-  if (btnBaixarQr) {
-    btnBaixarQr.addEventListener('click', () => {
-      const canvas = document.querySelector('#qrcode-container canvas');
-      const img = document.querySelector('#qrcode-container img');
-      const dataUrl = canvas ? canvas.toDataURL('image/png') : img?.src;
-      if (!dataUrl) {
-        exibirToast('QR Code ainda está sendo gerado.', 'info');
-        return;
-      }
-      const a = document.createElement('a');
-      a.href = dataUrl;
-      a.download = 'qrcode-cha-casa-nova-rafaela-samuel.png';
-      a.click();
-    });
+    const card = el(
+      'a',
+      {
+        href: `./presentes.html?categoria=${encodeURIComponent(cat.id)}`,
+        className: 'category-photo-card',
+        'aria-label': `Ver presentes da categoria ${nomeAtual}`,
+      },
+      [
+        el('img', {
+          src: imgSrc,
+          alt: `Ambiente residencial representando a categoria ${nomeAtual}`,
+          loading: 'lazy',
+        }),
+        el('div', { className: 'category-photo-caption' }, [
+          el('span', { className: 'category-photo-name', text: nomeAtual }),
+          el('span', { className: 'category-photo-arrow', 'aria-hidden': 'true' }, [
+            criarIconeLucide('arrow-right'),
+          ]),
+        ]),
+      ],
+    );
+    grid.appendChild(card);
   }
+  atualizarIcones();
+}
+
+function renderizarPresentesDestaque(presentes) {
+  const section = document.getElementById('featured-gifts-section');
+  const grid = document.getElementById('featured-gifts-grid');
+  if (!section || !grid) return;
+
+  const disponiveis = presentes
+    .filter((p) => p.ativo !== false && Number(p.quantidadeDisponivel) > 0)
+    .slice(0, 8);
+
+  if (disponiveis.length === 0) {
+    section.classList.add('hidden');
+    return;
+  }
+
+  section.classList.remove('hidden');
+  grid.textContent = '';
+
+  const frag = document.createDocumentFragment();
+  for (const item of disponiveis) {
+    const catNome = mapaCategorias.get(item.categoriaId) || 'Nosso lar';
+    const disp = Number(item.quantidadeDisponivel) || 1;
+    const desejada = Number(item.quantidadeDesejada) || 1;
+    const preco =
+      configAtual.exibirPrecos && item.precoEstimado !== null && item.precoEstimado !== undefined
+        ? formatarMoedaBRL(item.precoEstimado)
+        : '';
+
+    const img = el('img', {
+      src: resolverImagemPresente(item.imagemUrl, item.categoriaId),
+      alt: item.nome,
+      loading: 'lazy',
+    });
+
+    const card = el('article', { className: 'product-card' }, [
+      el('div', { className: 'product-media' }, [
+        img,
+        el('span', {
+          className: 'product-status-badge badge badge-disponivel',
+          text: disp < desejada ? `Restam ${disp}` : 'Disponível',
+        }),
+      ]),
+      el('div', { className: 'product-body' }, [
+        el('span', { className: 'product-category', text: catNome }),
+        el('h3', { className: 'product-title', text: item.nome }),
+        el('p', {
+          className: 'product-availability',
+          text: `${disp} ${disp === 1 ? 'unidade disponível' : 'unidades disponíveis'}`,
+        }),
+        preco ? el('p', { className: 'product-price', text: preco }) : null,
+        el('div', { className: 'product-actions' }, [
+          el(
+            'a',
+            {
+              href: `./presentes.html?escolher=${encodeURIComponent(item.id)}`,
+              className: 'btn btn-primary btn-sm btn-block',
+            },
+            'Escolher presente',
+          ),
+        ]),
+      ]),
+    ]);
+    frag.appendChild(card);
+  }
+
+  grid.appendChild(frag);
+  atualizarIcones();
 }
 
 function iniciar() {
-  inicializarMenuMobile();
   registrarServiceWorker();
+  inicializarCompartilhamentoModal();
+  renderizarCategoriasDestaque();
   atualizarIcones();
-  renderizarQrCodeOficial();
-  configurarCompartilhamento();
 
-  const bannerConfig = document.getElementById('firebase-config-banner');
-  if (bannerConfig && !isFirebaseConfigured) {
-    bannerConfig.classList.remove('hidden');
-  }
+  if (!isFirebaseConfigured || !db) return;
 
-  unsubscribeConfig = observarConfiguracoes(aplicarConfiguracoesNaHome);
+  const uConfig = observarConfiguracoes(aplicarConfiguracoesNaHome);
+  const uCats = observarCategorias((cats) => {
+    if (cats.length > 0) {
+      mapaCategorias = new Map(cats.map((c) => [c.id, c.nome]));
+      renderizarCategoriasDestaque();
+    }
+  });
+
+  // Carrega somente uma fatia leve de presentes reais cadastrados no Firestore
+  const uDestaques = onSnapshot(
+    query(collection(db, 'presentes'), orderBy('ordem', 'asc'), limit(24)),
+    (snap) => {
+      const itens = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      renderizarPresentesDestaque(itens);
+    },
+    () => {
+      document.getElementById('featured-gifts-section')?.classList.add('hidden');
+    },
+  );
+
+  unsubscribers = [uConfig, uCats, uDestaques];
 
   window.addEventListener('beforeunload', () => {
-    if (unsubscribeConfig) unsubscribeConfig();
+    unsubscribers.forEach((fn) => fn());
     if (countdownTimer) window.clearInterval(countdownTimer);
   });
 }

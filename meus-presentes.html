@@ -3,12 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Meus Presentes | Chá de Casa Nova — Rafaela &amp; Samuel</title>
+    <title>Meus Presentes — Rafaela &amp; Samuel</title>
     <meta
       name="description"
-      content="Consulte ou cancele os presentes escolhidos por você para o Chá de Casa Nova da Rafaela &amp; Samuel."
+      content="Acompanhe ou gerencie os presentes escolhidos por você para o Chá de Casa Nova de Rafaela &amp; Samuel."
     />
-    <meta name="theme-color" content="#8A9A86" />
+    <meta name="theme-color" content="#243F35" />
     <link rel="icon" type="image/svg+xml" href="./assets/icons/favicon.svg" />
     <link rel="apple-touch-icon" href="./assets/icons/icon-192.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
@@ -16,7 +16,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Poppins:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
 
@@ -30,105 +30,79 @@
     <header class="site-header">
       <div class="container header-inner">
         <a href="./index.html" class="brand-link">
-          <img src="./assets/icons/favicon.svg" alt="" class="brand-icon" width="38" height="38" />
+          <span class="brand-mark" aria-hidden="true">R&amp;S</span>
           <span class="brand-text">
             <span class="brand-names">Rafaela &amp; Samuel</span>
             <span class="brand-sub">Chá de Casa Nova</span>
           </span>
         </a>
 
-        <button
-          type="button"
-          id="nav-toggle"
-          class="nav-toggle"
-          aria-label="Abrir menu de navegação"
-          aria-expanded="false"
-          aria-controls="site-nav"
-        >
-          <i data-lucide="menu" aria-hidden="true"></i>
-        </button>
-
-        <nav id="site-nav" class="site-nav" aria-label="Navegação principal">
-          <a href="./index.html" class="nav-link">
-            <i data-lucide="home" aria-hidden="true"></i>
-            Início
-          </a>
-          <a href="./presentes.html" class="nav-link">
-            <i data-lucide="gift" aria-hidden="true"></i>
-            Lista de presentes
-          </a>
-          <a href="./meus-presentes.html" class="nav-link is-active">
-            <i data-lucide="heart-handshake" aria-hidden="true"></i>
-            Meus presentes
-          </a>
-          <a href="./privacidade.html" class="nav-link">
-            <i data-lucide="shield-check" aria-hidden="true"></i>
-            Privacidade
-          </a>
+        <nav class="desktop-nav" aria-label="Navegação principal">
+          <a href="./index.html" class="nav-link">Início</a>
+          <a href="./presentes.html" class="nav-link">Lista de presentes</a>
+          <a href="./presentes.html?presente-livre=1" class="nav-link">Outro presente</a>
+          <a href="./meus-presentes.html" class="nav-link is-active">Meus presentes</a>
         </nav>
+
+        <div class="header-actions">
+          <button type="button" data-open-share class="share-icon-btn" aria-label="Compartilhar lista">
+            <i data-lucide="share-2" aria-hidden="true"></i>
+            <span class="share-btn-label">Compartilhar</span>
+          </button>
+        </div>
       </div>
     </header>
 
     <main id="conteudo-principal">
-      <section class="page-hero">
-        <div class="container page-hero-inner">
-          <div>
-            <span class="section-tag">Suas Escolhas</span>
-            <h1>Meus presentes</h1>
+      <section class="catalog-header">
+        <div class="container">
+          <div class="catalog-header-top">
+            <p class="section-eyebrow">Acompanhamento das suas escolhas</p>
+            <h1>Meus Presentes</h1>
             <p>
-              Aqui aparecem exclusivamente as reservas e presentes livres registrados nesta sessão
-              do seu navegador.
+              Visualize os presentes reservados por você neste dispositivo e, caso precise, libere
+              um item para outros convidados.
             </p>
-          </div>
-          <div class="page-hero-actions">
-            <a href="./presentes.html" class="btn btn-primary">
-              <i data-lucide="gift" aria-hidden="true"></i>
-              Voltar à lista de presentes
-            </a>
           </div>
         </div>
       </section>
 
-      <section class="my-gifts-section">
+      <section class="my-gifts-wrap">
         <div class="container">
-          <div id="firebase-config-banner" class="config-banner hidden" role="status">
-            <strong>Configuração do Firebase pendente</strong>
-            Configure o arquivo <code>assets/js/firebase-config.js</code> para consultar suas
-            reservas.
-          </div>
-
           <div class="alert alert-info">
             <i data-lucide="shield" aria-hidden="true"></i>
             <div>
-              <strong>Sobre o acesso às suas escolhas:</strong> para facilitar sua experiência, não
-              pedimos cadastro nem senha. Suas escolhas ficam vinculadas automaticamente a este
-              navegador e dispositivo. Caso troque de celular/navegador ou limpe os dados do
-              navegador, o acesso à sessão anterior poderá ser perdido.
-              <span id="contato-suporte-texto" style="display: block; margin-top: 0.35rem;">
-                Se precisar alterar ou cancelar uma reserva feita em outro dispositivo, fale
-                diretamente com Rafaela &amp; Samuel para atendimento assistido.
+              <strong>Acesso sem cadastro:</strong> suas escolhas ficam vinculadas automaticamente a
+              este navegador. Se trocar de aparelho ou limpar os dados do navegador,
+              <span id="contato-suporte-texto">
+                fale diretamente com Rafaela &amp; Samuel para apoio no cancelamento ou consulta.
               </span>
             </div>
           </div>
 
-          <div id="my-gifts-loading" class="empty-state" style="margin-top: 1.25rem;">
-            <span class="spinner" style="width: 1.75rem; height: 1.75rem; color: var(--cor-salvia);"></span>
-            <p style="margin-top: 0.75rem;">Carregando seus presentes escolhidos...</p>
+          <div id="my-gifts-loading" class="empty-state" style="margin-top: var(--space-5);">
+            <span class="spinner" style="width: 24px; height: 24px; color: var(--color-forest);"></span>
+            <p style="margin-top: 0.75rem;">Carregando suas escolhas...</p>
           </div>
 
-          <div id="my-gifts-list" class="my-gifts-list" aria-live="polite"></div>
+          <div id="my-gifts-list" class="my-gifts-grid" aria-live="polite"></div>
 
           <div id="my-gifts-empty" class="empty-state hidden">
-            <i data-lucide="gift" style="width: 2.5rem; height: 2.5rem; color: var(--cor-salvia);" aria-hidden="true"></i>
-            <h3>Você ainda não escolheu nenhum presente neste dispositivo</h3>
+            <div class="empty-state-icon">
+              <i data-lucide="gift" aria-hidden="true"></i>
+            </div>
+            <h3>Você ainda não escolheu nenhum presente</h3>
             <p>
-              Explore nossa lista de sugestões ou cadastre um presente livre para celebrar o novo
-              lar da Rafaela &amp; Samuel.
+              Explore nossa seleção de sugestões para o novo lar ou cadastre um presente livre que
+              tenha a nossa cara.
             </p>
-            <div class="page-hero-actions" style="justify-content: center;">
-              <a href="./presentes.html" class="btn btn-primary">Ver lista de presentes</a>
-              <a href="./presentes.html?presente-livre=1" class="btn btn-terracota">
-                Quero dar outro presente
+            <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem;">
+              <a href="./presentes.html" class="btn btn-primary">
+                <i data-lucide="gift" aria-hidden="true"></i>
+                Explorar lista de presentes
+              </a>
+              <a href="./presentes.html?presente-livre=1" class="btn btn-secondary">
+                Oferecer outro presente
               </a>
             </div>
           </div>
@@ -136,9 +110,10 @@
       </section>
     </main>
 
-    <!-- Modal Confirmação de Cancelamento -->
+    <!-- Modal de Confirmação de Cancelamento -->
     <div id="modal-cancelar" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-cancelar-titulo">
-      <div class="modal-dialog" style="max-width: 28rem;">
+      <div class="modal-dialog" style="max-width: 440px;">
+        <div class="modal-sheet-handle" aria-hidden="true"></div>
         <div class="modal-header">
           <div>
             <h2 id="modal-cancelar-titulo" class="modal-title">Cancelar reserva</h2>
@@ -154,7 +129,7 @@
             <p id="cancel-modal-msg"></p>
           </div>
           <div class="modal-actions">
-            <button type="button" class="btn btn-secondary" data-modal-close>Manter reserva</button>
+            <button type="button" class="btn btn-secondary" data-modal-close>Manter escolha</button>
             <button id="btn-confirmar-cancelamento" type="button" class="btn btn-terracota">
               Confirmar cancelamento
             </button>
@@ -163,20 +138,70 @@
       </div>
     </div>
 
+    <!-- Modal Global de Compartilhamento -->
+    <div id="modal-compartilhar" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-share-title">
+      <div class="modal-dialog" style="max-width: 420px;">
+        <div class="modal-sheet-handle" aria-hidden="true"></div>
+        <div class="modal-header">
+          <div>
+            <h2 id="modal-share-title" class="modal-title">Compartilhar lista</h2>
+            <p class="modal-subtitle">Envie para amigos e familiares ou use o QR Code</p>
+          </div>
+          <button type="button" class="modal-close" data-modal-close aria-label="Fechar janela">
+            <i data-lucide="x" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="modal-body share-modal-body">
+          <div id="share-qrcode-box" class="qr-canvas-wrap" aria-label="QR Code oficial"></div>
+          <p id="share-url-display" class="share-url-pill"></p>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; width: 100%;">
+            <button type="button" data-copy-link class="btn btn-secondary btn-sm">
+              <i data-lucide="copy" aria-hidden="true"></i>Copiar link
+            </button>
+            <button type="button" id="btn-download-qr-modal" class="btn btn-secondary btn-sm">
+              <i data-lucide="download" aria-hidden="true"></i>Baixar QR
+            </button>
+          </div>
+          <a data-whatsapp-share href="https://wa.me/" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-block">
+            <i data-lucide="message-circle" aria-hidden="true"></i>Compartilhar pelo WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+
     <footer class="site-footer">
-      <div class="container">
-        <p class="footer-couple">Rafaela &amp; Samuel</p>
-        <p class="footer-slogan">Um novo lar, uma nova história, o mesmo amor.</p>
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <p class="footer-couple">Rafaela &amp; Samuel</p>
+          <p class="footer-message">Um novo lar, uma nova história, o mesmo amor.</p>
+        </div>
         <div class="footer-links">
-          <a href="./index.html">Início</a>
-          <a href="./presentes.html">Lista de presentes</a>
-          <a href="./privacidade.html">Privacidade</a>
-          <a href="./admin.html">Área administrativa</a>
+          <button type="button" data-open-share>
+            <i data-lucide="share-2" aria-hidden="true"></i>Compartilhar
+          </button>
+          <a href="./privacidade.html">Política de privacidade</a>
+          <a href="./admin.html" class="footer-admin-link">Área administrativa</a>
         </div>
       </div>
     </footer>
 
+    <nav class="mobile-bottom-nav" aria-label="Navegação móvel">
+      <a href="./index.html" class="bottom-nav-item">
+        <i data-lucide="home" aria-hidden="true"></i><span>Início</span>
+      </a>
+      <a href="./presentes.html" class="bottom-nav-item">
+        <i data-lucide="gift" aria-hidden="true"></i><span>Presentes</span>
+      </a>
+      <a href="./presentes.html?presente-livre=1" class="bottom-nav-item">
+        <i data-lucide="sparkles" aria-hidden="true"></i><span>Outro</span>
+      </a>
+      <a href="./meus-presentes.html" class="bottom-nav-item is-active">
+        <i data-lucide="heart-handshake" aria-hidden="true"></i><span>Meus</span>
+      </a>
+    </nav>
+
     <script src="https://unpkg.com/lucide@0.475.0/dist/umd/lucide.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
     <script type="module" src="./assets/js/meus-presentes.js"></script>
   </body>
 </html>

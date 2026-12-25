@@ -3,39 +3,35 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Sem conexão | Chá de Casa Nova — Rafaela &amp; Samuel</title>
-    <meta name="theme-color" content="#8A9A86" />
+    <title>Sem conexão — Rafaela &amp; Samuel</title>
+    <meta name="theme-color" content="#243F35" />
     <link rel="icon" type="image/svg+xml" href="./assets/icons/favicon.svg" />
     <link rel="stylesheet" href="./assets/css/global.css" />
   </head>
-  <body>
-    <main style="display: flex; align-items: center; justify-content: center; padding: 2rem 1rem;">
+  <body class="no-bottom-nav">
+    <main style="display: grid; place-items: center; padding: 2rem 1rem;">
       <div
         style="
-          max-width: 28rem;
+          max-width: 440px;
           text-align: center;
-          background: var(--cor-branco);
-          border: 1px solid var(--cor-bege-borda);
-          border-radius: var(--radius-lg);
-          padding: 2.25rem 1.5rem;
-          box-shadow: var(--sombra-elevada);
+          background: var(--color-white);
+          border: 1px solid var(--color-border);
+          border-radius: var(--radius-xl);
+          padding: 2.25rem 1.75rem;
+          box-shadow: var(--shadow-md);
         "
       >
-        <img
-          src="./assets/icons/favicon.svg"
-          alt="Chá de Casa Nova Rafaela e Samuel"
-          width="64"
-          height="64"
-          style="margin: 0 auto 1rem;"
-        />
-        <h1 style="font-size: 1.75rem;">Você está sem conexão</h1>
-        <p style="margin-top: 0.75rem; font-size: 0.9rem; color: var(--cor-marrom-suave);">
+        <div class="brand-mark" style="margin: 0 auto 1rem; width: 48px; height: 48px; font-size: 1.25rem;">
+          R&amp;S
+        </div>
+        <h1 style="font-size: 1.85rem; color: var(--color-forest);">Você está sem conexão</h1>
+        <p style="margin-top: 0.75rem; font-size: 0.9rem; color: var(--color-graphite-muted);">
           Para garantir que nenhum presente seja reservado em duplicidade, confirmar ou cancelar
-          escolhas exige conexão ativa com a internet e com o servidor do evento.
+          escolhas exige conexão ativa com a internet.
         </p>
         <div style="margin-top: 1.5rem; display: flex; flex-direction: column; gap: 0.65rem;">
           <a href="./index.html" class="btn btn-primary">Tentar reconectar</a>
-          <a href="./presentes.html" class="btn btn-secondary">Ir para a lista de presentes</a>
+          <a href="./presentes.html" class="btn btn-secondary">Ver lista de presentes</a>
         </div>
       </div>
     </main>

@@ -1,9 +1,9 @@
 /**
- * Controlador da página Lista de Presentes (`presentes.html`):
- * - Listeners em tempo real no Firestore (presentes, categorias, configuracoes, presentes_livres_publicos);
- * - Pesquisa sem acentos, filtros combinados (categoria, disponibilidade, faixa de preço), ordenação;
- * - Modal de reserva com confirmação explícita, ID único de operação e transação atômica;
- * - Modal "Quero dar outro presente" com alerta de duplicidade em tempo real.
+ * Controlador da página Lista de Presentes (`presentes.html`) — Redesign Editorial:
+ * - Suporta query params `?categoria=<id>`, `?escolher=<presenteId>` e `?presente-livre=1`;
+ * - Listeners em tempo real no Firestore (preservando todas as regras e transações atômicas);
+ * - Validação em tempo real no formulário de reserva + feedback claro de carregamento;
+ * - Pré-visualização automática do catálogo inicial quando o Firestore ainda está vazio.
  */
 
 import {
@@ -30,14 +30,17 @@ import {
   formatarMoedaBRL,
   formatarTelefoneBR,
   gerarIdOperacao,
-  inicializarMenuMobile,
+  inicializarCompartilhamentoModal,
   lerPreferenciaConvidado,
   normalizarTexto,
   registrarServiceWorker,
   resolverImagemPresente,
   TEXTOS_OFICIAIS,
+  validarTelefoneOpcional,
   validarUrlSegura,
 } from './utils.js';
+
+const paramsIniciais = new URLSearchParams(window.location.search);
 
 const estado = {
   config: { ...CONFIGURACAO_FALLBACK },
@@ -46,7 +49,8 @@ const estado = {
   livresPublicos: [],
   modoPreviewCatalogo: false,
   carregando: true,
-  categoriaSelecionada: 'todas',
+  categoriaSelecionada: paramsIniciais.get('categoria') || 'todas',
+  escolherPendenteId: paramsIniciais.get('escolher') || '',
   pesquisa: '',
   somenteDisponiveis: false,
   faixaPreco: 'todas',
@@ -116,7 +120,6 @@ function filtrarEOrdenarPresentes() {
       const pb = b.precoEstimado ?? -1;
       return pb - pa || a.nome.localeCompare(b.nome, 'pt-BR');
     }
-    // Padrão: disponíveis primeiro, depois ordem cadastrada e alfabética
     const dispA = Number(a.quantidadeDisponivel) > 0 ? 0 : 1;
     const dispB = Number(b.quantidadeDisponivel) > 0 ? 0 : 1;
     if (dispA !== dispB) return dispA - dispB;
@@ -129,12 +132,13 @@ function filtrarEOrdenarPresentes() {
 function atualizarVisibilidadeFiltrosPreco() {
   const temPrecos =
     estado.config.exibirPrecos &&
-    estado.presentes.some((p) => p.ativo !== false && p.precoEstimado !== null && p.precoEstimado !== undefined);
+    estado.presentes.some(
+      (p) => p.ativo !== false && p.precoEstimado !== null && p.precoEstimado !== undefined,
+    );
 
   const faixaSelect = document.getElementById('filter-price');
-  if (faixaSelect) {
-    faixaSelect.classList.toggle('hidden', !temPrecos);
-  }
+  if (faixaSelect) faixaSelect.classList.toggle('hidden', !temPrecos);
+
   const sortSelect = document.getElementById('filter-sort');
   if (sortSelect) {
     sortSelect.querySelectorAll('option[data-price-sort]').forEach((opt) => {
@@ -151,50 +155,50 @@ function renderizarChipsCategorias() {
   const ativos = estado.presentes.filter((p) => p.ativo !== false);
   const categoriasAtivas = estado.categorias.filter((c) => c.ativo !== false);
 
-  const btnTodas = el(
-    'button',
-    {
-      type: 'button',
-      className: `category-chip${estado.categoriaSelecionada === 'todas' ? ' is-active' : ''}`,
-      onClick: () => {
-        estado.categoriaSelecionada = 'todas';
-        renderizarChipsCategorias();
-        renderizarGradePresentes();
-      },
-    },
-    [criarIconeLucide('layout-grid'), `Todas (${ativos.length})`],
-  );
-  container.appendChild(btnTodas);
-
-  for (const cat of categoriasAtivas) {
-    const count = ativos.filter((p) => p.categoriaId === cat.id).length;
-    const btn = el(
+  container.appendChild(
+    el(
       'button',
       {
         type: 'button',
-        className: `category-chip${estado.categoriaSelecionada === cat.id ? ' is-active' : ''}`,
+        className: `category-pill${estado.categoriaSelecionada === 'todas' ? ' is-active' : ''}`,
         onClick: () => {
-          estado.categoriaSelecionada = cat.id;
+          estado.categoriaSelecionada = 'todas';
           renderizarChipsCategorias();
           renderizarGradePresentes();
         },
       },
-      [criarIconeLucide(cat.icone || 'gift'), `${cat.nome} (${count})`],
-    );
-    container.appendChild(btn);
-  }
+      `Todas (${ativos.length})`,
+    ),
+  );
 
-  atualizarIcones();
+  for (const cat of categoriasAtivas) {
+    const count = ativos.filter((p) => p.categoriaId === cat.id).length;
+    container.appendChild(
+      el(
+        'button',
+        {
+          type: 'button',
+          className: `category-pill${estado.categoriaSelecionada === cat.id ? ' is-active' : ''}`,
+          onClick: () => {
+            estado.categoriaSelecionada = cat.id;
+            renderizarChipsCategorias();
+            renderizarGradePresentes();
+          },
+        },
+        `${cat.nome} (${count})`,
+      ),
+    );
+  }
 }
 
-function criarCardPresente(item) {
+function criarCardProduto(item) {
   const categoria = obterCategoriaPorId(item.categoriaId);
   const desejada = Number(item.quantidadeDesejada) || 1;
   const disponivel = Number(item.quantidadeDisponivel) || 0;
   const reservada = Number(item.quantidadeReservada) || 0;
   const recebida = Number(item.quantidadeRecebida) || 0;
   const indisponivel = disponivel <= 0;
-  const parcialmenteReservado = !indisponivel && (reservada > 0 || recebida > 0);
+  const parcial = !indisponivel && (reservada > 0 || recebida > 0);
   const reservasAbertas = estado.config.reservasHabilitadas !== false;
 
   let badgeClass = 'badge badge-disponivel';
@@ -202,20 +206,20 @@ function criarCardPresente(item) {
   if (indisponivel) {
     badgeClass = 'badge badge-indisponivel';
     badgeTexto = 'Já escolhido';
-  } else if (parcialmenteReservado) {
+  } else if (parcial) {
     badgeClass = 'badge badge-parcial';
     badgeTexto = `Restam ${disponivel} de ${desejada}`;
   }
 
   const img = el('img', {
-    src: resolverImagemPresente(item.imagemUrl),
+    src: resolverImagemPresente(item.imagemUrl, item.categoriaId),
     alt: item.nome,
     loading: 'lazy',
   });
   img.addEventListener('error', () => {
     if (!img.dataset.fallback) {
       img.dataset.fallback = '1';
-      img.src = './assets/images/presentes/presente-padrao.svg';
+      img.src = './assets/images/categorias/decoracao.jpg';
     }
   });
 
@@ -227,102 +231,89 @@ function criarCardPresente(item) {
       ? formatarMoedaBRL(item.precoEstimado)
       : '';
 
-  const footerChildren = [];
+  const botoes = [];
+
+  if (indisponivel) {
+    botoes.push(
+      el(
+        'button',
+        {
+          type: 'button',
+          className: 'btn btn-sm btn-block product-chosen-btn',
+          disabled: true,
+        },
+        'Já escolhido',
+      ),
+    );
+  } else if (estado.modoPreviewCatalogo) {
+    botoes.push(
+      el(
+        'button',
+        {
+          type: 'button',
+          className: 'btn btn-primary btn-sm btn-block',
+          onClick: () =>
+            exibirToast(
+              'Importe a lista inicial na Área Administrativa (admin.html) para ativar reservas reais no Firestore.',
+              'info',
+            ),
+        },
+        'Escolher presente',
+      ),
+    );
+  } else if (!reservasAbertas) {
+    botoes.push(
+      el(
+        'button',
+        { type: 'button', className: 'btn btn-secondary btn-sm btn-block', disabled: true },
+        'Reservas encerradas',
+      ),
+    );
+  } else {
+    botoes.push(
+      el(
+        'button',
+        {
+          type: 'button',
+          className: 'btn btn-primary btn-sm btn-block',
+          onClick: () => abrirModalReserva(item),
+        },
+        'Escolher presente',
+      ),
+    );
+  }
 
   if (linkSeguro) {
-    footerChildren.push(
+    botoes.push(
       el(
         'a',
         {
           href: linkSeguro,
           target: '_blank',
           rel: 'noopener noreferrer',
-          className: 'btn btn-secondary btn-sm btn-block',
+          className: 'product-ref-link',
         },
-        [criarIconeLucide('external-link'), 'Ver referência de compra'],
+        ['Referência de compra', criarIconeLucide('external-link')],
       ),
     );
   }
 
-  if (indisponivel) {
-    footerChildren.push(
-      el('p', { className: 'gift-chosen-note', text: 'Este presente já foi escolhido' }),
-    );
-    footerChildren.push(
-      el(
-        'button',
-        {
-          type: 'button',
-          className: 'btn btn-secondary btn-sm btn-block',
-          disabled: true,
-        },
-        [criarIconeLucide('check'), 'Já escolhido'],
-      ),
-    );
-  } else if (estado.modoPreviewCatalogo) {
-    footerChildren.push(
-      el(
-        'button',
-        {
-          type: 'button',
-          className: 'btn btn-secondary btn-block',
-          onClick: () =>
-            exibirToast(
-              'Importe a lista inicial no painel administrativo (admin.html -> Presentes) para habilitar reservas reais no Firestore.',
-              'info',
-            ),
-        },
-        [criarIconeLucide('gift'), 'Escolher presente'],
-      ),
-    );
-  } else if (!reservasAbertas) {
-    footerChildren.push(
-      el(
-        'button',
-        {
-          type: 'button',
-          className: 'btn btn-secondary btn-sm btn-block',
-          disabled: true,
-        },
-        'Reservas encerradas',
-      ),
-    );
-  } else {
-    footerChildren.push(
-      el(
-        'button',
-        {
-          type: 'button',
-          className: 'btn btn-primary btn-block',
-          onClick: () => abrirModalReserva(item),
-        },
-        [criarIconeLucide('gift'), 'Escolher presente'],
-      ),
-    );
-  }
-
-  return el('article', { className: `gift-card${indisponivel ? ' is-unavailable' : ''}` }, [
-    el('div', { className: 'gift-card-media' }, [
+  return el('article', { className: `product-card${indisponivel ? ' is-unavailable' : ''}` }, [
+    el('div', { className: 'product-media' }, [
       img,
-      categoria
-        ? el('span', { className: 'gift-card-category' }, [
-            criarIconeLucide(categoria.icone || 'gift'),
-            categoria.nome,
-          ])
-        : null,
-      el('span', { className: `gift-card-status ${badgeClass}`, text: badgeTexto }),
+      el('span', { className: `product-status-badge ${badgeClass}`, text: badgeTexto }),
     ]),
-    el('div', { className: 'gift-card-body' }, [
-      el('h3', { className: 'gift-card-title', text: item.nome }),
-      item.descricao ? el('p', { className: 'gift-card-desc', text: item.descricao }) : null,
-      el('div', { className: 'gift-card-meta' }, [
-        el('span', {}, ['Desejadas: ', el('strong', { text: desejada })]),
-        el('span', {}, ['Disponíveis: ', el('strong', { text: disponivel })]),
-      ]),
-      precoFormatado
-        ? el('p', { className: 'gift-card-price', text: `Estimativa: ${precoFormatado}` })
-        : null,
-      el('div', { className: 'gift-card-footer' }, footerChildren),
+    el('div', { className: 'product-body' }, [
+      el('span', { className: 'product-category', text: categoria?.nome || 'Nosso lar' }),
+      el('h2', { className: 'product-title', text: item.nome }),
+      el('p', {
+        className: 'product-availability',
+        text: indisponivel
+          ? 'Este presente já foi escolhido'
+          : `${disponivel} ${disponivel === 1 ? 'unidade disponível' : 'unidades disponíveis'}`,
+      }),
+      precoFormatado ? el('p', { className: 'product-price', text: precoFormatado }) : null,
+      el('div', { className: 'product-actions' }, botoes),
     ]),
   ]);
 }
@@ -333,12 +324,12 @@ function renderizarSkeleton() {
   grid.textContent = '';
   for (let i = 0; i < 8; i += 1) {
     grid.appendChild(
-      el('div', { className: 'gift-card' }, [
+      el('div', { className: 'product-card' }, [
         el('div', { className: 'skeleton', style: 'aspect-ratio: 4 / 3; border-radius: 0;' }),
-        el('div', { className: 'gift-card-body' }, [
-          el('div', { className: 'skeleton', style: 'height: 1.4rem; width: 75%;' }),
-          el('div', { className: 'skeleton', style: 'height: 2.5rem; margin-top: 0.7rem;' }),
-          el('div', { className: 'skeleton', style: 'height: 2.6rem; margin-top: 1.1rem; border-radius: 999px;' }),
+        el('div', { className: 'product-body' }, [
+          el('div', { className: 'skeleton', style: 'height: 12px; width: 45%;' }),
+          el('div', { className: 'skeleton', style: 'height: 18px; width: 82%; margin-top: 6px;' }),
+          el('div', { className: 'skeleton', style: 'height: 40px; margin-top: 16px; border-radius: 999px;' }),
         ]),
       ]),
     );
@@ -360,11 +351,10 @@ function renderizarGradePresentes() {
   const itens = filtrarEOrdenarPresentes();
 
   if (countEl) {
-    countEl.textContent = `Exibindo ${itens.length} ${itens.length === 1 ? 'presente' : 'presentes'}`;
+    countEl.textContent = `${itens.length} ${itens.length === 1 ? 'presente encontrado' : 'presentes encontrados'}`;
   }
 
   grid.textContent = '';
-
   if (itens.length === 0) {
     if (emptyEl) emptyEl.classList.remove('hidden');
     return;
@@ -373,27 +363,69 @@ function renderizarGradePresentes() {
   if (emptyEl) emptyEl.classList.add('hidden');
   const frag = document.createDocumentFragment();
   for (const item of itens) {
-    frag.appendChild(criarCardPresente(item));
+    frag.appendChild(criarCardProduto(item));
   }
   grid.appendChild(frag);
   atualizarIcones();
+
+  // Se veio da Home clicando em um presente em destaque (?escolher=<id>)
+  if (estado.escolherPendenteId && !estado.modoPreviewCatalogo) {
+    const alvo = estado.presentes.find((p) => p.id === estado.escolherPendenteId);
+    estado.escolherPendenteId = '';
+    if (alvo && Number(alvo.quantidadeDisponivel) > 0 && estado.config.reservasHabilitadas !== false) {
+      abrirModalReserva(alvo);
+    }
+  }
 }
 
 /* ============================================================================
-   Modal de Reserva de Presente
+   Modal de Reserva + Validação em Tempo Real
    ============================================================================ */
+function validarCamposReservaAoVivo() {
+  const nomeInput = document.getElementById('reserva-nome');
+  const nomeHint = document.getElementById('reserva-nome-hint');
+  const wppInput = document.getElementById('reserva-whatsapp');
+  const wppHint = document.getElementById('reserva-wpp-hint');
+
+  let valido = true;
+
+  if (nomeInput && nomeHint) {
+    const v = nomeInput.value.trim();
+    if (v.length > 0 && v.length < 3) {
+      nomeInput.classList.add('is-invalid');
+      nomeHint.textContent = 'Informe pelo menos 3 caracteres.';
+      nomeHint.classList.remove('hidden');
+      valido = false;
+    } else {
+      nomeInput.classList.remove('is-invalid');
+      nomeHint.classList.add('hidden');
+    }
+  }
+
+  if (wppInput && wppHint) {
+    const ok = validarTelefoneOpcional(wppInput.value);
+    if (!ok) {
+      wppInput.classList.add('is-invalid');
+      wppHint.textContent = 'Informe DDD + número (ex.: (11) 99999-9999).';
+      wppHint.classList.remove('hidden');
+      valido = false;
+    } else {
+      wppInput.classList.remove('is-invalid');
+      wppHint.classList.add('hidden');
+    }
+  }
+
+  return valido;
+}
+
 function abrirModalReserva(item) {
   estado.presenteEmModal = item;
   estado.operacaoReservaId = gerarIdOperacao();
   estado.enviando = false;
 
-  const etapaForm = document.getElementById('reserva-etapa-form');
-  const etapaSucesso = document.getElementById('reserva-etapa-sucesso');
-  const erroBox = document.getElementById('reserva-erro');
-
-  if (etapaForm) etapaForm.classList.remove('hidden');
-  if (etapaSucesso) etapaSucesso.classList.add('hidden');
-  if (erroBox) erroBox.classList.add('hidden');
+  document.getElementById('reserva-etapa-form')?.classList.remove('hidden');
+  document.getElementById('reserva-etapa-sucesso')?.classList.add('hidden');
+  document.getElementById('reserva-erro')?.classList.add('hidden');
 
   const imgEl = document.getElementById('reserva-item-img');
   const nomeEl = document.getElementById('reserva-item-nome');
@@ -402,7 +434,7 @@ function abrirModalReserva(item) {
   const avisoEl = document.getElementById('reserva-aviso-texto');
 
   if (imgEl) {
-    imgEl.src = resolverImagemPresente(item.imagemUrl);
+    imgEl.src = resolverImagemPresente(item.imagemUrl, item.categoriaId);
     imgEl.alt = item.nome;
   }
   if (nomeEl) nomeEl.textContent = item.nome;
@@ -433,10 +465,9 @@ function abrirModalReserva(item) {
       );
     }
   }
-  if (qtdWrap) {
-    qtdWrap.classList.toggle('hidden', disp <= 1);
-  }
+  if (qtdWrap) qtdWrap.classList.toggle('hidden', disp <= 1);
 
+  validarCamposReservaAoVivo();
   modalReservaCtrl.abrir();
 }
 
@@ -446,7 +477,6 @@ async function handleSubmitReserva(e) {
 
   const erroBox = document.getElementById('reserva-erro');
   const btnConfirmar = document.getElementById('btn-confirmar-reserva');
-
   const nome = document.getElementById('reserva-nome')?.value || '';
   const whatsapp = document.getElementById('reserva-whatsapp')?.value || '';
   const quantidade = Number(document.getElementById('reserva-quantidade')?.value || 1);
@@ -456,7 +486,9 @@ async function handleSubmitReserva(e) {
   estado.enviando = true;
   if (btnConfirmar) {
     btnConfirmar.disabled = true;
-    btnConfirmar.textContent = 'Confirmando reserva...';
+    btnConfirmar.textContent = '';
+    btnConfirmar.appendChild(el('span', { className: 'spinner', 'aria-hidden': 'true' }));
+    btnConfirmar.appendChild(document.createTextNode('Confirmando...'));
   }
 
   try {
@@ -469,14 +501,11 @@ async function handleSubmitReserva(e) {
       operacaoId: estado.operacaoReservaId,
     });
 
-    const etapaForm = document.getElementById('reserva-etapa-form');
-    const etapaSucesso = document.getElementById('reserva-etapa-sucesso');
     const textoSucesso = document.getElementById('reserva-sucesso-texto');
-
     if (textoSucesso) textoSucesso.textContent = TEXTOS_OFICIAIS.mensagemPosReserva;
-    if (etapaForm) etapaForm.classList.add('hidden');
-    if (etapaSucesso) etapaSucesso.classList.remove('hidden');
-
+    document.getElementById('reserva-etapa-form')?.classList.add('hidden');
+    document.getElementById('reserva-etapa-sucesso')?.classList.remove('hidden');
+    atualizarIcones();
     exibirToast('Presente reservado com sucesso!', 'success');
   } catch (err) {
     const msg = err instanceof Error ? err.message : 'Não foi possível concluir a reserva.';
@@ -485,7 +514,6 @@ async function handleSubmitReserva(e) {
       erroBox.classList.remove('hidden');
     }
     exibirToast(msg, 'error');
-    // Gera novo ID de operação caso a tentativa tenha falhado por validação ou indisponibilidade
     estado.operacaoReservaId = gerarIdOperacao();
   } finally {
     estado.enviando = false;
@@ -497,7 +525,7 @@ async function handleSubmitReserva(e) {
 }
 
 /* ============================================================================
-   Modal "Quero dar outro presente" (Presente Livre)
+   Modal: Oferecer Outro Presente (Presente Livre)
    ============================================================================ */
 function abrirModalPresenteLivre() {
   if (estado.config.reservasHabilitadas === false) {
@@ -508,30 +536,24 @@ function abrirModalPresenteLivre() {
   estado.operacaoLivreId = gerarIdOperacao();
   estado.duplicidadeReconhecida = false;
 
-  const formEl = document.getElementById('livre-etapa-form');
-  const sucessoEl = document.getElementById('livre-etapa-sucesso');
-  const erroEl = document.getElementById('livre-erro');
-  const dupBox = document.getElementById('livre-duplicidade-box');
-
-  if (formEl) formEl.classList.remove('hidden');
-  if (sucessoEl) sucessoEl.classList.add('hidden');
-  if (erroEl) erroEl.classList.add('hidden');
-  if (dupBox) dupBox.classList.add('hidden');
+  document.getElementById('livre-etapa-form')?.classList.remove('hidden');
+  document.getElementById('livre-etapa-sucesso')?.classList.add('hidden');
+  document.getElementById('livre-erro')?.classList.add('hidden');
+  document.getElementById('livre-duplicidade-box')?.classList.add('hidden');
 
   const prefs = lerPreferenciaConvidado();
   const nomeInput = document.getElementById('livre-convidado');
   const wppInput = document.getElementById('livre-whatsapp');
-  const presenteInput = document.getElementById('livre-presente');
-  const qtdInput = document.getElementById('livre-quantidade');
-  const descInput = document.getElementById('livre-descricao');
-  const msgInput = document.getElementById('livre-mensagem');
-
   if (nomeInput && !nomeInput.value && prefs.nome) nomeInput.value = prefs.nome;
   if (wppInput && !wppInput.value && prefs.whatsapp) wppInput.value = prefs.whatsapp;
-  if (presenteInput) presenteInput.value = '';
+
+  const limpar = ['livre-presente', 'livre-descricao', 'livre-mensagem'];
+  limpar.forEach((id) => {
+    const n = document.getElementById(id);
+    if (n) n.value = '';
+  });
+  const qtdInput = document.getElementById('livre-quantidade');
   if (qtdInput) qtdInput.value = '1';
-  if (descInput) descInput.value = '';
-  if (msgInput) msgInput.value = '';
 
   const btnSubmit = document.getElementById('btn-confirmar-livre');
   if (btnSubmit) btnSubmit.textContent = 'Confirmar presente';
@@ -590,7 +612,7 @@ async function handleSubmitPresenteLivre(e) {
     if (btnSubmit) btnSubmit.textContent = 'Confirmar mesmo assim';
     if (erroEl) {
       erroEl.textContent =
-        'Encontramos itens parecidos acima. Confira para evitar presentes repetidos ou clique novamente em "Confirmar mesmo assim" se desejar prosseguir.';
+        'Encontramos itens parecidos acima. Confira para evitar presentes repetidos ou clique em "Confirmar mesmo assim" para prosseguir.';
       erroEl.classList.remove('hidden');
     }
     return;
@@ -613,11 +635,9 @@ async function handleSubmitPresenteLivre(e) {
       operacaoId: estado.operacaoLivreId,
     });
 
-    const formEl = document.getElementById('livre-etapa-form');
-    const sucessoEl = document.getElementById('livre-etapa-sucesso');
-    if (formEl) formEl.classList.add('hidden');
-    if (sucessoEl) sucessoEl.classList.remove('hidden');
-
+    document.getElementById('livre-etapa-form')?.classList.add('hidden');
+    document.getElementById('livre-etapa-sucesso')?.classList.remove('hidden');
+    atualizarIcones();
     exibirToast('Presente livre registrado com sucesso!', 'success');
   } catch (err) {
     const msg = err instanceof Error ? err.message : 'Não foi possível registrar o presente livre.';
@@ -639,87 +659,8 @@ async function handleSubmitPresenteLivre(e) {
 }
 
 /* ============================================================================
-   Inicialização
+   Carregamento e Eventos
    ============================================================================ */
-function vincularEventos() {
-  const searchInput = document.getElementById('filter-search');
-  if (searchInput) {
-    searchInput.addEventListener('input', (e) => {
-      estado.pesquisa = e.target.value;
-      renderizarGradePresentes();
-    });
-  }
-
-  const availCheck = document.getElementById('filter-available-only');
-  if (availCheck) {
-    availCheck.addEventListener('change', (e) => {
-      estado.somenteDisponiveis = e.target.checked;
-      renderizarGradePresentes();
-    });
-  }
-
-  const priceSelect = document.getElementById('filter-price');
-  if (priceSelect) {
-    priceSelect.addEventListener('change', (e) => {
-      estado.faixaPreco = e.target.value;
-      renderizarGradePresentes();
-    });
-  }
-
-  const sortSelect = document.getElementById('filter-sort');
-  if (sortSelect) {
-    sortSelect.addEventListener('change', (e) => {
-      estado.ordenacao = e.target.value;
-      renderizarGradePresentes();
-    });
-  }
-
-  document.querySelectorAll('[data-clear-filters]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      estado.categoriaSelecionada = 'todas';
-      estado.pesquisa = '';
-      estado.somenteDisponiveis = false;
-      estado.faixaPreco = 'todas';
-      estado.ordenacao = 'ordem';
-      if (searchInput) searchInput.value = '';
-      if (availCheck) availCheck.checked = false;
-      if (priceSelect) priceSelect.value = 'todas';
-      if (sortSelect) sortSelect.value = 'ordem';
-      renderizarChipsCategorias();
-      renderizarGradePresentes();
-    });
-  });
-
-  document.querySelectorAll('[data-open-custom-gift]').forEach((btn) => {
-    btn.addEventListener('click', abrirModalPresenteLivre);
-  });
-
-  const formReserva = document.getElementById('form-reserva');
-  if (formReserva) formReserva.addEventListener('submit', handleSubmitReserva);
-
-  const formLivre = document.getElementById('form-presente-livre');
-  if (formLivre) formLivre.addEventListener('submit', handleSubmitPresenteLivre);
-
-  const livreNomeInput = document.getElementById('livre-presente');
-  if (livreNomeInput) {
-    livreNomeInput.addEventListener('input', (e) => {
-      estado.duplicidadeReconhecida = false;
-      const btn = document.getElementById('btn-confirmar-livre');
-      if (btn) btn.textContent = 'Confirmar presente';
-      atualizarAlertaDuplicidade(e.target.value);
-    });
-  }
-
-  ['reserva-whatsapp', 'livre-whatsapp'].forEach((id) => {
-    const input = document.getElementById(id);
-    if (input) {
-      input.addEventListener('input', (e) => {
-        e.target.value = formatarTelefoneBR(e.target.value);
-      });
-    }
-  });
-}
-
 async function carregarPreviewCatalogoLocal() {
   try {
     const resp = await fetch('./data/presentes-iniciais.json', { cache: 'no-store' });
@@ -744,19 +685,82 @@ async function carregarPreviewCatalogoLocal() {
       };
     });
 
-    const previewBanner = document.getElementById('catalogo-preview-banner');
-    if (previewBanner) previewBanner.classList.remove('hidden');
-
+    document.getElementById('catalogo-preview-banner')?.classList.remove('hidden');
     renderizarChipsCategorias();
     renderizarGradePresentes();
   } catch {
-    // Falha silenciosa se arquivo JSON não puder ser lido
+    // silencioso
   }
 }
 
+function vincularEventos() {
+  const searchInput = document.getElementById('filter-search');
+  searchInput?.addEventListener('input', (e) => {
+    estado.pesquisa = e.target.value;
+    renderizarGradePresentes();
+  });
+
+  const availCheck = document.getElementById('filter-available-only');
+  availCheck?.addEventListener('change', (e) => {
+    estado.somenteDisponiveis = e.target.checked;
+    renderizarGradePresentes();
+  });
+
+  const priceSelect = document.getElementById('filter-price');
+  priceSelect?.addEventListener('change', (e) => {
+    estado.faixaPreco = e.target.value;
+    renderizarGradePresentes();
+  });
+
+  const sortSelect = document.getElementById('filter-sort');
+  sortSelect?.addEventListener('change', (e) => {
+    estado.ordenacao = e.target.value;
+    renderizarGradePresentes();
+  });
+
+  document.querySelectorAll('[data-clear-filters]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      estado.categoriaSelecionada = 'todas';
+      estado.pesquisa = '';
+      estado.somenteDisponiveis = false;
+      estado.faixaPreco = 'todas';
+      estado.ordenacao = 'ordem';
+      if (searchInput) searchInput.value = '';
+      if (availCheck) availCheck.checked = false;
+      if (priceSelect) priceSelect.value = 'todas';
+      if (sortSelect) sortSelect.value = 'ordem';
+      renderizarChipsCategorias();
+      renderizarGradePresentes();
+    });
+  });
+
+  document.querySelectorAll('[data-open-custom-gift]').forEach((btn) => {
+    btn.addEventListener('click', abrirModalPresenteLivre);
+  });
+
+  document.getElementById('form-reserva')?.addEventListener('submit', handleSubmitReserva);
+  document.getElementById('form-presente-livre')?.addEventListener('submit', handleSubmitPresenteLivre);
+
+  document.getElementById('reserva-nome')?.addEventListener('input', validarCamposReservaAoVivo);
+  document.getElementById('reserva-whatsapp')?.addEventListener('input', (e) => {
+    e.target.value = formatarTelefoneBR(e.target.value);
+    validarCamposReservaAoVivo();
+  });
+  document.getElementById('livre-whatsapp')?.addEventListener('input', (e) => {
+    e.target.value = formatarTelefoneBR(e.target.value);
+  });
+
+  document.getElementById('livre-presente')?.addEventListener('input', (e) => {
+    estado.duplicidadeReconhecida = false;
+    const btn = document.getElementById('btn-confirmar-livre');
+    if (btn) btn.textContent = 'Confirmar presente';
+    atualizarAlertaDuplicidade(e.target.value);
+  });
+}
+
 function iniciar() {
-  inicializarMenuMobile();
   registrarServiceWorker();
+  inicializarCompartilhamentoModal();
   atualizarIcones();
 
   modalReservaCtrl = criarControladorModal(document.getElementById('modal-reserva'));
@@ -765,24 +769,21 @@ function iniciar() {
 
   if (!isFirebaseConfigured || !db) {
     estado.carregando = false;
-    const banner = document.getElementById('firebase-config-banner');
-    if (banner) banner.classList.remove('hidden');
     void carregarPreviewCatalogoLocal();
     return;
   }
 
   renderizarSkeleton();
 
-  const unsubConfig = observarConfiguracoes((cfg) => {
+  const uConfig = observarConfiguracoes((cfg) => {
     estado.config = cfg;
-    const avisoEncerrado = document.getElementById('reservas-encerradas-banner');
-    if (avisoEncerrado) {
-      avisoEncerrado.classList.toggle('hidden', cfg.reservasHabilitadas !== false);
-    }
+    document
+      .getElementById('reservas-encerradas-banner')
+      ?.classList.toggle('hidden', cfg.reservasHabilitadas !== false);
     renderizarGradePresentes();
   });
 
-  const unsubCats = observarCategorias((cats) => {
+  const uCats = observarCategorias((cats) => {
     if (cats.length > 0) {
       estado.categorias = cats;
       renderizarChipsCategorias();
@@ -790,44 +791,35 @@ function iniciar() {
     }
   });
 
-  const unsubPresentes = onSnapshot(
+  const uPresentes = onSnapshot(
     query(collection(db, 'presentes'), orderBy('ordem', 'asc')),
     (snap) => {
       const docs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
       estado.carregando = false;
-
       if (docs.length === 0) {
         void carregarPreviewCatalogoLocal();
         return;
       }
-
       estado.modoPreviewCatalogo = false;
-      const previewBanner = document.getElementById('catalogo-preview-banner');
-      if (previewBanner) previewBanner.classList.add('hidden');
-
+      document.getElementById('catalogo-preview-banner')?.classList.add('hidden');
       estado.presentes = docs;
       renderizarChipsCategorias();
       renderizarGradePresentes();
     },
     () => {
       estado.carregando = false;
-      exibirToast(
-        'Não foi possível ler o Firestore agora. Exibindo pré-visualização local do catálogo.',
-        'info',
-      );
       void carregarPreviewCatalogoLocal();
     },
   );
 
-  const unsubLivresPub = observarPresentesLivresPublicos((lista) => {
+  const uLivres = observarPresentesLivresPublicos((lista) => {
     estado.livresPublicos = lista;
   });
 
-  unsubscribers = [unsubConfig, unsubCats, unsubPresentes, unsubLivresPub];
+  unsubscribers = [uConfig, uCats, uPresentes, uLivres];
 
-  // Se veio da home com ?presente-livre=1, abre o modal automaticamente
-  if (new URLSearchParams(window.location.search).get('presente-livre') === '1') {
-    window.setTimeout(abrirModalPresenteLivre, 250);
+  if (paramsIniciais.get('presente-livre') === '1') {
+    window.setTimeout(abrirModalPresenteLivre, 220);
   }
 
   window.addEventListener('beforeunload', () => {
@@ -836,4 +828,3 @@ function iniciar() {
 }
 
 document.addEventListener('DOMContentLoaded', iniciar);
-

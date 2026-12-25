@@ -3,12 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Chá de Casa Nova | Rafaela &amp; Samuel</title>
+    <title>Chá de Casa Nova — Rafaela &amp; Samuel</title>
     <meta
       name="description"
-      content="Um novo lar, uma nova história, o mesmo amor. Acesse a lista de presentes do Chá de Casa Nova da Rafaela &amp; Samuel e celebre esse momento com a gente."
+      content="Todo lar começa com amor. Faça parte do Chá de Casa Nova de Rafaela &amp; Samuel e conheça nossa lista de presentes."
     />
-    <meta name="theme-color" content="#8A9A86" />
+    <meta name="theme-color" content="#243F35" />
     <link rel="canonical" href="https://ronaldoldiniz.github.io/chadecasanovarafaela-samuel/" />
 
     <!-- Favicon e PWA -->
@@ -21,10 +21,10 @@
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:site_name" content="Chá de Casa Nova — Rafaela &amp; Samuel" />
     <meta property="og:url" content="https://ronaldoldiniz.github.io/chadecasanovarafaela-samuel/" />
-    <meta property="og:title" content="Chá de Casa Nova | Rafaela &amp; Samuel" />
+    <meta property="og:title" content="Chá de Casa Nova — Rafaela &amp; Samuel" />
     <meta
       property="og:description"
-      content="Um novo lar, uma nova história, o mesmo amor. Confira nossa lista de sugestões de presentes."
+      content="Todo lar começa com amor. Faça parte dessa nova história com a gente e conheça nossa lista de presentes."
     />
     <meta
       property="og:image"
@@ -33,374 +33,328 @@
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Chá de Casa Nova | Rafaela &amp; Samuel" />
-    <meta
-      name="twitter:description"
-      content="Preparamos uma lista de sugestões para ajudar a construir nosso novo lar."
-    />
-    <meta
-      name="twitter:image"
-      content="https://ronaldoldiniz.github.io/chadecasanovarafaela-samuel/assets/images/compartilhamento/og-share.jpg"
-    />
 
-    <!-- Google Fonts: Playfair Display, Poppins e Great Vibes -->
+    <!-- Google Fonts: Cormorant Garamond + Manrope -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Poppins:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
 
-    <!-- CSS Modular (caminhos relativos para GitHub Pages) -->
+    <!-- CSS Modular (caminhos relativos) -->
     <link rel="stylesheet" href="./assets/css/global.css" />
     <link rel="stylesheet" href="./assets/css/home.css" />
+    <link rel="stylesheet" href="./assets/css/presentes.css" />
     <link rel="stylesheet" href="./assets/css/responsive.css" />
   </head>
   <body>
     <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo principal</a>
 
-    <!-- Cabeçalho -->
+    <!-- Cabeçalho Sticky (Desktop completo / Mobile compacto) -->
     <header class="site-header">
       <div class="container header-inner">
         <a href="./index.html" class="brand-link">
-          <img
-            src="./assets/icons/favicon.svg"
-            alt=""
-            class="brand-icon"
-            width="38"
-            height="38"
-          />
+          <span class="brand-mark" aria-hidden="true">R&amp;S</span>
           <span class="brand-text">
             <span class="brand-names">Rafaela &amp; Samuel</span>
             <span class="brand-sub">Chá de Casa Nova</span>
           </span>
         </a>
 
-        <button
-          type="button"
-          id="nav-toggle"
-          class="nav-toggle"
-          aria-label="Abrir menu de navegação"
-          aria-expanded="false"
-          aria-controls="site-nav"
-        >
-          <i data-lucide="menu" aria-hidden="true"></i>
-        </button>
-
-        <nav id="site-nav" class="site-nav" aria-label="Navegação principal">
-          <a href="./index.html" class="nav-link is-active">
-            <i data-lucide="home" aria-hidden="true"></i>
-            Início
-          </a>
-          <a href="./presentes.html" class="nav-link">
-            <i data-lucide="gift" aria-hidden="true"></i>
-            Lista de presentes
-          </a>
-          <a href="./presentes.html?presente-livre=1" class="nav-link">
-            <i data-lucide="sparkles" aria-hidden="true"></i>
-            Outro presente
-          </a>
-          <a href="./meus-presentes.html" class="nav-link">
-            <i data-lucide="heart-handshake" aria-hidden="true"></i>
-            Meus presentes
-          </a>
-          <a href="./privacidade.html" class="nav-link">
-            <i data-lucide="shield-check" aria-hidden="true"></i>
-            Privacidade
-          </a>
+        <nav class="desktop-nav" aria-label="Navegação principal">
+          <a href="./index.html" class="nav-link is-active">Início</a>
+          <a href="./presentes.html" class="nav-link">Lista de presentes</a>
+          <a href="./presentes.html?presente-livre=1" class="nav-link">Outro presente</a>
+          <a href="./meus-presentes.html" class="nav-link">Meus presentes</a>
         </nav>
+
+        <div class="header-actions">
+          <button
+            type="button"
+            data-open-share
+            class="share-icon-btn"
+            aria-label="Compartilhar lista de presentes"
+          >
+            <i data-lucide="share-2" aria-hidden="true"></i>
+            <span class="share-btn-label">Compartilhar</span>
+          </button>
+        </div>
       </div>
     </header>
 
     <main id="conteudo-principal">
-      <!-- Aviso caso Firebase ainda não tenha sido configurado -->
-      <div class="container">
-        <div id="firebase-config-banner" class="config-banner hidden" role="status">
-          <strong>Configuração do Firebase pendente</strong>
-          Preencha as credenciais públicas do seu projeto Firebase em
-          <code>assets/js/firebase-config.js</code> e publique as regras em
-          <code>firestore.rules</code> conforme descrito no <code>README.md</code>.
-        </div>
+      <!-- 1. Hero Section Cinematográfica -->
+      <section class="hero-editorial" aria-label="Boas-vindas ao Chá de Casa Nova">
+        <img
+          id="hero-bg-photo"
+          class="hero-bg-media"
+          src="./assets/images/backgrounds/hero-home.jpg"
+          alt="Sala de estar contemporânea acolhedora iluminada com luz natural"
+          width="1600"
+          height="900"
+          fetchpriority="high"
+        />
+        <div class="hero-overlay" aria-hidden="true"></div>
 
-        <div id="reservas-encerradas-banner" class="alert alert-warning hidden" style="margin-top: 1rem;">
-          <i data-lucide="info" aria-hidden="true"></i>
-          <div>
-            <strong>Período de reservas encerrado:</strong> você ainda pode visualizar a lista e
-            consultar seus presentes já escolhidos.
-          </div>
-        </div>
-      </div>
+        <div class="container hero-inner">
+          <div class="hero-copy animate-in">
+            <p id="hero-eyebrow-text" class="hero-eyebrow">Chá de Casa Nova — Rafaela &amp; Samuel</p>
+            <h1 class="hero-headline">Todo lar começa com amor.</h1>
+            <p class="hero-subcopy">Faça parte dessa nova história com a gente.</p>
 
-      <!-- Hero de Boas-Vindas -->
-      <section class="hero-section">
-        <div class="container hero-grid">
-          <div class="hero-content">
-            <span class="hero-eyebrow">
-              <i data-lucide="leaf" aria-hidden="true"></i>
-              Nosso Novo Lar
-            </span>
-
-            <h1 id="hero-title" class="hero-title">Chá de Casa Nova</h1>
-            <p id="hero-couple" class="hero-couple">Rafaela &amp; Samuel</p>
-            <p id="hero-slogan" class="hero-slogan">
-              “Um novo lar, uma nova história, o mesmo amor.”
-            </p>
-
-            <div class="botanical-divider" aria-hidden="true">
-              <i data-lucide="flower-2"></i>
-            </div>
-
-            <div id="hero-welcome-message" class="welcome-card">Estamos começando uma nova etapa das nossas vidas e queremos compartilhar essa alegria com pessoas especiais que fazem parte da nossa história.
-
-Preparamos uma lista de sugestões de presentes para ajudar a construir nosso novo lar. Cada contribuição será recebida com muito carinho e fará parte das nossas novas memórias.
-
-Mais importante do que qualquer presente é ter você fazendo parte desse momento tão especial.
-
-Com carinho,
-
-Rafaela &amp; Samuel.</div>
-
-            <div class="hero-actions">
-              <a href="./presentes.html" class="btn btn-primary">
+            <div class="hero-cta-group">
+              <a href="./presentes.html" class="btn hero-btn-primary">
                 <i data-lucide="gift" aria-hidden="true"></i>
                 Escolher um presente
               </a>
-              <a href="./presentes.html?presente-livre=1" class="btn btn-terracota">
+              <a href="./presentes.html?presente-livre=1" class="btn btn-outline-light">
                 <i data-lucide="sparkles" aria-hidden="true"></i>
                 Quero dar outro presente
               </a>
-              <a href="./meus-presentes.html" class="btn btn-secondary">
-                <i data-lucide="heart-handshake" aria-hidden="true"></i>
-                Meus presentes
-              </a>
-            </div>
-
-            <div class="hero-secondary-links">
-              <a
-                data-whatsapp-share
-                href="https://wa.me/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn btn-ghost btn-sm"
-              >
-                <i data-lucide="message-circle" aria-hidden="true"></i>
-                Compartilhar pelo WhatsApp
-              </a>
-              <button type="button" data-copy-link class="btn btn-ghost btn-sm">
-                <i data-lucide="copy" aria-hidden="true"></i>
-                Copiar link
-              </button>
-            </div>
-          </div>
-
-          <div class="hero-media">
-            <div class="photo-frame">
-              <img
-                id="hero-couple-photo"
-                src="./assets/images/casal/placeholder-casal.svg"
-                alt="Espaço reservado para fotografia do casal Rafaela e Samuel"
-                width="800"
-                height="600"
-              />
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Seção Informações do Evento -->
-      <section id="informacoes-evento" class="section-block" aria-labelledby="titulo-evento">
+      <!-- 2. Mensagem Curta do Casal -->
+      <section class="intro-statement" aria-label="Mensagem inicial">
+        <div class="container intro-statement-inner">
+          <p class="intro-statement-text">
+            “Estamos construindo nosso novo lar e queremos compartilhar essa felicidade com pessoas
+            especiais como você.”
+          </p>
+        </div>
+      </section>
+
+      <!-- 3. Informações do Evento (exibida somente quando configurada no Firestore) -->
+      <section id="informacoes-evento" class="event-strip-section hidden" aria-label="Informações do evento">
         <div class="container">
-          <div class="section-header">
-            <span class="section-tag">Nosso Encontro</span>
-            <h2 id="titulo-evento" class="section-title">Informações do Evento</h2>
-            <p class="section-subtitle">
-              Guarde este momento especial com a gente. As informações abaixo são atualizadas
-              automaticamente por Rafaela &amp; Samuel.
-            </p>
-          </div>
+          <div class="event-bento">
+            <div class="event-facts-grid">
+              <div id="fact-data" class="event-fact hidden">
+                <span class="event-fact-icon" aria-hidden="true">
+                  <i data-lucide="calendar"></i>
+                </span>
+                <div>
+                  <p class="event-fact-label">Data</p>
+                  <p id="event-date-value" class="event-fact-value"></p>
+                </div>
+              </div>
 
-          <div id="event-info-placeholder" class="alert alert-info" style="max-width: 38rem; margin: 0 auto;">
-            <i data-lucide="calendar-heart" aria-hidden="true"></i>
+              <div id="fact-horario" class="event-fact hidden">
+                <span class="event-fact-icon terracotta" aria-hidden="true">
+                  <i data-lucide="clock"></i>
+                </span>
+                <div>
+                  <p class="event-fact-label">Horário</p>
+                  <p id="event-time-value" class="event-fact-value"></p>
+                </div>
+              </div>
+
+              <div id="fact-local" class="event-fact hidden">
+                <span class="event-fact-icon" aria-hidden="true">
+                  <i data-lucide="map-pin"></i>
+                </span>
+                <div>
+                  <p class="event-fact-label">Local</p>
+                  <p id="event-location-value" class="event-fact-value"></p>
+                  <p id="event-address-value" class="event-fact-sub hidden"></p>
+                  <a
+                    id="event-map-link"
+                    href="#"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn btn-secondary btn-sm hidden"
+                    style="margin-top: 0.6rem;"
+                  >
+                    <i data-lucide="navigation" aria-hidden="true"></i>
+                    Como chegar
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div id="countdown-box" class="countdown-compact hidden" aria-live="polite">
+              <p id="countdown-label" class="countdown-title">Contagem regressiva para o encontro</p>
+              <div class="countdown-cards">
+                <div class="countdown-card">
+                  <span id="cd-dias" class="countdown-num">00</span>
+                  <span class="countdown-lbl">Dias</span>
+                </div>
+                <div class="countdown-card">
+                  <span id="cd-horas" class="countdown-num">00</span>
+                  <span class="countdown-lbl">Horas</span>
+                </div>
+                <div class="countdown-card">
+                  <span id="cd-minutos" class="countdown-num">00</span>
+                  <span class="countdown-lbl">Min</span>
+                </div>
+                <div class="countdown-card">
+                  <span id="cd-segundos" class="countdown-num">00</span>
+                  <span class="countdown-lbl">Seg</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Categorias em Destaque ("Presentes para nosso lar") -->
+      <section class="home-section" aria-labelledby="titulo-categorias">
+        <div class="container">
+          <div class="section-head-row">
             <div>
-              <strong>Detalhes em breve:</strong> assim que Rafaela &amp; Samuel cadastrarem a data,
-              o horário e o local no painel do evento, eles aparecerão automaticamente aqui.
+              <p class="section-eyebrow">Ambientes da casa</p>
+              <h2 id="titulo-categorias" class="section-title">Presentes para nosso lar</h2>
             </div>
-          </div>
-
-          <div class="event-info-grid">
-            <div id="info-card-data" class="event-info-card hidden">
-              <div class="event-info-icon">
-                <i data-lucide="calendar" aria-hidden="true"></i>
-              </div>
-              <div>
-                <p class="event-info-label">Data</p>
-                <p id="event-date-value" class="event-info-value"></p>
-              </div>
-            </div>
-
-            <div id="info-card-horario" class="event-info-card terracota hidden">
-              <div class="event-info-icon">
-                <i data-lucide="clock" aria-hidden="true"></i>
-              </div>
-              <div>
-                <p class="event-info-label">Horário</p>
-                <p id="event-time-value" class="event-info-value"></p>
-              </div>
-            </div>
-
-            <div id="info-card-local" class="event-info-card hidden">
-              <div class="event-info-icon">
-                <i data-lucide="map-pin" aria-hidden="true"></i>
-              </div>
-              <div>
-                <p class="event-info-label">Local</p>
-                <p id="event-location-value" class="event-info-value"></p>
-                <p id="event-address-value" class="event-info-extra hidden"></p>
-              </div>
-            </div>
-          </div>
-
-          <div id="event-map-action" class="event-map-action hidden">
-            <a
-              id="event-map-link"
-              href="#"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn btn-secondary"
-            >
-              <i data-lucide="navigation" aria-hidden="true"></i>
-              Como chegar (Google Maps)
+            <a href="./presentes.html" class="btn btn-secondary btn-sm">
+              Explorar todos os ambientes
+              <i data-lucide="arrow-right" aria-hidden="true"></i>
             </a>
           </div>
 
-          <!-- Contagem Regressiva (exibida somente quando data válida cadastrada e habilitada) -->
-          <div id="countdown-box" class="countdown-box hidden" aria-live="polite">
-            <p id="countdown-label" class="countdown-label">
-              Contagem regressiva para o nosso encontro
-            </p>
-            <div class="countdown-grid">
-              <div class="countdown-unit">
-                <span id="cd-dias" class="countdown-number">00</span>
-                <span class="countdown-name">Dias</span>
-              </div>
-              <div class="countdown-unit">
-                <span id="cd-horas" class="countdown-number">00</span>
-                <span class="countdown-name">Horas</span>
-              </div>
-              <div class="countdown-unit">
-                <span id="cd-minutos" class="countdown-number">00</span>
-                <span class="countdown-name">Minutos</span>
-              </div>
-              <div class="countdown-unit">
-                <span id="cd-segundos" class="countdown-number">00</span>
-                <span class="countdown-name">Segundos</span>
-              </div>
-            </div>
-          </div>
+          <div id="categories-showcase-grid" class="categories-showcase"></div>
         </div>
       </section>
 
-      <!-- Como Funciona -->
-      <section class="section-block" aria-labelledby="titulo-como-funciona">
+      <!-- 5. Presentes em Destaque (dinâmico — exibido quando houver presentes reais no Firestore) -->
+      <section id="featured-gifts-section" class="home-section hidden" style="padding-top: 0;" aria-labelledby="titulo-destaques">
         <div class="container">
-          <div class="section-header">
-            <span class="section-tag">Simples e Carinhoso</span>
-            <h2 id="titulo-como-funciona" class="section-title">Como escolher seu presente</h2>
-          </div>
-
-          <div class="steps-grid">
-            <article class="step-card">
-              <span class="step-number">1</span>
-              <h3>Explore as sugestões</h3>
-              <p>
-                Navegue por categorias ou pesquise pelo nome. Você também pode oferecer um presente
-                livre fora da lista.
-              </p>
-            </article>
-            <article class="step-card">
-              <span class="step-number">2</span>
-              <h3>Reserve em segundos</h3>
-              <p>
-                Sem precisar criar conta ou senha: informe apenas seu nome e confirme. O item fica
-                reservado em tempo real para evitar repetições.
-              </p>
-            </article>
-            <article class="step-card">
-              <span class="step-number">3</span>
-              <h3>Acompanhe suas escolhas</h3>
-              <p>
-                Consulte ou cancele suas reservas a qualquer momento na página “Meus presentes”.
-              </p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <!-- Compartilhamento e QR Code -->
-      <section class="section-block" aria-labelledby="titulo-compartilhar">
-        <div class="container">
-          <div class="share-card">
+          <div class="section-head-row">
             <div>
-              <span class="section-tag">Compartilhe com carinho</span>
-              <h2 id="titulo-compartilhar" class="section-title" style="margin-top: 0.3rem;">
-                Convide amigos e familiares
-              </h2>
-              <p class="section-subtitle">
-                Envie o link oficial pelo WhatsApp ou utilize o QR Code no convite impresso ou
-                digital do Chá de Casa Nova.
-              </p>
-
-              <div class="share-actions">
-                <a
-                  data-whatsapp-share
-                  href="https://wa.me/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="btn btn-primary"
-                >
-                  <i data-lucide="message-circle" aria-hidden="true"></i>
-                  Compartilhar pelo WhatsApp
-                </a>
-                <button type="button" data-copy-link class="btn btn-secondary">
-                  <i data-lucide="copy" aria-hidden="true"></i>
-                  Copiar link
-                </button>
-              </div>
+              <p class="section-eyebrow">Sugestões disponíveis</p>
+              <h2 id="titulo-destaques" class="section-title">Presentes em destaque</h2>
             </div>
-
-            <div class="qr-preview-box">
-              <div id="qrcode-container" class="qr-canvas-wrap" aria-label="QR Code do site oficial"></div>
-              <p class="qr-caption">Aponte a câmera para acessar a lista</p>
-              <button type="button" id="btn-download-qr" class="btn btn-secondary btn-sm">
-                <i data-lucide="download" aria-hidden="true"></i>
-                Baixar QR Code
-              </button>
-            </div>
+            <a href="./presentes.html" class="btn btn-primary btn-sm">
+              Ver lista completa
+              <i data-lucide="arrow-right" aria-hidden="true"></i>
+            </a>
           </div>
+
+          <div id="featured-gifts-grid" class="products-grid" style="padding-bottom: 0;"></div>
+        </div>
+      </section>
+
+      <!-- 6. Presentes Livres ("Pensou em outro presente?") -->
+      <section class="home-section" style="padding-top: var(--space-4);" aria-labelledby="titulo-outro-presente">
+        <div class="container">
+          <div class="custom-gift-bento">
+            <div>
+              <p class="section-eyebrow" style="color: var(--color-forest);">Escolha livre</p>
+              <h2 id="titulo-outro-presente">Pensou em outro presente?</h2>
+              <p>
+                Fique à vontade para escolher algo que tenha a ver com o nosso novo lar. O mais
+                importante é o carinho de ter você fazendo parte dessa história.
+              </p>
+            </div>
+            <a href="./presentes.html?presente-livre=1" class="btn btn-primary">
+              <i data-lucide="sparkles" aria-hidden="true"></i>
+              Oferecer outro presente
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. Mensagem Completa do Casal -->
+      <section class="couple-letter-section" aria-labelledby="titulo-carta">
+        <div class="container">
+          <article class="couple-letter-card">
+            <div class="letter-ornament" aria-hidden="true"></div>
+            <p class="section-eyebrow">Uma mensagem especial</p>
+            <h2 id="titulo-carta" class="section-title" style="margin-top: 0.35rem;">
+              Nossa nova história
+            </h2>
+            <p id="couple-letter-body" class="letter-body">Estamos começando uma nova etapa das nossas vidas e queremos compartilhar essa alegria com pessoas especiais que fazem parte da nossa história.
+
+Preparamos uma lista de sugestões de presentes para ajudar a construir nosso novo lar. Cada contribuição será recebida com muito carinho e fará parte das nossas novas memórias.
+
+Mais importante do que qualquer presente é ter você fazendo parte desse momento tão especial.</p>
+            <p id="couple-letter-signature" class="letter-signature">Com carinho, Rafaela &amp; Samuel.</p>
+          </article>
         </div>
       </section>
     </main>
 
-    <!-- Rodapé -->
+    <!-- Rodapé Editorial em Verde Profundo -->
     <footer class="site-footer">
-      <div class="container">
-        <p class="footer-couple">Rafaela &amp; Samuel</p>
-        <p class="footer-slogan">Um novo lar, uma nova história, o mesmo amor.</p>
-        <div class="footer-links">
-          <a href="./presentes.html">Lista de presentes</a>
-          <a href="./presentes.html?presente-livre=1">Quero dar outro presente</a>
-          <a href="./meus-presentes.html">Meus presentes</a>
-          <a href="./privacidade.html">Privacidade</a>
-          <a href="./admin.html">Área administrativa</a>
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <p class="footer-couple">Rafaela &amp; Samuel</p>
+          <p class="footer-message">Um novo lar, uma nova história, o mesmo amor.</p>
         </div>
-        <p class="footer-note">
-          A escolha de um presente nesta lista é apenas uma reserva colaborativa e não realiza
-          cobranças ou pagamentos online.
-        </p>
+
+        <div class="footer-links">
+          <button type="button" data-open-share>
+            <i data-lucide="share-2" aria-hidden="true"></i>
+            Compartilhar
+          </button>
+          <a href="./privacidade.html">Política de privacidade</a>
+          <a href="./admin.html" class="footer-admin-link">Área administrativa</a>
+        </div>
       </div>
     </footer>
 
-    <!-- Bibliotecas estáticas leves -->
+    <!-- Barra de Navegação Inferior Fixa (Mobile) -->
+    <nav class="mobile-bottom-nav" aria-label="Navegação móvel">
+      <a href="./index.html" class="bottom-nav-item is-active">
+        <i data-lucide="home" aria-hidden="true"></i>
+        <span>Início</span>
+      </a>
+      <a href="./presentes.html" class="bottom-nav-item">
+        <i data-lucide="gift" aria-hidden="true"></i>
+        <span>Presentes</span>
+      </a>
+      <a href="./presentes.html?presente-livre=1" class="bottom-nav-item">
+        <i data-lucide="sparkles" aria-hidden="true"></i>
+        <span>Outro</span>
+      </a>
+      <a href="./meus-presentes.html" class="bottom-nav-item">
+        <i data-lucide="heart-handshake" aria-hidden="true"></i>
+        <span>Meus</span>
+      </a>
+    </nav>
+
+    <!-- Modal Global de Compartilhamento (WhatsApp + Copiar Link + QR Code) -->
+    <div id="modal-compartilhar" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-share-title">
+      <div class="modal-dialog" style="max-width: 420px;">
+        <div class="modal-sheet-handle" aria-hidden="true"></div>
+        <div class="modal-header">
+          <div>
+            <h2 id="modal-share-title" class="modal-title">Compartilhar lista</h2>
+            <p class="modal-subtitle">Envie para amigos e familiares ou use o QR Code</p>
+          </div>
+          <button type="button" class="modal-close" data-modal-close aria-label="Fechar janela">
+            <i data-lucide="x" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="modal-body share-modal-body">
+          <div id="share-qrcode-box" class="qr-canvas-wrap" aria-label="QR Code oficial"></div>
+          <p id="share-url-display" class="share-url-pill"></p>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; width: 100%;">
+            <button type="button" data-copy-link class="btn btn-secondary btn-sm">
+              <i data-lucide="copy" aria-hidden="true"></i>
+              Copiar link
+            </button>
+            <button type="button" id="btn-download-qr-modal" class="btn btn-secondary btn-sm">
+              <i data-lucide="download" aria-hidden="true"></i>
+              Baixar QR
+            </button>
+          </div>
+          <a
+            data-whatsapp-share
+            href="https://wa.me/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-primary btn-block"
+          >
+            <i data-lucide="message-circle" aria-hidden="true"></i>
+            Compartilhar pelo WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+
     <script src="https://unpkg.com/lucide@0.475.0/dist/umd/lucide.min.js" defer></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
     <script type="module" src="./assets/js/app.js"></script>
