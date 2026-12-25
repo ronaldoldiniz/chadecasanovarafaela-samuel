@@ -1,12 +1,14 @@
 /**
- * Configuração pública do Firebase Web SDK Modular (v11).
+ * Configuração oficial centralizada do Firebase Web SDK Modular (v11.3.1 via CDN).
  *
- * IMPORTANTE:
- * 1. Substitua os placeholders abaixo pelos dados públicos do seu projeto Firebase
- *    (Console do Firebase -> Configurações do projeto -> Seus aplicativos -> Web).
- * 2. A segurança da aplicação NÃO depende do sigilo desta configuração pública, mas
- *    sim de Firebase Authentication + Firestore Security Rules (`firestore.rules`).
- * 3. NUNCA coloque chaves privadas, senhas ou JSON de conta de serviço neste repositório.
+ * Projeto oficial: cha-casa-nova-e8106
+ * Serviços inicializados exclusivamente:
+ * - Firebase App (`app` / `firebaseApp`)
+ * - Firebase Authentication (`auth`)
+ * - Firebase Cloud Firestore (`db`)
+ *
+ * Firebase Analytics e Firebase Storage NÃO são inicializados neste escopo.
+ * A proteção de dados é garantida por Firebase Authentication + Firestore Security Rules (`firestore.rules`).
  */
 
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.3.1/firebase-app.js';
@@ -19,7 +21,9 @@ import {
   connectFirestoreEmulator,
 } from 'https://www.gstatic.com/firebasejs/11.3.1/firebase-firestore.js';
 
-export const FIREBASE_CONFIG = {
+export const FIREBASE_SDK_VERSION = '11.3.1';
+
+export const firebaseConfig = Object.freeze({
   apiKey: 'AIzaSyAY00BnF52SJHCH2VruIeeUr1KigNNvXK8',
   authDomain: 'cha-casa-nova-e8106.firebaseapp.com',
   projectId: 'cha-casa-nova-e8106',
@@ -27,41 +31,31 @@ export const FIREBASE_CONFIG = {
   messagingSenderId: '734403311326',
   appId: '1:734403311326:web:247cea7dfc7e24f39ef44f',
   measurementId: 'G-4LTENS96V5',
-};
+});
+
+export const FIREBASE_CONFIG = firebaseConfig;
 
 /**
  * Chave opcional do reCAPTCHA v3 para Firebase App Check (deixe vazia se não habilitado).
  */
 export const APP_CHECK_SITE_KEY = '';
 
-function possuiPlaceholders(cfg) {
-  return Object.values(cfg).some(
-    (v) => !v || String(v).includes('SUBSTITUA_PEL'),
-  );
-}
+export const isFirebaseConfigured = Boolean(
+  firebaseConfig.apiKey && firebaseConfig.projectId && firebaseConfig.appId,
+);
 
+export const app = initializeApp(firebaseConfig);
+export const firebaseApp = app;
+export const auth = getAuth(app);
+export const db = getFirestore(app);
+
+// Conecta ao Firebase Emulator Suite somente em desenvolvimento local explícito (?emulator=1)
 const usarEmuladorLocal =
   typeof window !== 'undefined' &&
   (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') &&
   new URLSearchParams(window.location.search).get('emulator') === '1';
 
-export const isFirebaseConfigured = !possuiPlaceholders(FIREBASE_CONFIG) || usarEmuladorLocal;
-
-const configEfetiva = usarEmuladorLocal
-  ? {
-      apiKey: 'demo-api-key',
-      authDomain: 'demo-cha-casa-nova.firebaseapp.com',
-      projectId: 'demo-cha-casa-nova',
-      appId: '1:000000000000:web:demo',
-    }
-  : FIREBASE_CONFIG;
-
-export const firebaseApp = isFirebaseConfigured ? initializeApp(configEfetiva) : null;
-export const auth = firebaseApp ? getAuth(firebaseApp) : null;
-export const db = firebaseApp ? getFirestore(firebaseApp) : null;
-
-if (usarEmuladorLocal && auth && db) {
+if (usarEmuladorLocal) {
   connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
   connectFirestoreEmulator(db, '127.0.0.1', 8080);
 }
-

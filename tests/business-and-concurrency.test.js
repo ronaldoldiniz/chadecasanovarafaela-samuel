@@ -344,6 +344,7 @@ describe('4. Integridade do catálogo inicial, arquivos PWA e caminhos relativos
       'manifest.webmanifest',
       'service-worker.js',
       'firebase.json',
+      '.firebaserc',
       'firestore.rules',
       'firestore.indexes.json',
       '.nojekyll',
@@ -368,5 +369,16 @@ describe('4. Integridade do catálogo inicial, arquivos PWA e caminhos relativos
     assert.ok(rules.includes('getAfter('));
     assert.ok(rules.includes('ultimaOperacaoReservaId'));
     assert.ok(rules.includes('presentes_livres_publicos'));
+
+    // Verifica vínculo oficial em .firebaserc e consistência do Firebase SDK sem Analytics/Storage
+    const firebaserc = JSON.parse(readFileSync(resolve(ROOT, '.firebaserc'), 'utf8'));
+    assert.equal(firebaserc.projects.default, 'cha-casa-nova-e8106');
+
+    const fbCfg = readFileSync(resolve(ROOT, 'assets', 'js', 'firebase-config.js'), 'utf8');
+    assert.ok(fbCfg.includes("projectId: 'cha-casa-nova-e8106'"));
+    assert.equal(fbCfg.includes('firebase-analytics'), false);
+    assert.equal(fbCfg.includes('firebase-storage'), false);
+    assert.equal(fbCfg.includes('getAnalytics'), false);
+    assert.equal(fbCfg.includes('getStorage'), false);
   });
 });

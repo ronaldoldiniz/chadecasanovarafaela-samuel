@@ -44,6 +44,7 @@ chadecasanovarafaela-samuel/
 ├── manifest.webmanifest        # Manifesto PWA
 ├── service-worker.js           # Service Worker (cache apenas de arquivos estáticos)
 ├── firebase.json               # Configuração Firebase + Emulator Suite
+├── .firebaserc                 # Vínculo oficial ao projeto cha-casa-nova-e8106
 ├── firestore.rules             # Regras de segurança com getAfter() e menor privilégio
 ├── firestore.indexes.json      # Índices compostos do Cloud Firestore
 ├── .nojekyll                   # Habilita entrega direta pelo GitHub Pages
@@ -67,21 +68,19 @@ chadecasanovarafaela-samuel/
 
 ---
 
-## 3. Configuração Completa do Firebase (Passo a Passo)
+## 3. Configuração do Projeto Oficial no Firebase (`cha-casa-nova-e8106`)
 
-> Utilize sempre o **plano gratuito Spark** do Firebase. Nenhuma funcionalidade desta aplicação exige faturamento ou Cloud Storage pago.
+> Utilize sempre o **plano gratuito Spark** do Firebase no projeto já registrado **`cha-casa-nova-e8106`** (não crie outro projeto e não habilite faturamento). Firebase Analytics e Firebase Storage não são utilizados neste escopo.
 
-1. **Acessar o Firebase Console:** entre em [https://console.firebase.google.com/](https://console.firebase.google.com/) com sua conta Google.
-2. **Criar um projeto Firebase:** clique em **Adicionar projeto**, informe o nome (ex.: `cha-casa-nova-rafaela-samuel`) e conclua a criação (o Google Analytics é opcional).
-3. **Registrar uma aplicação web:** na visão geral do projeto, clique no ícone **Web (`</>`)**, dê um apelido (ex.: `Cha Casa Nova Web`) e registre o app (não é necessário marcar Firebase Hosting).
-4. **Obter a configuração pública do Firebase SDK:** copie os valores de `apiKey`, `authDomain`, `projectId`, `storageBucket`, `messagingSenderId` e `appId`.
-5. **Configurar `assets/js/firebase-config.js`:** abra [assets/js/firebase-config.js](assets/js/firebase-config.js) e substitua os placeholders `SUBSTITUA_PEL...` pelos valores públicos obtidos no passo anterior. *(Nunca insira chaves privadas ou JSON de conta de serviço no repositório.)*
-6. **Criar o Cloud Firestore:** no menu lateral, acesse **Criação → Firestore Database → Criar banco de dados**, escolha a região mais próxima (ex.: `southamerica-east1`) e inicie em **modo de produção**.
-7. **Habilitar Firebase Authentication:** no menu lateral, acesse **Criação → Authentication → Vamos começar**.
-8. **Habilitar autenticação anônima:** na aba **Sign-in method**, clique em **Anônimo**, ative e salve. (Usado de forma transparente para vincular as escolhas dos convidados sem exigir cadastro.)
-9. **Habilitar autenticação por e-mail e senha:** ainda em **Sign-in method**, clique em **E-mail/senha**, ative a primeira opção e salve.
-10. **Criar os usuários administrativos:** na aba **Users**, clique em **Adicionar usuário** e cadastre os e-mails e senhas de **Rafaela** e **Samuel**. Anote o **UID** gerado para cada conta.
-11. **Autorizar os UIDs administrativos no Firestore:** acesse **Firestore Database → Dados**, crie a coleção `administradores` e adicione um documento para cada administrador usando o **UID como ID do documento** com os campos:
+1. **Acessar o Firebase Console:** entre em [https://console.firebase.google.com/project/cha-casa-nova-e8106](https://console.firebase.google.com/project/cha-casa-nova-e8106) com a conta proprietária do projeto.
+2. **Conferir projeto e app web já configurados:** a configuração oficial já está centralizada em [assets/js/firebase-config.js](assets/js/firebase-config.js) (Firebase SDK modular `11.3.1` via CDN) e o CLI está vinculado exclusivamente ao projeto `cha-casa-nova-e8106` em [.firebaserc](.firebaserc).
+3. **Criar/verificar o Cloud Firestore:** em **Criação → Firestore Database**, certifique-se de que o banco esteja ativo em **modo de produção**.
+4. **Habilitar Firebase Authentication:** em **Criação → Authentication → Sign-in method**, ative:
+   - **Anônimo** (para reservas transparentes dos convidados);
+   - **E-mail/senha** (exclusivo para a área administrativa).
+5. **Configurar domínios autorizados:** em **Authentication → Settings → Authorized domains**, garanta que `ronaldoldiniz.github.io` esteja autorizado (além de `localhost` para testes locais).
+6. **Criar os usuários administrativos:** em **Authentication → Users → Adicionar usuário**, cadastre as contas de **Rafaela** e **Samuel** e anote os respectivos **UIDs**.
+7. **Autorizar os UIDs administrativos no Firestore:** em **Firestore Database → Dados**, crie a coleção `administradores` com um documento por administrador usando o **UID como ID do documento**:
     ```json
     {
       "uid": "UID_DO_USUARIO_NO_AUTH",
@@ -91,12 +90,13 @@ chadecasanovarafaela-samuel/
       "criadoEm": "<timestamp atual>"
     }
     ```
-12. **Configurar e publicar as Security Rules:** acesse **Firestore Database → Regras**, cole o conteúdo integral de [firestore.rules](firestore.rules) e clique em **Publicar** (ou publique via `firebase deploy --only firestore:rules`).
-13. **Configurar os índices necessários:** publique [firestore.indexes.json](firestore.indexes.json) via `firebase deploy --only firestore:indexes` ou clique nos links automáticos de criação de índice caso o Console sugira na primeira consulta.
-14. **Configurar domínios autorizados no Firebase Authentication:** em **Authentication → Settings → Authorized domains**, adicione `ronaldoldiniz.github.io` (além de `localhost` para testes locais).
-15. **Importar categorias e presentes iniciais (idempotente):** faça login em `admin.html`, abra a aba **Presentes** e clique em **Importar lista inicial (85 itens)**. O procedimento é autorizado (exige admin) e idempotente (não duplica itens já cadastrados).
-16. **Configurar Firebase App Check (opcional recomendado):** em **Criação → App Check**, registre seu app web com reCAPTCHA v3 para proteção extra contra abuso automatizado, se desejar.
-17. **Testar a comunicação:** abra a aplicação localmente ou publicada, verifique se a lista carrega em tempo real, faça uma reserva de teste, confirme a atualização instantânea em outra aba e cancele em **Meus presentes**.
+8. **Publicar Security Rules e Índices:** publique [firestore.rules](firestore.rules) e [firestore.indexes.json](firestore.indexes.json) pelo Console ou via Firebase CLI (usando `.firebaserc`):
+   ```bash
+   firebase deploy --only firestore:rules,firestore:indexes
+   ```
+9. **Importar categorias e presentes iniciais (idempotente):** faça login em `admin.html`, abra a aba **Presentes** e clique em **Importar lista inicial (85 itens)**. O procedimento exige autenticação administrativa e não duplica itens já cadastrados.
+10. **Firebase App Check (opcional):** em **Criação → App Check**, é possível habilitar reCAPTCHA v3 caso deseje proteção adicional contra automação.
+11. **Testar a comunicação:** abra a aplicação, verifique o carregamento em tempo real, realize uma reserva de teste, confirme a atualização instantânea em outra aba e cancele em **Meus presentes**.
 
 ---
 
@@ -143,3 +143,4 @@ Veja os detalhes em [tests/README.md](tests/README.md).
 
 - **Suíte local executada (`node --test tests/business-and-concurrency.test.js`):** valida regras de negócio, normalização, duplicidades, segurança anti-XSS/CSV, fórmulas do Dashboard, simulação de concorrência atômica (10 convidados simultâneos disputando 1 unidade), idempotência, integridade de `data/presentes-iniciais.json` (9 categorias e 85 presentes) e caminhos relativos para GitHub Pages.
 - **Suíte Firebase Emulator (`tests/firestore-rules.test.js`):** pronta para execução com `firebase emulators:exec --only firestore "node --test tests/firestore-rules.test.js"` em ambiente com Java (JDK 11+) e Firebase CLI instalados.
+
