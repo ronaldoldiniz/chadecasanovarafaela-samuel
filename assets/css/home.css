@@ -1,0 +1,377 @@
+/* ============================================================================
+   Estilos da Página Inicial (Home)
+   ============================================================================ */
+
+.hero-section {
+  position: relative;
+  overflow: hidden;
+  background:
+    url('../images/backgrounds/botanical-pattern.svg') repeat,
+    linear-gradient(180deg, var(--cor-bege) 0%, var(--cor-offwhite) 85%);
+  padding: 2.25rem 0 3.25rem;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  align-items: center;
+}
+
+.hero-content {
+  text-align: center;
+  order: 2;
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 1rem;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(138, 154, 134, 0.35);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--cor-salvia-escuro);
+}
+
+.hero-title {
+  font-family: var(--fonte-titulo);
+  font-size: 1.55rem;
+  font-weight: 500;
+  color: var(--cor-marrom-suave);
+  margin-top: 1rem;
+  letter-spacing: 0.03em;
+}
+
+.hero-couple {
+  font-family: var(--fonte-cursiva);
+  font-size: clamp(3rem, 11vw, 5.25rem);
+  font-weight: 400;
+  color: var(--cor-marrom);
+  line-height: 1.05;
+  margin: 0.3rem 0 0.5rem;
+}
+
+.hero-slogan {
+  font-family: var(--fonte-titulo);
+  font-style: italic;
+  font-size: 1.12rem;
+  color: var(--cor-terracota-escuro);
+  margin-bottom: 1.25rem;
+}
+
+.botanical-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 1rem auto;
+  color: var(--cor-salvia);
+}
+
+.botanical-divider::before,
+.botanical-divider::after {
+  content: '';
+  height: 1px;
+  width: 3.5rem;
+  background: linear-gradient(90deg, transparent, rgba(138, 154, 134, 0.55), transparent);
+}
+
+.welcome-card {
+  background: rgba(255, 255, 255, 0.84);
+  border: 1px solid var(--cor-bege-borda);
+  border-radius: var(--radius-lg);
+  padding: 1.35rem 1.4rem;
+  box-shadow: var(--sombra-card);
+  text-align: left;
+  font-size: 0.92rem;
+  color: var(--cor-marrom-suave);
+  white-space: pre-line;
+  margin-top: 1rem;
+}
+
+.hero-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1.6rem;
+}
+
+.hero-secondary-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem 1.2rem;
+  margin-top: 1.15rem;
+  font-size: 0.84rem;
+}
+
+.hero-media {
+  order: 1;
+  position: relative;
+  max-width: 28rem;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.photo-frame {
+  position: relative;
+  border-radius: var(--radius-lg);
+  padding: 0.65rem;
+  background: var(--cor-branco);
+  border: 1px solid var(--cor-bege-borda);
+  box-shadow: var(--sombra-elevada);
+}
+
+.photo-frame::before {
+  content: '';
+  position: absolute;
+  inset: -0.65rem;
+  border: 1px solid rgba(138, 154, 134, 0.35);
+  border-radius: calc(var(--radius-lg) + 0.35rem);
+  transform: rotate(-1.5deg);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.photo-frame img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: calc(var(--radius-lg) - 0.35rem);
+  background: var(--cor-bege);
+}
+
+/* ============================================================================
+   Seção Informações do Evento & Contagem Regressiva
+   ============================================================================ */
+.section-block {
+  padding: 3rem 0;
+}
+
+.section-header {
+  text-align: center;
+  max-width: 40rem;
+  margin: 0 auto 2rem;
+}
+
+.section-tag {
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--cor-salvia-escuro);
+}
+
+.section-title {
+  font-size: clamp(1.85rem, 4vw, 2.5rem);
+  font-weight: 600;
+  margin-top: 0.35rem;
+}
+
+.section-subtitle {
+  margin-top: 0.5rem;
+  font-size: 0.92rem;
+  color: var(--cor-marrom-suave);
+}
+
+.event-info-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+.event-info-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  background: var(--cor-branco);
+  border: 1px solid var(--cor-bege-borda);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  box-shadow: var(--sombra-card);
+}
+
+.event-info-icon {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cor-salvia-suave);
+  color: var(--cor-salvia-escuro);
+  flex-shrink: 0;
+}
+
+.event-info-card.terracota .event-info-icon {
+  background: var(--cor-terracota-suave);
+  color: var(--cor-terracota-escuro);
+}
+
+.event-info-label {
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cor-marrom-claro);
+}
+
+.event-info-value {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--cor-marrom);
+  margin-top: 0.15rem;
+}
+
+.event-info-extra {
+  font-size: 0.84rem;
+  color: var(--cor-marrom-suave);
+  margin-top: 0.25rem;
+}
+
+.event-map-action {
+  margin-top: 1.5rem;
+  text-align: center;
+}
+
+/* Contagem regressiva */
+.countdown-box {
+  margin-top: 2rem;
+  padding: 1.6rem 1.25rem;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, var(--cor-bege) 0%, var(--cor-offwhite) 100%);
+  border: 1px solid var(--cor-bege-borda);
+  text-align: center;
+  box-shadow: var(--sombra-card);
+}
+
+.countdown-label {
+  font-family: var(--fonte-titulo);
+  font-size: 1.25rem;
+  color: var(--cor-marrom);
+  margin-bottom: 1rem;
+}
+
+.countdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.65rem;
+  max-width: 28rem;
+  margin: 0 auto;
+}
+
+.countdown-unit {
+  background: var(--cor-branco);
+  border: 1px solid var(--cor-bege-borda);
+  border-radius: var(--radius-md);
+  padding: 0.85rem 0.4rem;
+}
+
+.countdown-number {
+  display: block;
+  font-family: var(--fonte-titulo);
+  font-size: clamp(1.5rem, 5vw, 2.2rem);
+  font-weight: 700;
+  color: var(--cor-salvia-escuro);
+  line-height: 1;
+}
+
+.countdown-name {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--cor-marrom-suave);
+  margin-top: 0.35rem;
+}
+
+/* ============================================================================
+   Seção Compartilhamento e QR Code
+   ============================================================================ */
+.share-card {
+  background: linear-gradient(135deg, var(--cor-bege) 0%, var(--cor-terracota-suave) 100%);
+  border: 1px solid var(--cor-bege-borda);
+  border-radius: var(--radius-lg);
+  padding: 2rem 1.4rem;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.75rem;
+  align-items: center;
+  text-align: center;
+  box-shadow: var(--sombra-suave);
+}
+
+.share-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.qr-preview-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.qr-canvas-wrap {
+  background: var(--cor-branco);
+  padding: 0.9rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--cor-bege-borda);
+  box-shadow: var(--sombra-card);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qr-caption {
+  font-size: 0.78rem;
+  color: var(--cor-marrom-suave);
+}
+
+/* Bloco resumo de passos */
+.steps-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+.step-card {
+  background: var(--cor-branco);
+  border: 1px solid var(--cor-bege-borda);
+  border-radius: var(--radius-md);
+  padding: 1.4rem;
+  box-shadow: var(--sombra-card);
+}
+
+.step-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: var(--radius-pill);
+  background: var(--cor-salvia-suave);
+  color: var(--cor-salvia-escuro);
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+}
+
+.step-card h3 {
+  font-size: 1.2rem;
+  margin-bottom: 0.4rem;
+}
+
+.step-card p {
+  font-size: 0.86rem;
+  color: var(--cor-marrom-suave);
+}

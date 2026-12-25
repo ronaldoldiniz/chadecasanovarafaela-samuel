@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <rect width="800" height="600" fill="#F5EFE6"/>
+  <rect x="28" y="28" width="744" height="544" rx="24" stroke="#8A9A86" stroke-width="1.5" stroke-opacity="0.45" stroke-dasharray="6 6"/>
+  <!-- Ramo botânico superior esquerdo -->
+  <path d="M70 120C115 95 165 82 225 76" stroke="#8A9A86" stroke-width="2" stroke-linecap="round"/>
+  <path d="M112 99C104 79 112 62 128 58C131 76 123 91 112 99Z" fill="#8A9A86" fill-opacity="0.28" stroke="#8A9A86" stroke-width="1.4"/>
+  <path d="M162 86C155 106 164 123 180 126C183 108 175 93 162 86Z" fill="#C98970" fill-opacity="0.26" stroke="#C98970" stroke-width="1.4"/>
+  <!-- Ramo botânico inferior direito -->
+  <path d="M730 480C685 505 635 518 575 524" stroke="#8A9A86" stroke-width="2" stroke-linecap="round"/>
+  <path d="M688 501C696 521 688 538 672 542C669 524 677 509 688 501Z" fill="#8A9A86" fill-opacity="0.28" stroke="#8A9A86" stroke-width="1.4"/>
+  <path d="M638 514C645 494 636 477 620 474C617 492 625 507 638 514Z" fill="#C98970" fill-opacity="0.26" stroke="#C98970" stroke-width="1.4"/>
+  <!-- Emblema central do novo lar -->
+  <circle cx="400" cy="245" r="82" fill="#FDFBF7" stroke="#8A9A86" stroke-width="1.5" stroke-opacity="0.4"/>
+  <path d="M352 252L400 210L448 252" stroke="#5C4B42" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M366 244V289C366 292.3 368.7 295 372 295H428C431.3 295 434 292.3 434 289V244" stroke="#5C4B42" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M400 278C400 278 383 266.8 383 255.2C383 250.2 387 246 391.8 246C395.3 246 398.3 248 400 250.9C401.7 248 404.7 246 408.2 246C413 246 417 250.2 417 255.2C417 266.8 400 278 400 278Z" fill="#C98970"/>
+  <text x="400" y="382" text-anchor="middle" font-family="Georgia, serif" font-size="34" fill="#5C4B42">Rafaela &amp; Samuel</text>
+  <text x="400" y="422" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#8A9A86" letter-spacing="2">ESPAÇO PARA FOTOGRAFIA DO CASAL</text>
+  <text x="400" y="452" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#79655B">Personalizável pela área administrativa</text>
+</svg>

@@ -1,0 +1,455 @@
+/* ============================================================================
+   Estilos da Lista de Presentes e Meus Presentes
+   ============================================================================ */
+
+.page-hero {
+  background: linear-gradient(180deg, var(--cor-bege) 0%, var(--cor-offwhite) 100%);
+  padding: 2rem 0 1.5rem;
+  border-bottom: 1px solid var(--cor-bege-borda);
+}
+
+.page-hero-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.page-hero h1 {
+  font-size: clamp(1.9rem, 5vw, 2.75rem);
+  font-weight: 600;
+}
+
+.page-hero p {
+  color: var(--cor-marrom-suave);
+  font-size: 0.92rem;
+  max-width: 42rem;
+}
+
+.page-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+/* Barra de pesquisa e filtros */
+.filters-panel {
+  margin-top: 1.5rem;
+  background: var(--cor-bege);
+  border: 1px solid var(--cor-bege-borda);
+  border-radius: var(--radius-lg);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.filters-top {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+}
+
+.search-wrap {
+  position: relative;
+}
+
+.search-wrap svg {
+  position: absolute;
+  left: 0.95rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1rem;
+  height: 1rem;
+  color: var(--cor-marrom-claro);
+  pointer-events: none;
+}
+
+.search-wrap .form-control {
+  padding-left: 2.55rem;
+  border-radius: var(--radius-pill);
+}
+
+.filters-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.checkbox-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.95rem;
+  border-radius: var(--radius-pill);
+  background: var(--cor-branco);
+  border: 1px solid var(--cor-bege-borda);
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.checkbox-pill input {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--cor-salvia-escuro);
+}
+
+.category-chips {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+  scrollbar-width: thin;
+}
+
+.category-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+  min-height: 2.4rem;
+  padding: 0.4rem 0.95rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--cor-bege-borda);
+  background: var(--cor-branco);
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--cor-marrom-suave);
+  cursor: pointer;
+  transition: all var(--transicao);
+}
+
+.category-chip svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  color: var(--cor-salvia-escuro);
+}
+
+.category-chip:hover {
+  border-color: var(--cor-salvia);
+  color: var(--cor-marrom);
+}
+
+.category-chip.is-active {
+  background: var(--cor-marrom);
+  border-color: var(--cor-marrom);
+  color: var(--cor-offwhite);
+}
+
+.category-chip.is-active svg {
+  color: var(--cor-bege);
+}
+
+.results-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 1.25rem 0 1rem;
+  font-size: 0.84rem;
+  color: var(--cor-marrom-suave);
+}
+
+.realtime-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+  color: var(--cor-salvia-escuro);
+  background: var(--cor-salvia-suave);
+  padding: 0.3rem 0.75rem;
+  border-radius: var(--radius-pill);
+  font-weight: 500;
+}
+
+.realtime-dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--cor-sucesso);
+}
+
+/* Grid de Cards de Presentes */
+.gifts-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.15rem;
+  padding-bottom: 2.5rem;
+}
+
+.gift-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--cor-branco);
+  border: 1px solid var(--cor-bege-borda);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--sombra-card);
+  transition: transform var(--transicao), box-shadow var(--transicao), border-color var(--transicao);
+}
+
+.gift-card:hover:not(.is-unavailable) {
+  transform: translateY(-2px);
+  border-color: rgba(138, 154, 134, 0.6);
+  box-shadow: var(--sombra-elevada);
+}
+
+.gift-card.is-unavailable {
+  opacity: 0.86;
+  background: #FAF8F4;
+}
+
+.gift-card-media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: var(--cor-bege);
+  overflow: hidden;
+}
+
+.gift-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.45s ease;
+}
+
+.gift-card:hover:not(.is-unavailable) .gift-card-media img {
+  transform: scale(1.04);
+}
+
+.gift-card.is-unavailable .gift-card-media img {
+  filter: grayscale(40%);
+}
+
+.gift-card-category {
+  position: absolute;
+  top: 0.65rem;
+  left: 0.65rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.28rem 0.65rem;
+  border-radius: var(--radius-pill);
+  background: rgba(253, 251, 247, 0.92);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--cor-marrom);
+  backdrop-filter: blur(4px);
+}
+
+.gift-card-status {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+}
+
+.gift-card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 1.05rem;
+}
+
+.gift-card-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--cor-marrom);
+}
+
+.gift-card-desc {
+  margin-top: 0.45rem;
+  font-size: 0.83rem;
+  color: var(--cor-marrom-suave);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.gift-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--cor-bege);
+  font-size: 0.78rem;
+  color: var(--cor-marrom-suave);
+}
+
+.gift-card-meta strong {
+  color: var(--cor-marrom);
+}
+
+.gift-card-price {
+  margin-top: 0.65rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--cor-terracota-escuro);
+}
+
+.gift-card-footer {
+  margin-top: auto;
+  padding-top: 0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.gift-chosen-note {
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--cor-indisponivel);
+  font-weight: 500;
+}
+
+/* Destaque Presente Livre */
+.custom-gift-banner {
+  margin: 0.5rem 0 3rem;
+  padding: 1.75rem 1.4rem;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, var(--cor-bege) 0%, var(--cor-terracota-suave) 100%);
+  border: 1px solid rgba(201, 137, 112, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.custom-gift-banner h2 {
+  font-size: 1.65rem;
+}
+
+.custom-gift-banner p {
+  font-size: 0.88rem;
+  color: var(--cor-marrom-suave);
+  margin-top: 0.35rem;
+}
+
+/* Alerta de duplicidades no modal de presente livre */
+.duplicate-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.6rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.duplicate-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  background: rgba(255, 255, 255, 0.85);
+  padding: 0.45rem 0.65rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.8rem;
+}
+
+/* Resumo do item dentro do modal de reserva */
+.modal-gift-preview {
+  display: flex;
+  gap: 0.9rem;
+  align-items: center;
+  padding: 0.85rem;
+  border-radius: var(--radius-md);
+  background: var(--cor-bege);
+  border: 1px solid var(--cor-bege-borda);
+  margin-bottom: 1rem;
+}
+
+.modal-gift-preview img {
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+/* Estado vazio */
+.empty-state {
+  text-align: center;
+  padding: 3rem 1.5rem;
+  background: var(--cor-bege);
+  border: 1px solid var(--cor-bege-borda);
+  border-radius: var(--radius-lg);
+  margin: 1rem 0 2.5rem;
+}
+
+.empty-state h3 {
+  font-size: 1.5rem;
+  margin-top: 0.75rem;
+}
+
+.empty-state p {
+  font-size: 0.88rem;
+  color: var(--cor-marrom-suave);
+  max-width: 28rem;
+  margin: 0.4rem auto 1.25rem;
+}
+
+/* Página Meus Presentes */
+.my-gifts-section {
+  padding: 2rem 0 3.5rem;
+}
+
+.my-gifts-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.reservation-item-card {
+  background: var(--cor-branco);
+  border: 1px solid var(--cor-bege-borda);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  box-shadow: var(--sombra-card);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.reservation-item-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.reservation-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  font-size: 0.82rem;
+  padding: 0.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--cor-bege);
+}
+
+.reservation-meta-grid span {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--cor-marrom-suave);
+}
+
+.reservation-message {
+  font-size: 0.84rem;
+  font-style: italic;
+  color: var(--cor-marrom-suave);
+  border-left: 3px solid var(--cor-terracota);
+  padding-left: 0.75rem;
+}
+
+.disclaimer-note {
+  margin-top: 1.25rem;
+  font-size: 0.8rem;
+  color: var(--cor-marrom-suave);
+  text-align: center;
+}
