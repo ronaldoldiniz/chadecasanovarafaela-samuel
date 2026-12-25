@@ -1,0 +1,346 @@
+rules_version = '2';
+
+// ============================================================================
+// Chá de Casa Nova — Rafaela & Samuel
+// Firestore Security Rules (Princípio do Menor Privilégio + Integridade Atômica)
+//
+// Estratégia de acoplamento transacional:
+// 1. Toda reserva ou cancelamento de convidado altera `presentes/{presenteId}` e
+//    `reservas/{reservaId}` na MESMA transação atômica (`runTransaction`).
+// 2. O documento do presente registra `ultimaOperacaoReservaId` e
+//    `ultimaOperacaoTipo` ('reserva' | 'cancelamento').
+// 3. As regras validam ambos os lados usando `get()`, `exists()` e `getAfter()`,
+//    impedindo:
+//    - criar reserva sem atualizar os contadores do presente;
+//    - alterar contadores do presente sem uma reserva/cancelamento correspondente;
+//    - reservar presente inativo, sem disponibilidade ou com reservas encerradas;
+//    - cancelar reserva de terceiros, cancelar duas vezes ou cancelar item recebido.
+// 4. Presentes livres usam o mesmo ID em `presentes_livres/{id}` (privado) e
+//    `presentes_livres_publicos/{id}` (somente nome/quantidade/status, sem PII),
+//    acoplados por `getAfter()` na mesma operação atômica.
+// ============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ------------------------------------------------------------------------
+    // Funções auxiliares
+    // ------------------------------------------------------------------------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/administradores/$(request.auth.uid))
+        && get(/databases/$(database)/documents/administradores/$(request.auth.uid)).data.ativo == true;
+    }
+
+    function isNonEmptyString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptionalString(val, maxLen) {
+      return val == null || (val is string && val.size() <= maxLen);
+    }
+
+    function isPositiveInt(val, maxVal) {
+      return val is int && val >= 1 && val <= maxVal;
+    }
+
+    function isNonNegativeInt(val) {
+      return val is int && val >= 0;
+    }
+
+    function isValidPresenteCounters(data) {
+      return isPositiveInt(data.quantidadeDesejada, 500)
+        && isNonNegativeInt(data.quantidadeDisponivel)
+        && isNonNegativeInt(data.quantidadeReservada)
+        && isNonNegativeInt(data.quantidadeRecebida)
+        && data.quantidadeDesejada == (
+          data.quantidadeDisponivel + data.quantidadeReservada + data.quantidadeRecebida
+        );
+    }
+
+    function reservasEstaoAbertas() {
+      let cfgPath = /databases/$(database)/documents/configuracoes/evento;
+      return !exists(cfgPath) || get(cfgPath).data.reservasHabilitadas == true;
+    }
+
+    // ------------------------------------------------------------------------
+    // 1. ADMINISTRADORES (gerenciamento exclusivamente via Console/Admin SDK)
+    // ------------------------------------------------------------------------
+    match /administradores/{uid} {
+      // Usuário autenticado só verifica o próprio registro; admin ativo lê todos
+      allow get: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      // Nenhum cliente (nem mesmo admin pelo navegador) pode auto-promover contas
+      allow create, update, delete: if false;
+    }
+
+    // ------------------------------------------------------------------------
+    // 2. CONFIGURAÇÕES DO EVENTO
+    // ------------------------------------------------------------------------
+    match /configuracoes/{docId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && docId == 'evento';
+      allow delete: if false;
+    }
+
+    // ------------------------------------------------------------------------
+    // 3. CATEGORIAS
+    // ------------------------------------------------------------------------
+    match /categorias/{categoriaId} {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        && isNonEmptyString(request.resource.data.nome, 2, 80)
+        && isNonEmptyString(request.resource.data.icone, 1, 50)
+        && request.resource.data.ordem is int
+        && request.resource.data.ativo is bool;
+      allow delete: if isAdmin();
+    }
+
+    // ------------------------------------------------------------------------
+    // 4. PRESENTES
+    // ------------------------------------------------------------------------
+    match /presentes/{presenteId} {
+      allow read: if true;
+
+      allow create: if isAdmin()
+        && request.resource.data.id == presenteId
+        && isNonEmptyString(request.resource.data.nome, 2, 140)
+        && isNonEmptyString(request.resource.data.nomeNormalizado, 2, 160)
+        && isOptionalString(request.resource.data.descricao, 600)
+        && isNonEmptyString(request.resource.data.categoriaId, 1, 80)
+        && isOptionalString(request.resource.data.imagemUrl, 500)
+        && isOptionalString(request.resource.data.linkCompra, 500)
+        && (request.resource.data.precoEstimado == null
+            || (request.resource.data.precoEstimado is number && request.resource.data.precoEstimado >= 0))
+        && request.resource.data.ativo is bool
+        && request.resource.data.ordem is int
+        && isValidPresenteCounters(request.resource.data);
+
+      allow delete: if isAdmin()
+        && resource.data.quantidadeReservada == 0
+        && resource.data.quantidadeRecebida == 0;
+
+      // Update pelo administrador (mantendo sempre a invariante dos contadores)
+      allow update: if isAdmin()
+        && request.resource.data.id == resource.data.id
+        && isNonEmptyString(request.resource.data.nome, 2, 140)
+        && isNonEmptyString(request.resource.data.nomeNormalizado, 2, 160)
+        && isValidPresenteCounters(request.resource.data);
+
+      // Update transacional pelo convidado autenticado (exclusivamente reserva ou cancelamento)
+      allow update: if isSignedIn()
+        && !isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'quantidadeDisponivel',
+          'quantidadeReservada',
+          'ultimaOperacaoReservaId',
+          'ultimaOperacaoTipo',
+          'atualizadoEm'
+        ])
+        && isValidPresenteCounters(request.resource.data)
+        && isNonEmptyString(request.resource.data.ultimaOperacaoReservaId, 8, 128)
+        && (
+          // Caso A: Nova reserva vinculada via getAfter()
+          (
+            request.resource.data.ultimaOperacaoTipo == 'reserva'
+            && resource.data.ativo == true
+            && reservasEstaoAbertas()
+            && !exists(/databases/$(database)/documents/reservas/$(request.resource.data.ultimaOperacaoReservaId))
+            && getAfter(/databases/$(database)/documents/reservas/$(request.resource.data.ultimaOperacaoReservaId)).data.convidadoUid == request.auth.uid
+            && getAfter(/databases/$(database)/documents/reservas/$(request.resource.data.ultimaOperacaoReservaId)).data.presenteId == presenteId
+            && getAfter(/databases/$(database)/documents/reservas/$(request.resource.data.ultimaOperacaoReservaId)).data.status == 'reservado'
+            && request.resource.data.quantidadeDisponivel ==
+              resource.data.quantidadeDisponivel - getAfter(/databases/$(database)/documents/reservas/$(request.resource.data.ultimaOperacaoReservaId)).data.quantidade
+            && request.resource.data.quantidadeReservada ==
+              resource.data.quantidadeReservada + getAfter(/databases/$(database)/documents/reservas/$(request.resource.data.ultimaOperacaoReservaId)).data.quantidade
+          )
+          ||
+          // Caso B: Cancelamento de reserva ativa do próprio convidado
+          (
+            request.resource.data.ultimaOperacaoTipo == 'cancelamento'
+            && exists(/databases/$(database)/documents/reservas/$(request.resource.data.ultimaOperacaoReservaId))
+            && get(/databases/$(database)/documents/reservas/$(request.resource.data.ultimaOperacaoReservaId)).data.convidadoUid == request.auth.uid
+            && get(/databases/$(database)/documents/reservas/$(request.resource.data.ultimaOperacaoReservaId)).data.presenteId == presenteId
+            && get(/databases/$(database)/documents/reservas/$(request.resource.data.ultimaOperacaoReservaId)).data.status == 'reservado'
+            && getAfter(/databases/$(database)/documents/reservas/$(request.resource.data.ultimaOperacaoReservaId)).data.status == 'cancelado'
+            && request.resource.data.quantidadeDisponivel ==
+              resource.data.quantidadeDisponivel + get(/databases/$(database)/documents/reservas/$(request.resource.data.ultimaOperacaoReservaId)).data.quantidade
+            && request.resource.data.quantidadeReservada ==
+              resource.data.quantidadeReservada - get(/databases/$(database)/documents/reservas/$(request.resource.data.ultimaOperacaoReservaId)).data.quantidade
+          )
+        );
+    }
+
+    // ------------------------------------------------------------------------
+    // 5. RESERVAS (privadas — somente próprio convidado ou administrador)
+    // ------------------------------------------------------------------------
+    match /reservas/{reservaId} {
+      allow read: if isAdmin()
+        || (isSignedIn() && resource.data.convidadoUid == request.auth.uid);
+
+      // Criação de reserva: acoplada atomicamente à atualização do presente
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly([
+          'id',
+          'presenteId',
+          'convidadoUid',
+          'nomeConvidado',
+          'whatsapp',
+          'quantidade',
+          'mensagem',
+          'status',
+          'criadoEm',
+          'atualizadoEm',
+          'canceladoEm',
+          'recebidoEm'
+        ])
+        && request.resource.data.id == reservaId
+        && request.resource.data.convidadoUid == request.auth.uid
+        && isNonEmptyString(request.resource.data.presenteId, 1, 128)
+        && isNonEmptyString(request.resource.data.nomeConvidado, 3, 120)
+        && isOptionalString(request.resource.data.whatsapp, 30)
+        && isPositiveInt(request.resource.data.quantidade, 50)
+        && isOptionalString(request.resource.data.mensagem, 500)
+        && request.resource.data.status == 'reservado'
+        && request.resource.data.canceladoEm == null
+        && request.resource.data.recebidoEm == null
+        && reservasEstaoAbertas()
+        && exists(/databases/$(database)/documents/presentes/$(request.resource.data.presenteId))
+        && get(/databases/$(database)/documents/presentes/$(request.resource.data.presenteId)).data.ativo == true
+        && get(/databases/$(database)/documents/presentes/$(request.resource.data.presenteId)).data.quantidadeDisponivel >= request.resource.data.quantidade
+        && getAfter(/databases/$(database)/documents/presentes/$(request.resource.data.presenteId)).data.ultimaOperacaoReservaId == reservaId
+        && getAfter(/databases/$(database)/documents/presentes/$(request.resource.data.presenteId)).data.ultimaOperacaoTipo == 'reserva'
+        && getAfter(/databases/$(database)/documents/presentes/$(request.resource.data.presenteId)).data.quantidadeDisponivel ==
+          get(/databases/$(database)/documents/presentes/$(request.resource.data.presenteId)).data.quantidadeDisponivel - request.resource.data.quantidade
+        && getAfter(/databases/$(database)/documents/presentes/$(request.resource.data.presenteId)).data.quantidadeReservada ==
+          get(/databases/$(database)/documents/presentes/$(request.resource.data.presenteId)).data.quantidadeReservada + request.resource.data.quantidade;
+
+      // Cancelamento pelo próprio convidado (somente se status atual == 'reservado')
+      allow update: if isSignedIn()
+        && !isAdmin()
+        && resource.data.convidadoUid == request.auth.uid
+        && resource.data.status == 'reservado'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status',
+          'canceladoEm',
+          'atualizadoEm'
+        ])
+        && request.resource.data.status == 'cancelado'
+        && request.resource.data.canceladoEm != null
+        && getAfter(/databases/$(database)/documents/presentes/$(resource.data.presenteId)).data.ultimaOperacaoReservaId == reservaId
+        && getAfter(/databases/$(database)/documents/presentes/$(resource.data.presenteId)).data.ultimaOperacaoTipo == 'cancelamento'
+        && getAfter(/databases/$(database)/documents/presentes/$(resource.data.presenteId)).data.quantidadeDisponivel ==
+          get(/databases/$(database)/documents/presentes/$(resource.data.presenteId)).data.quantidadeDisponivel + resource.data.quantidade
+        && getAfter(/databases/$(database)/documents/presentes/$(resource.data.presenteId)).data.quantidadeReservada ==
+          get(/databases/$(database)/documents/presentes/$(resource.data.presenteId)).data.quantidadeReservada - resource.data.quantidade;
+
+      // Atualização administrativa (marcar recebido ou cancelar)
+      allow update: if isAdmin()
+        && request.resource.data.status in ['reservado', 'recebido', 'cancelado'];
+
+      allow delete: if false;
+    }
+
+    // ------------------------------------------------------------------------
+    // 6. PRESENTES LIVRES (privado — com dados pessoais do convidado)
+    // ------------------------------------------------------------------------
+    match /presentes_livres/{livreId} {
+      allow read: if isAdmin()
+        || (isSignedIn() && resource.data.convidadoUid == request.auth.uid);
+
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly([
+          'id',
+          'convidadoUid',
+          'nomeConvidado',
+          'whatsapp',
+          'nomePresente',
+          'nomeNormalizado',
+          'descricao',
+          'quantidade',
+          'mensagem',
+          'status',
+          'criadoEm',
+          'atualizadoEm'
+        ])
+        && request.resource.data.id == livreId
+        && request.resource.data.convidadoUid == request.auth.uid
+        && isNonEmptyString(request.resource.data.nomeConvidado, 3, 120)
+        && isOptionalString(request.resource.data.whatsapp, 30)
+        && isNonEmptyString(request.resource.data.nomePresente, 2, 140)
+        && isNonEmptyString(request.resource.data.nomeNormalizado, 2, 160)
+        && isOptionalString(request.resource.data.descricao, 400)
+        && isPositiveInt(request.resource.data.quantidade, 50)
+        && isOptionalString(request.resource.data.mensagem, 500)
+        && request.resource.data.status == 'reservado'
+        && reservasEstaoAbertas()
+        && getAfter(/databases/$(database)/documents/presentes_livres_publicos/$(livreId)).data.nomeNormalizado == request.resource.data.nomeNormalizado
+        && getAfter(/databases/$(database)/documents/presentes_livres_publicos/$(livreId)).data.status == 'reservado';
+
+      allow update: if (
+          isSignedIn()
+          && !isAdmin()
+          && resource.data.convidadoUid == request.auth.uid
+          && resource.data.status == 'reservado'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'atualizadoEm'])
+          && request.resource.data.status == 'cancelado'
+          && getAfter(/databases/$(database)/documents/presentes_livres_publicos/$(livreId)).data.status == 'cancelado'
+        )
+        || (
+          isAdmin()
+          && request.resource.data.status in ['reservado', 'recebido', 'cancelado']
+        );
+
+      allow delete: if false;
+    }
+
+    // ------------------------------------------------------------------------
+    // 7. PRESENTES LIVRES PÚBLICOS (somente dados não pessoais para duplicidade)
+    // ------------------------------------------------------------------------
+    match /presentes_livres_publicos/{livreId} {
+      allow read: if true;
+
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly([
+          'id',
+          'nomePresente',
+          'nomeNormalizado',
+          'quantidade',
+          'status'
+        ])
+        && request.resource.data.id == livreId
+        && isNonEmptyString(request.resource.data.nomePresente, 2, 140)
+        && isNonEmptyString(request.resource.data.nomeNormalizado, 2, 160)
+        && isPositiveInt(request.resource.data.quantidade, 50)
+        && request.resource.data.status == 'reservado'
+        && getAfter(/databases/$(database)/documents/presentes_livres/$(livreId)).data.convidadoUid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/presentes_livres/$(livreId)).data.nomeNormalizado == request.resource.data.nomeNormalizado;
+
+      allow update: if (
+          isSignedIn()
+          && !isAdmin()
+          && resource.data.status == 'reservado'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+          && request.resource.data.status == 'cancelado'
+          && get(/databases/$(database)/documents/presentes_livres/$(livreId)).data.convidadoUid == request.auth.uid
+          && getAfter(/databases/$(database)/documents/presentes_livres/$(livreId)).data.status == 'cancelado'
+        )
+        || (
+          isAdmin()
+          && request.resource.data.keys().hasOnly(['id', 'nomePresente', 'nomeNormalizado', 'quantidade', 'status'])
+          && request.resource.data.status in ['reservado', 'recebido', 'cancelado']
+        );
+
+      allow delete: if false;
+    }
+
+    // Bloqueia qualquer outra coleção não declarada
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
