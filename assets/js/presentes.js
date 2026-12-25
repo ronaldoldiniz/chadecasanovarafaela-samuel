@@ -44,6 +44,7 @@ const estado = {
   categorias: [],
   presentes: [],
   livresPublicos: [],
+  modoPreviewCatalogo: false,
   carregando: true,
   categoriaSelecionada: 'todas',
   pesquisa: '',
@@ -256,6 +257,22 @@ function criarCardPresente(item) {
           disabled: true,
         },
         [criarIconeLucide('check'), 'Já escolhido'],
+      ),
+    );
+  } else if (estado.modoPreviewCatalogo) {
+    footerChildren.push(
+      el(
+        'button',
+        {
+          type: 'button',
+          className: 'btn btn-secondary btn-block',
+          onClick: () =>
+            exibirToast(
+              'Importe a lista inicial no painel administrativo (admin.html -> Presentes) para habilitar reservas reais no Firestore.',
+              'info',
+            ),
+        },
+        [criarIconeLucide('gift'), 'Escolher presente'],
       ),
     );
   } else if (!reservasAbertas) {
@@ -703,6 +720,40 @@ function vincularEventos() {
   });
 }
 
+async function carregarPreviewCatalogoLocal() {
+  try {
+    const resp = await fetch('./data/presentes-iniciais.json', { cache: 'no-store' });
+    if (!resp.ok) return;
+    const seed = await resp.json();
+
+    estado.modoPreviewCatalogo = true;
+    estado.categorias = (seed.categorias || []).map((c) => ({ ...c }));
+    estado.presentes = (seed.presentes || []).map((p) => {
+      const desejada = Number(p.quantidadeDesejada) || 1;
+      return {
+        ...p,
+        nomeNormalizado: normalizarTexto(p.nome),
+        imagemUrl: p.imagemUrl || '',
+        quantidadeDesejada: desejada,
+        quantidadeDisponivel: desejada,
+        quantidadeReservada: 0,
+        quantidadeRecebida: 0,
+        precoEstimado: null,
+        linkCompra: null,
+        ativo: true,
+      };
+    });
+
+    const previewBanner = document.getElementById('catalogo-preview-banner');
+    if (previewBanner) previewBanner.classList.remove('hidden');
+
+    renderizarChipsCategorias();
+    renderizarGradePresentes();
+  } catch {
+    // Falha silenciosa se arquivo JSON não puder ser lido
+  }
+}
+
 function iniciar() {
   inicializarMenuMobile();
   registrarServiceWorker();
@@ -716,7 +767,7 @@ function iniciar() {
     estado.carregando = false;
     const banner = document.getElementById('firebase-config-banner');
     if (banner) banner.classList.remove('hidden');
-    renderizarGradePresentes();
+    void carregarPreviewCatalogoLocal();
     return;
   }
 
@@ -732,23 +783,39 @@ function iniciar() {
   });
 
   const unsubCats = observarCategorias((cats) => {
-    estado.categorias = cats;
-    renderizarChipsCategorias();
-    renderizarGradePresentes();
+    if (cats.length > 0) {
+      estado.categorias = cats;
+      renderizarChipsCategorias();
+      renderizarGradePresentes();
+    }
   });
 
   const unsubPresentes = onSnapshot(
     query(collection(db, 'presentes'), orderBy('ordem', 'asc')),
     (snap) => {
-      estado.presentes = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      const docs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
       estado.carregando = false;
+
+      if (docs.length === 0) {
+        void carregarPreviewCatalogoLocal();
+        return;
+      }
+
+      estado.modoPreviewCatalogo = false;
+      const previewBanner = document.getElementById('catalogo-preview-banner');
+      if (previewBanner) previewBanner.classList.add('hidden');
+
+      estado.presentes = docs;
       renderizarChipsCategorias();
       renderizarGradePresentes();
     },
     () => {
       estado.carregando = false;
-      exibirToast('Erro ao carregar a lista de presentes em tempo real.', 'error');
-      renderizarGradePresentes();
+      exibirToast(
+        'Não foi possível ler o Firestore agora. Exibindo pré-visualização local do catálogo.',
+        'info',
+      );
+      void carregarPreviewCatalogoLocal();
     },
   );
 
@@ -769,3 +836,4 @@ function iniciar() {
 }
 
 document.addEventListener('DOMContentLoaded', iniciar);
+

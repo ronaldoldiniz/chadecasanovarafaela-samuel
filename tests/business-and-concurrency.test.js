@@ -312,12 +312,12 @@ describe('3. Concorrência, idempotência, cancelamento e transição para receb
 });
 
 describe('4. Integridade do catálogo inicial, arquivos PWA e caminhos relativos GitHub Pages', () => {
-  it('valida data/presentes-iniciais.json (9 categorias, 85 presentes com IDs únicos e sem preços/links inventados)', () => {
+  it('valida data/presentes-iniciais.json (9 categorias, 120 presentes com IDs únicos e sem preços/links inventados)', () => {
     const raw = readFileSync(resolve(ROOT, 'data', 'presentes-iniciais.json'), 'utf8');
     const data = JSON.parse(raw);
 
     assert.equal(data.categorias.length, 9);
-    assert.equal(data.presentes.length, 85);
+    assert.equal(data.presentes.length, 120);
 
     const catIds = new Set(data.categorias.map((c) => c.id));
     const itemIds = new Set();

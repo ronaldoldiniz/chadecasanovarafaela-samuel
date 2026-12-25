@@ -1128,7 +1128,7 @@ function vincularEventosAdmin() {
   document.getElementById('btn-importar-seed')?.addEventListener('click', async () => {
     if (
       !window.confirm(
-        'Deseja importar as 9 categorias e os 85 presentes iniciais? Itens já cadastrados serão mantidos sem duplicação.',
+        'Deseja importar as 9 categorias e os 120 presentes iniciais? Itens já cadastrados serão mantidos sem duplicação.',
       )
     ) {
       return;
@@ -1206,3 +1206,4 @@ function iniciar() {
 }
 
 document.addEventListener('DOMContentLoaded', iniciar);
+
