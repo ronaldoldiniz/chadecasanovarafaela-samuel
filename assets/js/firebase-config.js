@@ -20,12 +20,13 @@ import {
 } from 'https://www.gstatic.com/firebasejs/11.3.1/firebase-firestore.js';
 
 export const FIREBASE_CONFIG = {
-  apiKey: 'SUBSTITUA_PELA_SUA_API_KEY',
-  authDomain: 'SUBSTITUA_PELO_SEU_PROJETO.firebaseapp.com',
-  projectId: 'SUBSTITUA_PELO_SEU_PROJECT_ID',
-  storageBucket: 'SUBSTITUA_PELO_SEU_PROJETO.firebasestorage.app',
-  messagingSenderId: 'SUBSTITUA_PELO_MESSAGING_SENDER_ID',
-  appId: 'SUBSTITUA_PELO_APP_ID',
+  apiKey: 'AIzaSyAY00BnF52SJHCH2VruIeeUr1KigNNvXK8',
+  authDomain: 'cha-casa-nova-e8106.firebaseapp.com',
+  projectId: 'cha-casa-nova-e8106',
+  storageBucket: 'cha-casa-nova-e8106.firebasestorage.app',
+  messagingSenderId: '734403311326',
+  appId: '1:734403311326:web:247cea7dfc7e24f39ef44f',
+  measurementId: 'G-4LTENS96V5',
 };
 
 /**
@@ -63,3 +64,4 @@ if (usarEmuladorLocal && auth && db) {
   connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
   connectFirestoreEmulator(db, '127.0.0.1', 8080);
 }
+
