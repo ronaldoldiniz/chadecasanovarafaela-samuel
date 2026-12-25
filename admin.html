@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Área Administrativa | Chá de Casa Nova — Rafaela &amp; Samuel</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#8A9A86" />
+    <link rel="icon" type="image/svg+xml" href="./assets/icons/favicon.svg" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Poppins:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="./assets/css/global.css" />
+    <link rel="stylesheet" href="./assets/css/presentes.css" />
+    <link rel="stylesheet" href="./assets/css/admin.css" />
+    <link rel="stylesheet" href="./assets/css/responsive.css" />
+  </head>
+  <body>
+    <!-- Tela de Login Administrativa -->
+    <section id="admin-login-view" class="admin-login-screen" aria-labelledby="admin-login-title">
+      <div class="admin-login-card">
+        <div class="admin-login-head">
+          <img src="./assets/icons/favicon.svg" alt="" width="56" height="56" />
+          <span class="badge badge-recebido">Acesso Restrito</span>
+          <h1 id="admin-login-title" style="margin-top: 0.6rem;">Painel de Rafaela &amp; Samuel</h1>
+          <p>Entre com seu e-mail e senha autorizados no Firebase Authentication.</p>
+        </div>
+
+        <div id="firebase-config-banner" class="config-banner hidden" role="status">
+          <strong>Firebase não configurado</strong>
+          Preencha <code>assets/js/firebase-config.js</code> antes de realizar o login.
+        </div>
+
+        <div id="admin-login-error" class="alert alert-error hidden" style="margin-bottom: 1rem;" role="alert"></div>
+
+        <form id="admin-login-form" novalidate>
+          <div class="form-group">
+            <label for="admin-email" class="form-label">E-mail administrativo</label>
+            <input
+              id="admin-email"
+              type="email"
+              class="form-control"
+              required
+              autocomplete="email"
+              placeholder="seu-email@exemplo.com"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="admin-password" class="form-label">Senha</label>
+            <div class="password-wrap">
+              <input
+                id="admin-password"
+                type="password"
+                class="form-control"
+                required
+                autocomplete="current-password"
+                placeholder="••••••••"
+              />
+              <button
+                id="btn-toggle-password"
+                type="button"
+                class="password-toggle"
+                aria-label="Mostrar senha"
+              >
+                <i data-lucide="eye" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+
+          <button id="btn-admin-login" type="submit" class="btn btn-primary btn-block">
+            Entrar na área administrativa
+          </button>
+        </form>
+
+        <div style="margin-top: 1rem; display: flex; flex-direction: column; gap: 0.5rem; align-items: center;">
+          <button id="btn-forgot-password" type="button" class="btn btn-ghost btn-sm">
+            Esqueci minha senha
+          </button>
+          <a href="./index.html" class="btn btn-ghost btn-sm">
+            <i data-lucide="arrow-left" aria-hidden="true"></i>
+            Voltar ao site público
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Painel Administrativo Autenticado -->
+    <div id="admin-app-view" class="admin-shell hidden">
+      <header class="admin-topbar">
+        <div class="container">
+          <div class="admin-topbar-inner">
+            <div class="brand-link">
+              <img src="./assets/icons/favicon.svg" alt="" class="brand-icon" width="38" height="38" />
+              <div class="brand-text">
+                <span class="brand-names">Painel • Rafaela &amp; Samuel</span>
+                <span id="admin-user-name" class="brand-sub">Administrador</span>
+              </div>
+            </div>
+
+            <div class="admin-toolbar">
+              <a href="./index.html" class="btn btn-secondary btn-sm">
+                <i data-lucide="external-link" aria-hidden="true"></i>
+                Ver site
+              </a>
+              <button id="btn-admin-logout" type="button" class="btn btn-danger-outline btn-sm">
+                <i data-lucide="log-out" aria-hidden="true"></i>
+                Sair
+              </button>
+            </div>
+          </div>
+
+          <nav class="admin-nav" aria-label="Menu administrativo">
+            <button type="button" class="admin-tab-btn is-active" data-admin-tab="dashboard">
+              <i data-lucide="bar-chart-3" aria-hidden="true"></i>Dashboard
+            </button>
+            <button type="button" class="admin-tab-btn" data-admin-tab="presentes">
+              <i data-lucide="gift" aria-hidden="true"></i>Presentes
+            </button>
+            <button type="button" class="admin-tab-btn" data-admin-tab="categorias">
+              <i data-lucide="folder-kanban" aria-hidden="true"></i>Categorias
+            </button>
+            <button type="button" class="admin-tab-btn" data-admin-tab="reservas">
+              <i data-lucide="clipboard-list" aria-hidden="true"></i>Reservas
+            </button>
+            <button type="button" class="admin-tab-btn" data-admin-tab="livres">
+              <i data-lucide="sparkles" aria-hidden="true"></i>Presentes livres
+            </button>
+            <button type="button" class="admin-tab-btn" data-admin-tab="mensagens">
+              <i data-lucide="message-square-heart" aria-hidden="true"></i>Mensagens
+            </button>
+            <button type="button" class="admin-tab-btn" data-admin-tab="configuracoes">
+              <i data-lucide="settings" aria-hidden="true"></i>Configurações
+            </button>
+          </nav>
+        </div>
+      </header>
+
+      <main class="admin-main">
+        <div class="container">
+          <!-- ABA 1: DASHBOARD -->
+          <section data-admin-panel="dashboard">
+            <div class="admin-section-head">
+              <div>
+                <h2>Dashboard do Evento</h2>
+                <p>Indicadores reais atualizados automaticamente pelo Cloud Firestore.</p>
+              </div>
+            </div>
+
+            <div class="progress-card">
+              <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; flex-wrap: wrap;">
+                <h3 style="font-size: 1.25rem;">Progresso Geral da Lista</h3>
+                <span id="dashboard-progress-resumo" class="form-hint"></span>
+              </div>
+              <div class="progress-track">
+                <div id="dashboard-progress-fill" class="progress-fill" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <div id="kpi-tipos" class="kpi-value">0</div>
+                <div class="kpi-label">Tipos de presentes cadastrados</div>
+              </div>
+              <div class="kpi-card">
+                <div id="kpi-desejadas" class="kpi-value">0</div>
+                <div class="kpi-label">Unidades desejadas</div>
+              </div>
+              <div class="kpi-card">
+                <div id="kpi-disponiveis" class="kpi-value">0</div>
+                <div class="kpi-label">Unidades disponíveis</div>
+              </div>
+              <div class="kpi-card">
+                <div id="kpi-reservadas" class="kpi-value">0</div>
+                <div class="kpi-label">Reservadas (não recebidas)</div>
+              </div>
+              <div class="kpi-card">
+                <div id="kpi-recebidas" class="kpi-value">0</div>
+                <div class="kpi-label">Unidades recebidas</div>
+              </div>
+              <div class="kpi-card">
+                <div id="kpi-livres" class="kpi-value">0</div>
+                <div class="kpi-label">Presentes livres</div>
+              </div>
+              <div class="kpi-card">
+                <div id="kpi-sessoes" class="kpi-value">0</div>
+                <div class="kpi-label">Sessões de convidados com escolhas</div>
+              </div>
+              <div class="kpi-card">
+                <div id="kpi-pct-comprometido" class="kpi-value">0%</div>
+                <div class="kpi-label">Comprometido (reservado + recebido)</div>
+              </div>
+              <div class="kpi-card">
+                <div id="kpi-pct-recebido" class="kpi-value">0%</div>
+                <div class="kpi-label">Efetivamente recebido</div>
+              </div>
+            </div>
+
+            <div class="charts-grid">
+              <div class="chart-card">
+                <h3>Status das Unidades</h3>
+                <p class="chart-sub">Distribuição entre disponíveis, reservadas e recebidas</p>
+                <div class="chart-canvas-box">
+                  <canvas id="chart-status-unidades"></canvas>
+                </div>
+              </div>
+
+              <div class="chart-card">
+                <h3>Presentes por Categoria</h3>
+                <p class="chart-sub">Comparativo de unidades por ambiente da casa</p>
+                <div class="chart-canvas-box">
+                  <canvas id="chart-categorias"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <div class="chart-card" style="margin-bottom: 1.25rem;">
+              <h3>Evolução das Reservas por Data</h3>
+              <p class="chart-sub">Unidades escolhidas ao longo dos dias</p>
+              <div class="chart-canvas-box">
+                <canvas id="chart-evolucao"></canvas>
+              </div>
+            </div>
+
+            <div class="table-card">
+              <div style="padding: 1rem 1.15rem; border-bottom: 1px solid var(--cor-bege-borda);">
+                <h3 style="font-size: 1.2rem;">Reservas Mais Recentes</h3>
+              </div>
+              <div class="table-scroll">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Convidado</th>
+                      <th>Presente</th>
+                      <th>Qtd</th>
+                      <th>Data</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashboard-recent-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- ABA 2: PRESENTES -->
+          <section data-admin-panel="presentes" class="hidden">
+            <div class="admin-section-head">
+              <div>
+                <h2>Gerenciar Presentes</h2>
+                <p>Cadastre, edite, reordene, desative ou importe a lista inicial sem duplicação.</p>
+              </div>
+              <div class="admin-toolbar">
+                <button id="btn-importar-seed" type="button" class="btn btn-secondary btn-sm">
+                  <i data-lucide="database" aria-hidden="true"></i>
+                  Importar lista inicial (85 itens)
+                </button>
+                <button id="btn-novo-presente" type="button" class="btn btn-primary btn-sm">
+                  <i data-lucide="plus" aria-hidden="true"></i>
+                  Novo presente
+                </button>
+              </div>
+            </div>
+
+            <div class="form-row" style="margin-bottom: 1rem;">
+              <input id="admin-presentes-search" type="search" class="form-control" placeholder="Pesquisar presente..." />
+              <select id="admin-presentes-cat-filter" class="form-control"></select>
+            </div>
+
+            <div class="table-card">
+              <div class="table-scroll">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Presente</th>
+                      <th>Categoria</th>
+                      <th>Desej.</th>
+                      <th>Disp.</th>
+                      <th>Reserv.</th>
+                      <th>Receb.</th>
+                      <th>Status</th>
+                      <th>Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-presentes-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- ABA 3: CATEGORIAS -->
+          <section data-admin-panel="categorias" class="hidden">
+            <div class="admin-section-head">
+              <div>
+                <h2>Categorias</h2>
+                <p>Organize os ambientes exibidos na lista pública de presentes.</p>
+              </div>
+              <button id="btn-nova-categoria" type="button" class="btn btn-primary btn-sm">
+                <i data-lucide="plus" aria-hidden="true"></i>
+                Nova categoria
+              </button>
+            </div>
+            <div id="admin-categorias-grid" class="categories-admin-grid"></div>
+          </section>
+
+          <!-- ABA 4: RESERVAS -->
+          <section data-admin-panel="reservas" class="hidden">
+            <div class="admin-section-head">
+              <div>
+                <h2>Reservas da Lista</h2>
+                <p>Consulte quem escolheu cada item, registre recebimentos ou cancele reservas.</p>
+              </div>
+              <button id="btn-export-reservas" type="button" class="btn btn-secondary btn-sm">
+                <i data-lucide="download" aria-hidden="true"></i>
+                Exportar CSV
+              </button>
+            </div>
+
+            <div class="filters-top" style="margin-bottom: 1rem;">
+              <input id="admin-reservas-search" type="search" class="form-control" placeholder="Pesquisar convidado ou presente..." />
+              <select id="admin-reservas-cat-filter" class="form-control"></select>
+              <div class="form-row">
+                <select id="admin-reservas-status-filter" class="form-control">
+                  <option value="todos">Todos os status</option>
+                  <option value="reservado">Reservado</option>
+                  <option value="recebido">Recebido</option>
+                  <option value="cancelado">Cancelado</option>
+                </select>
+                <select id="admin-reservas-sort" class="form-control">
+                  <option value="desc">Mais recentes</option>
+                  <option value="asc">Mais antigas</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="table-card">
+              <div class="table-scroll">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Convidado</th>
+                      <th>WhatsApp</th>
+                      <th>Presente</th>
+                      <th>Qtd</th>
+                      <th>Data</th>
+                      <th>Status / Mensagem</th>
+                      <th>Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-reservas-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- ABA 5: PRESENTES LIVRES -->
+          <section data-admin-panel="livres" class="hidden">
+            <div class="admin-section-head">
+              <div>
+                <h2>Presentes Livres</h2>
+                <p>Itens oferecidos pelos convidados fora da lista principal.</p>
+              </div>
+              <button id="btn-export-livres" type="button" class="btn btn-secondary btn-sm">
+                <i data-lucide="download" aria-hidden="true"></i>
+                Exportar CSV
+              </button>
+            </div>
+
+            <div class="form-row" style="margin-bottom: 1rem;">
+              <input id="admin-livres-search" type="search" class="form-control" placeholder="Pesquisar convidado ou presente livre..." />
+              <select id="admin-livres-status-filter" class="form-control">
+                <option value="todos">Todos os status</option>
+                <option value="reservado">Reservado</option>
+                <option value="recebido">Recebido</option>
+                <option value="cancelado">Cancelado</option>
+              </select>
+            </div>
+
+            <div class="table-card">
+              <div class="table-scroll">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Convidado</th>
+                      <th>Presente Livre</th>
+                      <th>Qtd</th>
+                      <th>WhatsApp</th>
+                      <th>Data</th>
+                      <th>Status</th>
+                      <th>Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-livres-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- ABA 6: MENSAGENS -->
+          <section data-admin-panel="mensagens" class="hidden">
+            <div class="admin-section-head">
+              <div>
+                <h2>Mensagens dos Convidados</h2>
+                <p>Todos os recados de carinho deixados para Rafaela &amp; Samuel.</p>
+              </div>
+            </div>
+            <div id="admin-mensagens-grid" class="messages-grid"></div>
+          </section>
+
+          <!-- ABA 7: CONFIGURAÇÕES -->
+          <section data-admin-panel="configuracoes" class="hidden">
+            <div class="admin-section-head">
+              <div>
+                <h2>Configurações do Evento</h2>
+                <p>Todas as alterações refletem automaticamente na página pública.</p>
+              </div>
+            </div>
+
+            <form id="form-configuracoes" class="settings-panel">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="cfg-nome-evento" class="form-label">Nome do evento</label>
+                  <input id="cfg-nome-evento" type="text" class="form-control" required />
+                </div>
+                <div class="form-group">
+                  <label for="cfg-nome-casal" class="form-label">Nome do casal</label>
+                  <input id="cfg-nome-casal" type="text" class="form-control" required />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="cfg-slogan" class="form-label">Slogan</label>
+                <input id="cfg-slogan" type="text" class="form-control" />
+              </div>
+
+              <div class="form-group">
+                <label for="cfg-mensagem" class="form-label">Mensagem de boas-vindas</label>
+                <textarea id="cfg-mensagem" class="form-control" rows="5"></textarea>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="cfg-data" class="form-label">Data do evento</label>
+                  <input id="cfg-data" type="date" class="form-control" />
+                </div>
+                <div class="form-group">
+                  <label for="cfg-horario" class="form-label">Horário (24h, ex.: 15:00)</label>
+                  <input id="cfg-horario" type="time" class="form-control" />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="cfg-local" class="form-label">Local do evento</label>
+                  <input id="cfg-local" type="text" class="form-control" placeholder="Nome do espaço ou salão" />
+                </div>
+                <div class="form-group">
+                  <label for="cfg-endereco" class="form-label">Endereço completo</label>
+                  <input id="cfg-endereco" type="text" class="form-control" placeholder="Rua, número, bairro, cidade" />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="cfg-maps" class="form-label">Link do Google Maps (https://)</label>
+                  <input id="cfg-maps" type="url" class="form-control" placeholder="https://maps.google.com/..." />
+                </div>
+                <div class="form-group">
+                  <label for="cfg-foto" class="form-label">Fotografia do casal (URL https:// ou ./assets/images/casal/...)</label>
+                  <input id="cfg-foto" type="text" class="form-control" placeholder="./assets/images/casal/foto-casal.jpg" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="cfg-contato" class="form-label">Informações de contato para suporte aos convidados</label>
+                <input id="cfg-contato" type="text" class="form-control" placeholder="Ex.: WhatsApp da Rafaela ou do Samuel" />
+              </div>
+
+              <div style="display: grid; gap: 0.65rem; margin: 1.25rem 0;">
+                <label class="switch-row">
+                  <span>Reservas habilitadas (permite que convidados escolham presentes)</span>
+                  <input id="cfg-reservas-habilitadas" type="checkbox" checked />
+                </label>
+                <label class="switch-row">
+                  <span>Exibir contagem regressiva na página inicial (requer data válida)</span>
+                  <input id="cfg-contagem-regressiva" type="checkbox" />
+                </label>
+                <label class="switch-row">
+                  <span>Exibir preços estimados e filtro por faixa de preço</span>
+                  <input id="cfg-exibir-precos" type="checkbox" />
+                </label>
+                <label class="switch-row">
+                  <span>Exibir links de referência para compra nos cards</span>
+                  <input id="cfg-exibir-links" type="checkbox" checked />
+                </label>
+              </div>
+
+              <button id="btn-salvar-config" type="submit" class="btn btn-primary">
+                <i data-lucide="save" aria-hidden="true"></i>
+                Salvar configurações
+              </button>
+            </form>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <!-- Modal: Criar / Editar Presente -->
+    <div id="modal-presente" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-presente-titulo">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <h2 id="modal-presente-titulo" class="modal-title">Cadastrar presente</h2>
+          <button type="button" class="modal-close" data-modal-close aria-label="Fechar janela">
+            <i data-lucide="x" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div id="form-presente-erro" class="alert alert-error hidden" style="margin-bottom: 1rem;" role="alert"></div>
+          <form id="form-presente" novalidate>
+            <div class="form-group">
+              <label for="form-presente-nome" class="form-label">Nome do presente *</label>
+              <input id="form-presente-nome" type="text" class="form-control" required maxlength="140" />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="form-presente-categoria" class="form-label">Categoria *</label>
+                <select id="form-presente-categoria" class="form-control" required></select>
+              </div>
+              <div class="form-group">
+                <label for="form-presente-qtd" class="form-label">Quantidade desejada *</label>
+                <input id="form-presente-qtd" type="number" min="1" max="500" class="form-control" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="form-presente-descricao" class="form-label">Descrição</label>
+              <textarea id="form-presente-descricao" class="form-control" maxlength="600"></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="form-presente-imagem" class="form-label">Imagem (caminho relativo ./assets/... ou URL https://)</label>
+              <input id="form-presente-imagem" type="text" class="form-control" placeholder="./assets/images/presentes/..." />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="form-presente-preco" class="form-label">Preço estimado em R$ (opcional)</label>
+                <input id="form-presente-preco" type="number" step="0.01" min="0" class="form-control" placeholder="Ex.: 199.90" />
+              </div>
+              <div class="form-group">
+                <label for="form-presente-ordem" class="form-label">Ordem de exibição</label>
+                <input id="form-presente-ordem" type="number" class="form-control" value="1" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="form-presente-link" class="form-label">Link de referência (https://, opcional)</label>
+              <input id="form-presente-link" type="url" class="form-control" placeholder="https://..." />
+            </div>
+
+            <label class="switch-row" style="margin-bottom: 1rem;">
+              <span>Presente ativo na lista pública</span>
+              <input id="form-presente-ativo" type="checkbox" checked />
+            </label>
+
+            <div class="modal-actions">
+              <button type="button" class="btn btn-secondary" data-modal-close>Cancelar</button>
+              <button type="submit" class="btn btn-primary">Salvar presente</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Criar / Editar Categoria -->
+    <div id="modal-categoria" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-cat-titulo">
+      <div class="modal-dialog" style="max-width: 28rem;">
+        <div class="modal-header">
+          <h2 id="modal-cat-titulo" class="modal-title">Nova categoria</h2>
+          <button type="button" class="modal-close" data-modal-close aria-label="Fechar janela">
+            <i data-lucide="x" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <form id="form-categoria">
+            <div class="form-group">
+              <label for="form-cat-nome" class="form-label">Nome *</label>
+              <input id="form-cat-nome" type="text" class="form-control" required maxlength="80" />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="form-cat-icone" class="form-label">Ícone</label>
+                <select id="form-cat-icone" class="form-control"></select>
+              </div>
+              <div class="form-group">
+                <label for="form-cat-ordem" class="form-label">Ordem</label>
+                <input id="form-cat-ordem" type="number" class="form-control" value="1" />
+              </div>
+            </div>
+            <label class="switch-row" style="margin-bottom: 1rem;">
+              <span>Categoria ativa</span>
+              <input id="form-cat-ativo" type="checkbox" checked />
+            </label>
+            <div class="modal-actions">
+              <button type="button" class="btn btn-secondary" data-modal-close>Cancelar</button>
+              <button type="submit" class="btn btn-primary">Salvar categoria</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Responsáveis por um Presente -->
+    <div id="modal-responsaveis" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-resp-title">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <h2 id="modal-resp-title" class="modal-title">Responsáveis</h2>
+          <button type="button" class="modal-close" data-modal-close aria-label="Fechar janela">
+            <i data-lucide="x" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div id="modal-resp-lista"></div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" data-modal-close>Fechar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://unpkg.com/lucide@0.475.0/dist/umd/lucide.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+    <script type="module" src="./assets/js/admin.js"></script>
+  </body>
+</html>

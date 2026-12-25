@@ -1,0 +1,14 @@
+{
+  "name": "chadecasanovarafaela-samuel-tests",
+  "private": true,
+  "type": "module",
+  "description": "Ferramentas locais exclusivas para testes de regras de negócio, concorrência e Firestore Security Rules (não integra o ambiente publicado no GitHub Pages).",
+  "scripts": {
+    "test:unit": "node --test business-and-concurrency.test.js",
+    "test:rules": "node --test firestore-rules.test.js"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^3.0.4",
+    "firebase": "^11.3.1"
+  }
+}
