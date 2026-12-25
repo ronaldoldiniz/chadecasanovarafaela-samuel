@@ -1,0 +1,209 @@
+/**
+ * Leitura em tempo real e gerenciamento administrativo das configurações do evento
+ * e importação inicial idempotente de categorias e presentes (`data/presentes-iniciais.json`).
+ */
+
+import {
+  doc,
+  getDoc,
+  onSnapshot,
+  serverTimestamp,
+  setDoc,
+  writeBatch,
+} from 'https://www.gstatic.com/firebasejs/11.3.1/firebase-firestore.js';
+import { db, isFirebaseConfigured } from './firebase-config.js';
+import {
+  normalizarTexto,
+  TEXTOS_OFICIAIS,
+  validarUrlSegura,
+} from './utils.js';
+
+export const CONFIGURACAO_FALLBACK = Object.freeze({
+  nomeEvento: TEXTOS_OFICIAIS.tituloEvento,
+  nomeCasal: TEXTOS_OFICIAIS.nomeCasal,
+  slogan: TEXTOS_OFICIAIS.slogan,
+  mensagemBoasVindas: TEXTOS_OFICIAIS.mensagemBoasVindas,
+  dataEvento: '',
+  horarioEvento: '',
+  localEvento: '',
+  enderecoEvento: '',
+  linkMaps: '',
+  fotoCasal: '',
+  contatoEvento: '',
+  reservasHabilitadas: true,
+  exibirContagemRegressiva: false,
+  exibirPrecos: false,
+  exibirLinksCompra: true,
+});
+
+export function observarConfiguracoes(onData, onError) {
+  if (!isFirebaseConfigured || !db) {
+    onData({ ...CONFIGURACAO_FALLBACK });
+    return () => {};
+  }
+
+  return onSnapshot(
+    doc(db, 'configuracoes', 'evento'),
+    (snap) => {
+      if (!snap.exists()) {
+        onData({ ...CONFIGURACAO_FALLBACK });
+        return;
+      }
+      onData({ ...CONFIGURACAO_FALLBACK, ...snap.data() });
+    },
+    (err) => {
+      if (onError) onError(err);
+      onData({ ...CONFIGURACAO_FALLBACK });
+    },
+  );
+}
+
+export async function salvarConfiguracoesEvento(dados) {
+  if (!isFirebaseConfigured || !db) {
+    throw new Error('Firebase não configurado.');
+  }
+
+  const linkMaps = dados.linkMaps ? validarUrlSegura(dados.linkMaps, false) : '';
+  if (dados.linkMaps && !linkMaps) {
+    throw new Error('O link do Google Maps deve começar com https://.');
+  }
+
+  const fotoCasal = dados.fotoCasal ? validarUrlSegura(dados.fotoCasal, true) : '';
+  if (dados.fotoCasal && !fotoCasal) {
+    throw new Error('A foto do casal deve ser uma URL https:// ou caminho relativo ./assets/...');
+  }
+
+  const payload = {
+    nomeEvento: String(dados.nomeEvento || TEXTOS_OFICIAIS.tituloEvento).trim().slice(0, 100),
+    nomeCasal: String(dados.nomeCasal || TEXTOS_OFICIAIS.nomeCasal).trim().slice(0, 100),
+    slogan: String(dados.slogan || TEXTOS_OFICIAIS.slogan).trim().slice(0, 200),
+    mensagemBoasVindas: String(dados.mensagemBoasVindas || TEXTOS_OFICIAIS.mensagemBoasVindas)
+      .trim()
+      .slice(0, 2000),
+    dataEvento: String(dados.dataEvento || '').trim().slice(0, 40),
+    horarioEvento: String(dados.horarioEvento || '').trim().slice(0, 20),
+    localEvento: String(dados.localEvento || '').trim().slice(0, 140),
+    enderecoEvento: String(dados.enderecoEvento || '').trim().slice(0, 240),
+    linkMaps,
+    fotoCasal,
+    contatoEvento: String(dados.contatoEvento || '').trim().slice(0, 140),
+    reservasHabilitadas: Boolean(dados.reservasHabilitadas),
+    exibirContagemRegressiva: Boolean(dados.exibirContagemRegressiva),
+    exibirPrecos: Boolean(dados.exibirPrecos),
+    exibirLinksCompra: Boolean(dados.exibirLinksCompra),
+    atualizadoEm: serverTimestamp(),
+  };
+
+  await setDoc(doc(db, 'configuracoes', 'evento'), payload, { merge: true });
+  return payload;
+}
+
+/**
+ * Importa de forma autorizada e 100% idempotente as categorias, configurações padrão
+ * e os 85 presentes iniciais a partir de `data/presentes-iniciais.json`.
+ * Documentos já existentes NÃO são sobrescritos, preservando reservas e edições.
+ */
+export async function importarDadosIniciaisIdempotente() {
+  if (!isFirebaseConfigured || !db) {
+    throw new Error('Firebase não configurado.');
+  }
+
+  const resposta = await fetch('./data/presentes-iniciais.json', { cache: 'no-store' });
+  if (!resposta.ok) {
+    throw new Error('Não foi possível ler o arquivo data/presentes-iniciais.json.');
+  }
+  const seed = await resposta.json();
+
+  let categoriasCriadas = 0;
+  let presentesCriados = 0;
+  let presentesIgnorados = 0;
+
+  // 1) Configurações iniciais (somente se ainda não existir)
+  const cfgRef = doc(db, 'configuracoes', 'evento');
+  const cfgSnap = await getDoc(cfgRef);
+  if (!cfgSnap.exists() && seed.configuracaoPadrao) {
+    await setDoc(cfgRef, {
+      ...seed.configuracaoPadrao,
+      atualizadoEm: serverTimestamp(),
+    });
+  }
+
+  // 2) Categorias (idempotente por ID estável)
+  const catBatch = writeBatch(db);
+  let catOps = 0;
+  for (const cat of seed.categorias || []) {
+    const ref = doc(db, 'categorias', cat.id);
+    const snap = await getDoc(ref);
+    if (!snap.exists()) {
+      catBatch.set(ref, {
+        id: cat.id,
+        nome: cat.nome,
+        icone: cat.icone,
+        ordem: Number(cat.ordem),
+        ativo: cat.ativo !== false,
+      });
+      catOps += 1;
+      categoriasCriadas += 1;
+    }
+  }
+  if (catOps > 0) {
+    await catBatch.commit();
+  }
+
+  // 3) Presentes (idempotente por ID estável; lotes de até 400 operações)
+  const itens = seed.presentes || [];
+  let batch = writeBatch(db);
+  let opsNoLote = 0;
+
+  for (const item of itens) {
+    const ref = doc(db, 'presentes', item.id);
+    const snap = await getDoc(ref);
+    if (snap.exists()) {
+      presentesIgnorados += 1;
+      continue;
+    }
+
+    const desejada = Number(item.quantidadeDesejada) || 1;
+    const agora = serverTimestamp();
+
+    batch.set(ref, {
+      id: item.id,
+      nome: item.nome,
+      nomeNormalizado: normalizarTexto(item.nome),
+      descricao: item.descricao || '',
+      categoriaId: item.categoriaId,
+      imagemUrl: item.imagemUrl || '',
+      quantidadeDesejada: desejada,
+      quantidadeDisponivel: desejada,
+      quantidadeReservada: 0,
+      quantidadeRecebida: 0,
+      precoEstimado: null,
+      linkCompra: null,
+      ativo: true,
+      ordem: Number(item.ordem) || 0,
+      ultimaOperacaoReservaId: null,
+      ultimaOperacaoTipo: null,
+      criadoEm: agora,
+      atualizadoEm: agora,
+    });
+
+    opsNoLote += 1;
+    presentesCriados += 1;
+
+    if (opsNoLote >= 400) {
+      await batch.commit();
+      batch = writeBatch(db);
+      opsNoLote = 0;
+    }
+  }
+
+  if (opsNoLote > 0) {
+    await batch.commit();
+  }
+
+  return {
+    categoriasCriadas,
+    presentesCriados,
+    presentesIgnorados,
+  };
+}
