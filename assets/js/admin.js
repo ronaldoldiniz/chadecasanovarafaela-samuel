@@ -35,6 +35,7 @@ import {
   importarDadosIniciaisIdempotente,
   observarConfiguracoes,
   salvarConfiguracoesEvento,
+  salvarConfiguracoesPix,
 } from './configuracoes.js';
 import { destruirGraficosDashboard, renderizarDashboard } from './dashboard.js';
 import { db, isFirebaseConfigured } from './firebase-config.js';
@@ -47,13 +48,18 @@ import {
   criarIconeLucide,
   el,
   exibirToast,
+  formatarChavePixParaCopia,
   formatarDataHoraBR,
   formatarMoedaBRL,
   gerarCsvSeguro,
   gerarSlug,
   montarLinkWhatsAppContato,
   normalizarTexto,
+  otimizarImagemArquivo,
+  PIX_PADRAO,
   resolverImagemPresente,
+  resolverImagemQrPix,
+  validarImagemSegura,
   validarInvarianteContadores,
   validarUrlSegura,
 } from './utils.js';
@@ -67,11 +73,15 @@ const estado = {
   presentesLivres: [],
   config: { ...CONFIGURACAO_FALLBACK },
   editandoPresente: null,
+  editandoImagemPresente: null,
+  imagemPickerDataUrl: '',
+  formPresenteDataUrl: '',
   editandoCategoria: null,
 };
 
 let unsubscribers = [];
 let modalPresenteCtrl = null;
+let modalImagemPresenteCtrl = null;
 let modalCategoriaCtrl = null;
 let modalResponsaveisCtrl = null;
 
@@ -148,25 +158,39 @@ function iniciarListenersAdmin() {
       renderizarAbaReservas();
       if (estado.abaAtiva === 'dashboard') renderizarDashboard(estado);
     },
+    (err) => {
+      exibirToast(`Erro ao carregar presentes: ${err.message}`, 'error');
+    },
   );
 
   const uReservas = onSnapshot(
-    query(collection(db, 'reservas'), orderBy('criadoEm', 'desc')),
+    collection(db, 'reservas'),
     (snap) => {
-      estado.reservas = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      estado.reservas = snap.docs
+        .map((d) => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => (b.criadoEm?.seconds || Date.now() / 1000) - (a.criadoEm?.seconds || Date.now() / 1000));
+      renderizarAbaPresentes();
       renderizarAbaReservas();
       renderizarAbaMensagens();
       if (estado.abaAtiva === 'dashboard') renderizarDashboard(estado);
     },
+    (err) => {
+      exibirToast(`Erro ao carregar reservas: ${err.message}`, 'error');
+    },
   );
 
   const uLivres = onSnapshot(
-    query(collection(db, 'presentes_livres'), orderBy('criadoEm', 'desc')),
+    collection(db, 'presentes_livres'),
     (snap) => {
-      estado.presentesLivres = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      estado.presentesLivres = snap.docs
+        .map((d) => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => (b.criadoEm?.seconds || Date.now() / 1000) - (a.criadoEm?.seconds || Date.now() / 1000));
       renderizarAbaLivres();
       renderizarAbaMensagens();
       if (estado.abaAtiva === 'dashboard') renderizarDashboard(estado);
+    },
+    (err) => {
+      exibirToast(`Erro ao carregar presentes livres: ${err.message}`, 'error');
     },
   );
 
@@ -233,7 +257,11 @@ function renderizarAbaPresentes() {
     const reservasDoItem = estado.reservas.filter(
       (r) => r.presenteId === p.id && r.status !== 'cancelado',
     );
-    const temHistorico = estado.reservas.some((r) => r.presenteId === p.id);
+    const temHistorico =
+      estado.reservas.some((r) => r.presenteId === p.id) ||
+      Number(p.quantidadeReservada || 0) > 0 ||
+      Number(p.quantidadeRecebida || 0) > 0;
+    const nomesResponsaveis = reservasDoItem.map((r) => r.nomeConvidado).filter(Boolean);
 
     const img = el('img', {
       src: resolverImagemPresente(p.imagemUrl, p.categoriaId, p.id),
@@ -241,6 +269,32 @@ function renderizarAbaPresentes() {
       className: 'table-thumb',
       loading: 'lazy',
     });
+    img.addEventListener('error', () => {
+      if (!img.dataset.fallback) {
+        img.dataset.fallback = '1';
+        img.src = resolverImagemPresente('', p.categoriaId);
+      }
+    });
+
+    const thumbBtn = el(
+      'button',
+      {
+        type: 'button',
+        className: 'table-thumb-btn',
+        title: 'Clique para alterar a imagem deste presente',
+        'aria-label': `Alterar imagem de ${p.nome}`,
+        onClick: () => abrirModalImagemPresente(p),
+      },
+      [
+        img,
+        el('span', { className: 'table-thumb-overlay', 'aria-hidden': 'true' }, [
+          criarIconeLucide('camera'),
+        ]),
+        el('span', { className: 'table-thumb-badge', 'aria-hidden': 'true' }, [
+          criarIconeLucide('camera'),
+        ]),
+      ],
+    );
 
     const acoes = el('div', { className: 'cell-actions' }, [
       el(
@@ -249,7 +303,7 @@ function renderizarAbaPresentes() {
           type: 'button',
           className: 'icon-btn',
           title: 'Ver quem escolheu',
-          onClick: () => abrirModalResponsaveis(p, reservasDoItem),
+          onClick: () => abrirModalResponsaveis(p),
         },
         [criarIconeLucide('users')],
       ),
@@ -291,9 +345,16 @@ function renderizarAbaPresentes() {
       el('tr', {}, [
         el('td', {}, [
           el('div', { className: 'cell-flex' }, [
-            img,
+            thumbBtn,
             el('div', {}, [
               el('strong', { text: p.nome }),
+              nomesResponsaveis.length > 0
+                ? el('div', {
+                    className: 'form-hint',
+                    style: 'color: var(--color-forest); font-weight: 500;',
+                    text: `Escolhido por: ${nomesResponsaveis.join(', ')}`,
+                  })
+                : null,
               p.precoEstimado !== null && p.precoEstimado !== undefined
                 ? el('div', { className: 'form-hint', text: formatarMoedaBRL(p.precoEstimado) })
                 : null,
@@ -319,9 +380,12 @@ function renderizarAbaPresentes() {
   atualizarIcones();
 }
 
-function abrirModalResponsaveis(presente, reservasAtivas) {
+function abrirModalResponsaveis(presente) {
   const titulo = document.getElementById('modal-resp-title');
   const lista = document.getElementById('modal-resp-lista');
+  const reservasAtivas = estado.reservas.filter(
+    (r) => r.presenteId === presente.id && r.status !== 'cancelado',
+  );
   if (titulo) titulo.textContent = `Reservas de: ${presente.nome}`;
   if (lista) {
     lista.textContent = '';
@@ -334,28 +398,227 @@ function abrirModalResponsaveis(presente, reservasAtivas) {
       );
     } else {
       for (const r of reservasAtivas) {
+        const statusTexto = r.status === 'recebido' ? 'Recebido' : 'Reservado';
+        const linkWpp = montarLinkWhatsAppContato(
+          r.whatsapp,
+          `Olá ${String(r.nomeConvidado || '').split(' ')[0]}! Muito obrigado pelo carinho no Chá de Casa Nova da Rafaela & Samuel!`,
+        );
         lista.appendChild(
-          el('div', { className: 'reservation-item-card', style: 'margin-bottom: 0.65rem;' }, [
+          el('div', { className: 'reservation-item-card', style: 'margin-bottom: 0.75rem;' }, [
             el('strong', { text: `${r.nomeConvidado} (${r.quantidade} un.)` }),
-            el('span', {
+            el('div', {
               className: 'form-hint',
-              text: `Status: ${r.status} • ${formatarDataHoraBR(r.criadoEm)}${r.whatsapp ? ` • WhatsApp: ${r.whatsapp}` : ''}`,
+              text: `Status: ${statusTexto} • ${formatarDataHoraBR(r.criadoEm)}`,
             }),
+            r.whatsapp
+              ? el('div', { className: 'form-hint' }, [
+                  'WhatsApp: ',
+                  linkWpp
+                    ? el('a', {
+                        href: linkWpp,
+                        target: '_blank',
+                        rel: 'noopener noreferrer',
+                        style: 'color: var(--color-forest); font-weight: 600; text-decoration: underline;',
+                        text: r.whatsapp,
+                      })
+                    : r.whatsapp,
+                ])
+              : null,
             r.mensagem ? el('p', { className: 'reservation-message', text: `“${r.mensagem}”` }) : null,
+            el('div', { className: 'cell-actions', style: 'margin-top: 0.75rem;' }, [
+              r.status === 'reservado'
+                ? el(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'btn btn-primary btn-sm',
+                      onClick: async (ev) => {
+                        const btn = ev.currentTarget;
+                        btn.disabled = true;
+                        try {
+                          await marcarReservaRecebidaAdmin(r.id);
+                          exibirToast('Presente marcado como recebido!', 'success');
+                          modalResponsaveisCtrl.fechar();
+                        } catch (err) {
+                          btn.disabled = false;
+                          exibirToast(err instanceof Error ? err.message : 'Erro ao atualizar.', 'error');
+                        }
+                      },
+                    },
+                    [criarIconeLucide('check-circle'), 'Marcar recebido'],
+                  )
+                : null,
+              el(
+                'button',
+                {
+                  type: 'button',
+                  className: 'btn btn-danger-outline btn-sm',
+                  onClick: async (ev) => {
+                    if (
+                      !window.confirm(
+                        `Cancelar a reserva de ${r.nomeConvidado}?\n\nO presente "${presente.nome}" voltará a ficar disponível para seleção.`,
+                      )
+                    ) {
+                      return;
+                    }
+                    const btn = ev.currentTarget;
+                    btn.disabled = true;
+                    try {
+                      await cancelarReservaAdmin(r.id);
+                      exibirToast('Reserva cancelada! O presente voltou a ficar disponível.', 'success');
+                      modalResponsaveisCtrl.fechar();
+                    } catch (err) {
+                      btn.disabled = false;
+                      exibirToast(err instanceof Error ? err.message : 'Erro ao cancelar reserva.', 'error');
+                    }
+                  },
+                },
+                [criarIconeLucide('x-circle'), 'Cancelar reserva'],
+              ),
+            ]),
           ]),
         );
       }
     }
   }
   modalResponsaveisCtrl.abrir();
+  atualizarIcones();
+}
+
+function atualizarPreviaFormPresente() {
+  const preview = document.getElementById('form-presente-img-preview');
+  const urlInput = document.getElementById('form-presente-imagem');
+  const catId = document.getElementById('form-presente-categoria')?.value || '';
+  const itemId = estado.editandoPresente?.id || '';
+  if (!preview) return;
+
+  const fonte = estado.formPresenteDataUrl || urlInput?.value || '';
+  preview.dataset.fallback = '';
+  preview.src = resolverImagemPresente(fonte, catId, itemId);
+}
+
+function abrirModalImagemPresente(presente) {
+  estado.editandoImagemPresente = presente;
+  const imgAtual = String(presente.imagemUrl || '').trim();
+  const isData = imgAtual.startsWith('data:');
+  estado.imagemPickerDataUrl = isData ? imgAtual : '';
+
+  const titulo = document.getElementById('modal-img-titulo');
+  const erroEl = document.getElementById('img-picker-erro');
+  const preview = document.getElementById('img-picker-preview');
+  const info = document.getElementById('img-picker-info');
+  const urlInput = document.getElementById('img-picker-url');
+  const fileInput = document.getElementById('img-picker-file');
+
+  if (titulo) titulo.textContent = `Imagem — ${presente.nome}`;
+  if (erroEl) erroEl.classList.add('hidden');
+  if (fileInput) fileInput.value = '';
+  if (urlInput) urlInput.value = isData ? '' : imgAtual;
+  if (preview) {
+    preview.dataset.fallback = '';
+    preview.src = resolverImagemPresente(imgAtual, presente.categoriaId, presente.id);
+  }
+  if (info) {
+    info.textContent = isData
+      ? 'Foto personalizada enviada pelo administrador.'
+      : imgAtual
+        ? `Imagem atual: ${imgAtual}`
+        : 'Usando imagem padrão da categoria.';
+  }
+
+  modalImagemPresenteCtrl.abrir();
+  atualizarIcones();
+}
+
+async function processarArquivoPickerRapido(file) {
+  const erroEl = document.getElementById('img-picker-erro');
+  const preview = document.getElementById('img-picker-preview');
+  const info = document.getElementById('img-picker-info');
+  const urlInput = document.getElementById('img-picker-url');
+  if (erroEl) erroEl.classList.add('hidden');
+
+  try {
+    const res = await otimizarImagemArquivo(file);
+    estado.imagemPickerDataUrl = res.dataUrl;
+    if (urlInput) urlInput.value = '';
+    if (preview) preview.src = res.dataUrl;
+    if (info) {
+      info.textContent = `Foto pronta para salvar (${res.largura}×${res.altura}px, ~${res.tamanhoKB} KB).`;
+    }
+  } catch (err) {
+    if (erroEl) {
+      erroEl.textContent = err instanceof Error ? err.message : 'Erro ao processar a imagem.';
+      erroEl.classList.remove('hidden');
+    }
+  }
+}
+
+async function handleSalvarImagemPresente(e) {
+  e.preventDefault();
+  const presente = estado.editandoImagemPresente;
+  if (!presente) return;
+
+  const erroEl = document.getElementById('img-picker-erro');
+  const btn = document.getElementById('btn-img-picker-salvar');
+  const urlRaw = String(document.getElementById('img-picker-url')?.value || '').trim();
+  if (erroEl) erroEl.classList.add('hidden');
+
+  try {
+    let imagemFinal = '';
+    if (estado.imagemPickerDataUrl) {
+      imagemFinal = validarImagemSegura(estado.imagemPickerDataUrl);
+      if (!imagemFinal) throw new Error('A imagem selecionada excede o formato ou tamanho seguro.');
+    } else if (urlRaw) {
+      imagemFinal = validarImagemSegura(urlRaw);
+      if (!imagemFinal) {
+        throw new Error('Link inválido. Use uma URL começando com https:// ou caminho ./assets/...');
+      }
+    }
+
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Salvando...';
+    }
+
+    await updateDoc(doc(db, 'presentes', presente.id), {
+      imagemUrl: imagemFinal,
+      atualizadoEm: serverTimestamp(),
+    });
+
+    modalImagemPresenteCtrl.fechar();
+    exibirToast(`Imagem de "${presente.nome}" atualizada!`, 'success');
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : 'Não foi possível salvar a imagem.';
+    if (erroEl) {
+      erroEl.textContent = msg;
+      erroEl.classList.remove('hidden');
+    }
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = 'Salvar imagem';
+    }
+  }
 }
 
 function abrirModalPresente(presente = null) {
   estado.editandoPresente = presente;
+  const imgAtual = String(presente?.imagemUrl || '').trim();
+  const isData = imgAtual.startsWith('data:');
+  estado.formPresenteDataUrl = isData ? imgAtual : '';
+
   const titulo = document.getElementById('modal-presente-titulo');
   const erroEl = document.getElementById('form-presente-erro');
+  const fileEl = document.getElementById('form-presente-file');
+  const hintEl = document.getElementById('form-presente-img-hint');
   if (titulo) titulo.textContent = presente ? 'Editar presente' : 'Cadastrar presente';
   if (erroEl) erroEl.classList.add('hidden');
+  if (fileEl) fileEl.value = '';
+  if (hintEl) {
+    hintEl.textContent = isData
+      ? 'Foto personalizada enviada pelo computador/celular.'
+      : 'Envie uma foto do seu dispositivo ou cole um link de imagem.';
+  }
 
   const setVal = (id, val) => {
     const node = document.getElementById(id);
@@ -365,7 +628,7 @@ function abrirModalPresente(presente = null) {
   setVal('form-presente-nome', presente?.nome || '');
   setVal('form-presente-categoria', presente?.categoriaId || estado.categorias[0]?.id || '');
   setVal('form-presente-descricao', presente?.descricao || '');
-  setVal('form-presente-imagem', presente?.imagemUrl || '');
+  setVal('form-presente-imagem', isData ? '' : imgAtual);
   setVal('form-presente-qtd', presente?.quantidadeDesejada ?? 1);
   setVal(
     'form-presente-preco',
@@ -379,7 +642,9 @@ function abrirModalPresente(presente = null) {
   const ativoCheck = document.getElementById('form-presente-ativo');
   if (ativoCheck) ativoCheck.checked = presente ? presente.ativo !== false : true;
 
+  atualizarPreviaFormPresente();
   modalPresenteCtrl.abrir();
+  atualizarIcones();
 }
 
 async function handleSalvarPresente(e) {
@@ -412,9 +677,10 @@ async function handleSalvarPresente(e) {
       throw new Error('A quantidade desejada deve ser um inteiro entre 1 e 500.');
     }
 
-    const imagemUrl = imagemRaw ? validarUrlSegura(imagemRaw, true) : '';
-    if (imagemRaw && !imagemUrl) {
-      throw new Error('Imagem inválida. Use URL https:// ou caminho relativo ./assets/...');
+    const imagemEntrada = estado.formPresenteDataUrl || imagemRaw;
+    const imagemUrl = imagemEntrada ? validarImagemSegura(imagemEntrada) : '';
+    if (imagemEntrada && !imagemUrl) {
+      throw new Error('Imagem inválida. Envie uma foto JPG/PNG/WebP ou use URL https:// ou ./assets/...');
     }
 
     const linkCompra = linkRaw ? validarUrlSegura(linkRaw, false) : null;
@@ -473,7 +739,13 @@ async function handleSalvarPresente(e) {
       payload.ultimaOperacaoTipo = null;
     }
 
-    await setDoc(doc(db, 'presentes', docId), payload, { merge: true });
+    const docRef = doc(db, 'presentes', docId);
+    if (!estado.editandoPresente && imagemUrl.length > 500) {
+      await setDoc(docRef, { ...payload, imagemUrl: '' }, { merge: true });
+      await updateDoc(docRef, { imagemUrl, atualizadoEm: serverTimestamp() });
+    } else {
+      await setDoc(docRef, payload, { merge: true });
+    }
     modalPresenteCtrl.fechar();
     exibirToast(
       estado.editandoPresente ? 'Presente atualizado com sucesso!' : 'Presente cadastrado!',
@@ -720,10 +992,16 @@ function renderizarAbaReservas() {
             'button',
             {
               type: 'button',
-              className: 'icon-btn danger',
-              title: 'Cancelar reserva',
+              className: 'btn btn-danger-outline btn-sm',
+              title: 'Cancelar reserva e devolver item para seleção',
               onClick: async () => {
-                if (!window.confirm(`Cancelar a reserva de ${r.nomeConvidado}?`)) return;
+                if (
+                  !window.confirm(
+                    `Cancelar a reserva de ${r.nomeConvidado}?\n\nO presente voltará a ficar disponível para seleção.`,
+                  )
+                ) {
+                  return;
+                }
                 try {
                   await cancelarReservaAdmin(r.id);
                   exibirToast('Reserva cancelada e disponibilidade restaurada.', 'success');
@@ -732,7 +1010,7 @@ function renderizarAbaReservas() {
                 }
               },
             },
-            [criarIconeLucide('x-circle')],
+            [criarIconeLucide('x-circle'), 'Cancelar'],
           )
         : null,
     ]);
@@ -879,7 +1157,7 @@ function renderizarAbaLivres() {
             'button',
             {
               type: 'button',
-              className: 'icon-btn danger',
+              className: 'btn btn-danger-outline btn-sm',
               title: 'Cancelar presente livre',
               onClick: async () => {
                 if (!window.confirm(`Cancelar o presente livre "${l.nomePresente}"?`)) return;
@@ -891,7 +1169,7 @@ function renderizarAbaLivres() {
                 }
               },
             },
-            [criarIconeLucide('x-circle')],
+            [criarIconeLucide('x-circle'), 'Cancelar'],
           )
         : null,
     ]);
@@ -1017,6 +1295,68 @@ function preencherFormularioConfiguracoes(cfg) {
   setCheck('cfg-contagem-regressiva', cfg.exibirContagemRegressiva);
   setCheck('cfg-exibir-precos', cfg.exibirPrecos);
   setCheck('cfg-exibir-links', cfg.exibirLinksCompra);
+
+  // Configurações Pix
+  setCheck('cfg-pix-habilitado', cfg.pixHabilitado !== false);
+  setVal('cfg-pix-beneficiario', cfg.pixBeneficiario || PIX_PADRAO.pixBeneficiario);
+  setVal('cfg-pix-banco', cfg.pixBanco || PIX_PADRAO.pixBanco);
+  setVal('cfg-pix-tipo-chave', cfg.pixTipoChave || PIX_PADRAO.pixTipoChave);
+  setVal('cfg-pix-chave', cfg.pixChave || PIX_PADRAO.pixChave);
+  setVal('cfg-pix-qrcode', cfg.pixQrCodeUrl || PIX_PADRAO.pixQrCodeUrl);
+  setVal('cfg-pix-mensagem', cfg.pixMensagem || PIX_PADRAO.pixMensagem);
+
+  atualizarPreviaConfigPix();
+
+  const auditEl = document.getElementById('cfg-pix-auditoria');
+  if (auditEl) {
+    if (cfg.pixAtualizadoEm || cfg.pixAtualizadoPorUid) {
+      const dataFmt = cfg.pixAtualizadoEm ? formatarDataHoraBR(cfg.pixAtualizadoEm) : '—';
+      const uidCurto = cfg.pixAtualizadoPorUid ? String(cfg.pixAtualizadoPorUid).slice(0, 10) : '—';
+      auditEl.textContent = `Última alteração Pix registrada em ${dataFmt} (UID admin: ${uidCurto}…).`;
+    } else {
+      auditEl.textContent = 'Configuração Pix padrão ativa. Salve para registrar a auditoria no Firestore.';
+    }
+  }
+}
+
+function atualizarPreviaConfigPix() {
+  const chave = document.getElementById('cfg-pix-chave')?.value || '';
+  const tipo = document.getElementById('cfg-pix-tipo-chave')?.value || 'Telefone';
+  const qr = document.getElementById('cfg-pix-qrcode')?.value || '';
+
+  const previewChave = document.getElementById('cfg-pix-chave-copia-preview');
+  if (previewChave) {
+    const copia = formatarChavePixParaCopia(chave, tipo);
+    previewChave.textContent = copia ? `Formato copiado no botão: ${copia}` : '';
+  }
+
+  const previewImg = document.getElementById('cfg-pix-qrcode-preview');
+  if (previewImg) {
+    previewImg.src = resolverImagemQrPix(qr);
+  }
+}
+
+async function handleSalvarConfiguracoesPix(e) {
+  e.preventDefault();
+  const btn = document.getElementById('btn-salvar-pix');
+  if (btn) btn.disabled = true;
+
+  try {
+    await salvarConfiguracoesPix({
+      pixHabilitado: document.getElementById('cfg-pix-habilitado')?.checked,
+      pixBeneficiario: document.getElementById('cfg-pix-beneficiario')?.value,
+      pixBanco: document.getElementById('cfg-pix-banco')?.value,
+      pixTipoChave: document.getElementById('cfg-pix-tipo-chave')?.value,
+      pixChave: document.getElementById('cfg-pix-chave')?.value,
+      pixQrCodeUrl: document.getElementById('cfg-pix-qrcode')?.value,
+      pixMensagem: document.getElementById('cfg-pix-mensagem')?.value,
+    });
+    exibirToast('Configurações Pix salvas com sucesso!', 'success');
+  } catch (err) {
+    exibirToast(err instanceof Error ? err.message : 'Erro ao salvar configurações Pix.', 'error');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
 }
 
 async function handleSalvarConfiguracoes(e) {
@@ -1166,8 +1506,132 @@ function vincularEventosAdmin() {
 
   // Formulários
   document.getElementById('form-presente')?.addEventListener('submit', handleSalvarPresente);
+  document.getElementById('form-imagem-presente')?.addEventListener('submit', handleSalvarImagemPresente);
   document.getElementById('form-categoria')?.addEventListener('submit', handleSalvarCategoria);
   document.getElementById('form-configuracoes')?.addEventListener('submit', handleSalvarConfiguracoes);
+  document.getElementById('form-configuracoes-pix')?.addEventListener('submit', handleSalvarConfiguracoesPix);
+
+  ['cfg-pix-chave', 'cfg-pix-tipo-chave', 'cfg-pix-qrcode'].forEach((id) => {
+    document.getElementById(id)?.addEventListener('input', atualizarPreviaConfigPix);
+    document.getElementById(id)?.addEventListener('change', atualizarPreviaConfigPix);
+  });
+
+  // Seletor rápido de imagem na tabela de presentes
+  const imgPickerFile = document.getElementById('img-picker-file');
+  const imgPickerUrl = document.getElementById('img-picker-url');
+  const imgPickerDrop = document.getElementById('img-picker-dropzone');
+  const imgPickerPreview = document.getElementById('img-picker-preview');
+  const imgPickerInfo = document.getElementById('img-picker-info');
+
+  imgPickerFile?.addEventListener('change', (ev) => {
+    const file = ev.target.files?.[0];
+    if (file) processarArquivoPickerRapido(file);
+  });
+
+  if (imgPickerDrop) {
+    ['dragenter', 'dragover'].forEach((evt) => {
+      imgPickerDrop.addEventListener(evt, (ev) => {
+        ev.preventDefault();
+        imgPickerDrop.classList.add('is-dragover');
+      });
+    });
+    ['dragleave', 'drop'].forEach((evt) => {
+      imgPickerDrop.addEventListener(evt, (ev) => {
+        ev.preventDefault();
+        imgPickerDrop.classList.remove('is-dragover');
+      });
+    });
+    imgPickerDrop.addEventListener('drop', (ev) => {
+      const file = ev.dataTransfer?.files?.[0];
+      if (file) processarArquivoPickerRapido(file);
+    });
+  }
+
+  imgPickerUrl?.addEventListener('input', () => {
+    const val = imgPickerUrl.value.trim();
+    estado.imagemPickerDataUrl = '';
+    if (imgPickerPreview && estado.editandoImagemPresente) {
+      const p = estado.editandoImagemPresente;
+      imgPickerPreview.dataset.fallback = '';
+      imgPickerPreview.src = resolverImagemPresente(val, p.categoriaId, p.id);
+    }
+    if (imgPickerInfo) {
+      imgPickerInfo.textContent = val ? 'Prévia do link informado.' : 'Usando imagem padrão.';
+    }
+  });
+
+  imgPickerPreview?.addEventListener('error', () => {
+    if (!imgPickerPreview.dataset.fallback && estado.editandoImagemPresente) {
+      imgPickerPreview.dataset.fallback = '1';
+      imgPickerPreview.src = resolverImagemPresente('', estado.editandoImagemPresente.categoriaId);
+    }
+  });
+
+  document.getElementById('form-presente-img-preview')?.addEventListener('error', (ev) => {
+    const imgEl = ev.currentTarget;
+    if (!imgEl.dataset.fallback) {
+      imgEl.dataset.fallback = '1';
+      const catId = document.getElementById('form-presente-categoria')?.value || '';
+      imgEl.src = resolverImagemPresente('', catId);
+    }
+  });
+
+  document.getElementById('btn-img-picker-reset')?.addEventListener('click', () => {
+    const p = estado.editandoImagemPresente;
+    if (!p) return;
+    estado.imagemPickerDataUrl = '';
+    if (imgPickerFile) imgPickerFile.value = '';
+    const padrao = resolverImagemPresente('', p.categoriaId, p.id);
+    if (imgPickerUrl) imgPickerUrl.value = '';
+    if (imgPickerPreview) imgPickerPreview.src = padrao;
+    if (imgPickerInfo) imgPickerInfo.textContent = 'Imagem padrão restaurada (clique em Salvar imagem).';
+  });
+
+  // Upload e prévia dentro do modal de cadastro/edição de presente
+  const formPresenteFile = document.getElementById('form-presente-file');
+  const formPresenteUrl = document.getElementById('form-presente-imagem');
+  const formPresenteHint = document.getElementById('form-presente-img-hint');
+
+  formPresenteFile?.addEventListener('change', async (ev) => {
+    const file = ev.target.files?.[0];
+    if (!file) return;
+    const erroEl = document.getElementById('form-presente-erro');
+    if (erroEl) erroEl.classList.add('hidden');
+    try {
+      const res = await otimizarImagemArquivo(file);
+      estado.formPresenteDataUrl = res.dataUrl;
+      if (formPresenteUrl) formPresenteUrl.value = '';
+      atualizarPreviaFormPresente();
+      if (formPresenteHint) {
+        formPresenteHint.textContent = `Foto selecionada (${res.largura}×${res.altura}px, ~${res.tamanhoKB} KB).`;
+      }
+    } catch (err) {
+      if (erroEl) {
+        erroEl.textContent = err instanceof Error ? err.message : 'Erro ao processar a foto.';
+        erroEl.classList.remove('hidden');
+      }
+    }
+  });
+
+  formPresenteUrl?.addEventListener('input', () => {
+    estado.formPresenteDataUrl = '';
+    atualizarPreviaFormPresente();
+    if (formPresenteHint) {
+      formPresenteHint.textContent = 'Usando link/caminho informado.';
+    }
+  });
+
+  document.getElementById('form-presente-categoria')?.addEventListener('change', atualizarPreviaFormPresente);
+
+  document.getElementById('btn-form-presente-limpar-img')?.addEventListener('click', () => {
+    estado.formPresenteDataUrl = '';
+    if (formPresenteFile) formPresenteFile.value = '';
+    if (formPresenteUrl) formPresenteUrl.value = '';
+    atualizarPreviaFormPresente();
+    if (formPresenteHint) {
+      formPresenteHint.textContent = 'Imagem padrão restaurada.';
+    }
+  });
 
   // Filtros das tabelas
   ['admin-presentes-search', 'admin-presentes-cat-filter'].forEach((id) => {
@@ -1191,6 +1655,7 @@ function vincularEventosAdmin() {
 function iniciar() {
   atualizarIcones();
   modalPresenteCtrl = criarControladorModal(document.getElementById('modal-presente'));
+  modalImagemPresenteCtrl = criarControladorModal(document.getElementById('modal-imagem-presente'));
   modalCategoriaCtrl = criarControladorModal(document.getElementById('modal-categoria'));
   modalResponsaveisCtrl = criarControladorModal(document.getElementById('modal-responsaveis'));
   vincularEventosAdmin();

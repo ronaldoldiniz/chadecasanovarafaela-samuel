@@ -67,6 +67,70 @@ service cloud.firestore {
       return !exists(cfgPath) || get(cfgPath).data.reservasHabilitadas == true;
     }
 
+    function convidadoReservaPresenteValida(presenteId) {
+      let resPath = /databases/$(database)/documents/reservas/$(request.resource.data.ultimaOperacaoReservaId);
+      let resDepois = getAfter(resPath).data;
+      return request.resource.data.ultimaOperacaoTipo == 'reserva'
+        && resource.data.ativo == true
+        && reservasEstaoAbertas()
+        && !exists(resPath)
+        && resDepois.convidadoUid == request.auth.uid
+        && resDepois.presenteId == presenteId
+        && resDepois.status == 'reservado'
+        && request.resource.data.quantidadeDisponivel == resource.data.quantidadeDisponivel - resDepois.quantidade
+        && request.resource.data.quantidadeReservada == resource.data.quantidadeReservada + resDepois.quantidade;
+    }
+
+    function convidadoCancelaPresenteValida(presenteId) {
+      let resPath = /databases/$(database)/documents/reservas/$(request.resource.data.ultimaOperacaoReservaId);
+      let resAntes = get(resPath).data;
+      let resDepois = getAfter(resPath).data;
+      return request.resource.data.ultimaOperacaoTipo == 'cancelamento'
+        && exists(resPath)
+        && resAntes.convidadoUid == request.auth.uid
+        && resAntes.presenteId == presenteId
+        && resAntes.status == 'reservado'
+        && resDepois.status == 'cancelado'
+        && request.resource.data.quantidadeDisponivel == resource.data.quantidadeDisponivel + resAntes.quantidade
+        && request.resource.data.quantidadeReservada == resource.data.quantidadeReservada - resAntes.quantidade;
+    }
+
+    function reservaAcopladaAoPresente(reservaId) {
+      let presPath = /databases/$(database)/documents/presentes/$(request.resource.data.presenteId);
+      let presAntes = get(presPath).data;
+      let presDepois = getAfter(presPath).data;
+      return exists(presPath)
+        && presAntes.ativo == true
+        && presAntes.quantidadeDisponivel >= request.resource.data.quantidade
+        && presDepois.ultimaOperacaoReservaId == reservaId
+        && presDepois.ultimaOperacaoTipo == 'reserva'
+        && presDepois.quantidadeDisponivel == presAntes.quantidadeDisponivel - request.resource.data.quantidade
+        && presDepois.quantidadeReservada == presAntes.quantidadeReservada + request.resource.data.quantidade;
+    }
+
+    function cancelamentoAcopladoAoPresente(reservaId) {
+      let presPath = /databases/$(database)/documents/presentes/$(resource.data.presenteId);
+      let presAntes = get(presPath).data;
+      let presDepois = getAfter(presPath).data;
+      return presDepois.ultimaOperacaoReservaId == reservaId
+        && presDepois.ultimaOperacaoTipo == 'cancelamento'
+        && presDepois.quantidadeDisponivel == presAntes.quantidadeDisponivel + resource.data.quantidade
+        && presDepois.quantidadeReservada == presAntes.quantidadeReservada - resource.data.quantidade;
+    }
+
+    function isValidPixConfig(data) {
+      return (!('pixHabilitado' in data) || data.pixHabilitado is bool)
+        && (!('pixBeneficiario' in data) || isOptionalString(data.pixBeneficiario, 120))
+        && (!('pixBanco' in data) || isOptionalString(data.pixBanco, 80))
+        && (!('pixTipoChave' in data) || isOptionalString(data.pixTipoChave, 40))
+        && (!('pixChave' in data) || isOptionalString(data.pixChave, 140))
+        && (!('pixQrCodeUrl' in data) || isOptionalString(data.pixQrCodeUrl, 500))
+        && (!('pixMensagem' in data) || isOptionalString(data.pixMensagem, 1000))
+        && (!('pixAtualizadoPorUid' in data)
+            || data.pixAtualizadoPorUid == null
+            || data.pixAtualizadoPorUid == request.auth.uid);
+    }
+
     // ------------------------------------------------------------------------
     // 1. ADMINISTRADORES (gerenciamento exclusivamente via Console/Admin SDK)
     // ------------------------------------------------------------------------
@@ -79,11 +143,13 @@ service cloud.firestore {
     }
 
     // ------------------------------------------------------------------------
-    // 2. CONFIGURAÇÕES DO EVENTO
+    // 2. CONFIGURAÇÕES DO EVENTO (inclui Configurações Pix públicas somente-leitura)
     // ------------------------------------------------------------------------
     match /configuracoes/{docId} {
       allow read: if true;
-      allow create, update: if isAdmin() && docId == 'evento';
+      allow create, update: if isAdmin()
+        && docId == 'evento'
+        && isValidPixConfig(request.resource.data);
       allow delete: if false;
     }
 
@@ -112,7 +178,7 @@ service cloud.firestore {
         && isNonEmptyString(request.resource.data.nomeNormalizado, 2, 160)
         && isOptionalString(request.resource.data.descricao, 600)
         && isNonEmptyString(request.resource.data.categoriaId, 1, 80)
-        && isOptionalString(request.resource.data.imagemUrl, 500)
+        && isOptionalString(request.resource.data.imagemUrl, 250000)
         && isOptionalString(request.resource.data.linkCompra, 500)
         && (request.resource.data.precoEstimado == null
             || (request.resource.data.precoEstimado is number && request.resource.data.precoEstimado >= 0))
@@ -144,34 +210,8 @@ service cloud.firestore {
         && isValidPresenteCounters(request.resource.data)
         && isNonEmptyString(request.resource.data.ultimaOperacaoReservaId, 8, 128)
         && (
-          // Caso A: Nova reserva vinculada via getAfter()
-          (
-            request.resource.data.ultimaOperacaoTipo == 'reserva'
-            && resource.data.ativo == true
-            && reservasEstaoAbertas()
-            && !exists(/databases/$(database)/documents/reservas/$(request.resource.data.ultimaOperacaoReservaId))
-            && getAfter(/databases/$(database)/documents/reservas/$(request.resource.data.ultimaOperacaoReservaId)).data.convidadoUid == request.auth.uid
-            && getAfter(/databases/$(database)/documents/reservas/$(request.resource.data.ultimaOperacaoReservaId)).data.presenteId == presenteId
-            && getAfter(/databases/$(database)/documents/reservas/$(request.resource.data.ultimaOperacaoReservaId)).data.status == 'reservado'
-            && request.resource.data.quantidadeDisponivel ==
-              resource.data.quantidadeDisponivel - getAfter(/databases/$(database)/documents/reservas/$(request.resource.data.ultimaOperacaoReservaId)).data.quantidade
-            && request.resource.data.quantidadeReservada ==
-              resource.data.quantidadeReservada + getAfter(/databases/$(database)/documents/reservas/$(request.resource.data.ultimaOperacaoReservaId)).data.quantidade
-          )
-          ||
-          // Caso B: Cancelamento de reserva ativa do próprio convidado
-          (
-            request.resource.data.ultimaOperacaoTipo == 'cancelamento'
-            && exists(/databases/$(database)/documents/reservas/$(request.resource.data.ultimaOperacaoReservaId))
-            && get(/databases/$(database)/documents/reservas/$(request.resource.data.ultimaOperacaoReservaId)).data.convidadoUid == request.auth.uid
-            && get(/databases/$(database)/documents/reservas/$(request.resource.data.ultimaOperacaoReservaId)).data.presenteId == presenteId
-            && get(/databases/$(database)/documents/reservas/$(request.resource.data.ultimaOperacaoReservaId)).data.status == 'reservado'
-            && getAfter(/databases/$(database)/documents/reservas/$(request.resource.data.ultimaOperacaoReservaId)).data.status == 'cancelado'
-            && request.resource.data.quantidadeDisponivel ==
-              resource.data.quantidadeDisponivel + get(/databases/$(database)/documents/reservas/$(request.resource.data.ultimaOperacaoReservaId)).data.quantidade
-            && request.resource.data.quantidadeReservada ==
-              resource.data.quantidadeReservada - get(/databases/$(database)/documents/reservas/$(request.resource.data.ultimaOperacaoReservaId)).data.quantidade
-          )
+          convidadoReservaPresenteValida(presenteId)
+          || convidadoCancelaPresenteValida(presenteId)
         );
     }
 
@@ -179,7 +219,9 @@ service cloud.firestore {
     // 5. RESERVAS (privadas — somente próprio convidado ou administrador)
     // ------------------------------------------------------------------------
     match /reservas/{reservaId} {
-      allow read: if isAdmin()
+      allow get: if isAdmin()
+        || (isSignedIn() && (resource == null || resource.data.convidadoUid == request.auth.uid));
+      allow list: if isAdmin()
         || (isSignedIn() && resource.data.convidadoUid == request.auth.uid);
 
       // Criação de reserva: acoplada atomicamente à atualização do presente
@@ -209,15 +251,7 @@ service cloud.firestore {
         && request.resource.data.canceladoEm == null
         && request.resource.data.recebidoEm == null
         && reservasEstaoAbertas()
-        && exists(/databases/$(database)/documents/presentes/$(request.resource.data.presenteId))
-        && get(/databases/$(database)/documents/presentes/$(request.resource.data.presenteId)).data.ativo == true
-        && get(/databases/$(database)/documents/presentes/$(request.resource.data.presenteId)).data.quantidadeDisponivel >= request.resource.data.quantidade
-        && getAfter(/databases/$(database)/documents/presentes/$(request.resource.data.presenteId)).data.ultimaOperacaoReservaId == reservaId
-        && getAfter(/databases/$(database)/documents/presentes/$(request.resource.data.presenteId)).data.ultimaOperacaoTipo == 'reserva'
-        && getAfter(/databases/$(database)/documents/presentes/$(request.resource.data.presenteId)).data.quantidadeDisponivel ==
-          get(/databases/$(database)/documents/presentes/$(request.resource.data.presenteId)).data.quantidadeDisponivel - request.resource.data.quantidade
-        && getAfter(/databases/$(database)/documents/presentes/$(request.resource.data.presenteId)).data.quantidadeReservada ==
-          get(/databases/$(database)/documents/presentes/$(request.resource.data.presenteId)).data.quantidadeReservada + request.resource.data.quantidade;
+        && reservaAcopladaAoPresente(reservaId);
 
       // Cancelamento pelo próprio convidado (somente se status atual == 'reservado')
       allow update: if isSignedIn()
@@ -231,12 +265,7 @@ service cloud.firestore {
         ])
         && request.resource.data.status == 'cancelado'
         && request.resource.data.canceladoEm != null
-        && getAfter(/databases/$(database)/documents/presentes/$(resource.data.presenteId)).data.ultimaOperacaoReservaId == reservaId
-        && getAfter(/databases/$(database)/documents/presentes/$(resource.data.presenteId)).data.ultimaOperacaoTipo == 'cancelamento'
-        && getAfter(/databases/$(database)/documents/presentes/$(resource.data.presenteId)).data.quantidadeDisponivel ==
-          get(/databases/$(database)/documents/presentes/$(resource.data.presenteId)).data.quantidadeDisponivel + resource.data.quantidade
-        && getAfter(/databases/$(database)/documents/presentes/$(resource.data.presenteId)).data.quantidadeReservada ==
-          get(/databases/$(database)/documents/presentes/$(resource.data.presenteId)).data.quantidadeReservada - resource.data.quantidade;
+        && cancelamentoAcopladoAoPresente(reservaId);
 
       // Atualização administrativa (marcar recebido ou cancelar)
       allow update: if isAdmin()
@@ -249,7 +278,9 @@ service cloud.firestore {
     // 6. PRESENTES LIVRES (privado — com dados pessoais do convidado)
     // ------------------------------------------------------------------------
     match /presentes_livres/{livreId} {
-      allow read: if isAdmin()
+      allow get: if isAdmin()
+        || (isSignedIn() && (resource == null || resource.data.convidadoUid == request.auth.uid));
+      allow list: if isAdmin()
         || (isSignedIn() && resource.data.convidadoUid == request.auth.uid);
 
       allow create: if isSignedIn()
@@ -344,3 +375,4 @@ service cloud.firestore {
     }
   }
 }
+

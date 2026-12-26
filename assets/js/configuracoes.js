@@ -11,9 +11,11 @@ import {
   setDoc,
   writeBatch,
 } from 'https://www.gstatic.com/firebasejs/11.3.1/firebase-firestore.js';
-import { db, isFirebaseConfigured } from './firebase-config.js';
+import { auth, db, isFirebaseConfigured } from './firebase-config.js';
 import {
+  IMAGEM_PIX_QR_PADRAO,
   normalizarTexto,
+  PIX_PADRAO,
   TEXTOS_OFICIAIS,
   validarUrlSegura,
 } from './utils.js';
@@ -34,6 +36,15 @@ export const CONFIGURACAO_FALLBACK = Object.freeze({
   exibirContagemRegressiva: false,
   exibirPrecos: false,
   exibirLinksCompra: true,
+  pixHabilitado: PIX_PADRAO.pixHabilitado,
+  pixBeneficiario: PIX_PADRAO.pixBeneficiario,
+  pixBanco: PIX_PADRAO.pixBanco,
+  pixTipoChave: PIX_PADRAO.pixTipoChave,
+  pixChave: PIX_PADRAO.pixChave,
+  pixQrCodeUrl: PIX_PADRAO.pixQrCodeUrl,
+  pixMensagem: PIX_PADRAO.pixMensagem,
+  pixAtualizadoPorUid: null,
+  pixAtualizadoEm: null,
 });
 
 export function observarConfiguracoes(onData, onError) {
@@ -91,6 +102,53 @@ export async function salvarConfiguracoesEvento(dados) {
     exibirContagemRegressiva: Boolean(dados.exibirContagemRegressiva),
     exibirPrecos: Boolean(dados.exibirPrecos),
     exibirLinksCompra: Boolean(dados.exibirLinksCompra),
+    atualizadoEm: serverTimestamp(),
+  };
+
+  await setDoc(doc(db, 'configuracoes', 'evento'), payload, { merge: true });
+  return payload;
+}
+
+/**
+ * Salva as configurações de contribuição via Pix registrando data e UID do administrador.
+ */
+export async function salvarConfiguracoesPix(dados) {
+  if (!isFirebaseConfigured || !db) {
+    throw new Error('Firebase não configurado.');
+  }
+
+  const adminUid = auth?.currentUser?.uid || null;
+  if (!adminUid) {
+    throw new Error('Sessão administrativa expirada. Faça login novamente.');
+  }
+
+  const pixBeneficiario = String(dados.pixBeneficiario || '').trim().slice(0, 120);
+  const pixBanco = String(dados.pixBanco || '').trim().slice(0, 80);
+  const pixTipoChave = String(dados.pixTipoChave || 'Telefone').trim().slice(0, 40);
+  const pixChave = String(dados.pixChave || '').trim().slice(0, 140);
+  const pixMensagem = String(dados.pixMensagem || PIX_PADRAO.pixMensagem).trim().slice(0, 1000);
+  const qrRaw = String(dados.pixQrCodeUrl || '').trim();
+  const pixQrCodeUrl = qrRaw ? validarUrlSegura(qrRaw, true) : IMAGEM_PIX_QR_PADRAO;
+
+  if (qrRaw && !pixQrCodeUrl) {
+    throw new Error('O caminho do QR Code Pix deve ser uma URL https:// ou caminho relativo ./assets/...');
+  }
+
+  const pixHabilitado = Boolean(dados.pixHabilitado);
+  if (pixHabilitado && (!pixBeneficiario || !pixChave)) {
+    throw new Error('Informe o nome da beneficiária e a chave Pix para manter o Pix habilitado.');
+  }
+
+  const payload = {
+    pixHabilitado,
+    pixBeneficiario,
+    pixBanco,
+    pixTipoChave,
+    pixChave,
+    pixQrCodeUrl,
+    pixMensagem,
+    pixAtualizadoPorUid: adminUid,
+    pixAtualizadoEm: serverTimestamp(),
     atualizadoEm: serverTimestamp(),
   };
 
@@ -207,3 +265,4 @@ export async function importarDadosIniciaisIdempotente() {
     presentesIgnorados,
   };
 }
+

@@ -10,8 +10,8 @@
 import {
   collection,
   doc,
+  getDoc,
   onSnapshot,
-  orderBy,
   query,
   runTransaction,
   serverTimestamp,
@@ -57,15 +57,14 @@ export function observarMeusPresentesLivres(uid, onData, onError) {
     onData([]);
     return () => {};
   }
-  const q = query(
-    collection(db, 'presentes_livres'),
-    where('convidadoUid', '==', uid),
-    orderBy('criadoEm', 'desc'),
-  );
+  const q = query(collection(db, 'presentes_livres'), where('convidadoUid', '==', uid));
   return onSnapshot(
     q,
     (snap) => {
-      onData(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      const lista = snap.docs
+        .map((d) => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => (b.criadoEm?.seconds || 0) - (a.criadoEm?.seconds || 0));
+      onData(lista);
     },
     (err) => {
       if (onError) onError(err);
@@ -120,43 +119,56 @@ export async function registrarPresenteLivre({
   const publicoRef = doc(db, 'presentes_livres_publicos', livreId);
   const configRef = doc(db, 'configuracoes', 'evento');
 
-  await runTransaction(db, async (tx) => {
-    const [configSnap, existenteSnap] = await Promise.all([
-      tx.get(configRef),
-      tx.get(privadoRef),
-    ]);
+  try {
+    await runTransaction(db, async (tx) => {
+      const configSnap = await tx.get(configRef);
 
-    if (existenteSnap.exists()) return;
+      if (configSnap.exists() && configSnap.data().reservasHabilitadas === false) {
+        throw new Error('O período de registro de presentes está encerrado no momento.');
+      }
 
-    if (configSnap.exists() && configSnap.data().reservasHabilitadas === false) {
-      throw new Error('O período de registro de presentes está encerrado no momento.');
+      const agora = serverTimestamp();
+
+      tx.set(privadoRef, {
+        id: livreId,
+        convidadoUid: usuario.uid,
+        nomeConvidado: nomeLimpo,
+        whatsapp: whatsappLimpo,
+        nomePresente: presenteLimpo,
+        nomeNormalizado: presenteNorm,
+        descricao: descricaoLimpa,
+        quantidade: qtd,
+        mensagem: mensagemLimpa,
+        status: 'reservado',
+        criadoEm: agora,
+        atualizadoEm: agora,
+      });
+
+      tx.set(publicoRef, {
+        id: livreId,
+        nomePresente: presenteLimpo,
+        nomeNormalizado: presenteNorm,
+        quantidade: qtd,
+        status: 'reservado',
+      });
+    });
+  } catch (err) {
+    if (err?.code === 'permission-denied') {
+      try {
+        const jaExiste = await getDoc(privadoRef);
+        if (jaExiste.exists() && jaExiste.data().convidadoUid === usuario.uid) {
+          salvarPreferenciaConvidado(nomeLimpo, whatsappLimpo || '');
+          return { id: livreId, nomePresente: presenteLimpo, quantidade: qtd };
+        }
+      } catch {
+        // Propaga o erro tratado abaixo
+      }
+      throw new Error(
+        'Permissão negada pelo Firestore ao registrar o presente livre. Publique o arquivo firestore.rules atualizado no Firebase Console e verifique se a autenticação anônima está ativada.',
+      );
     }
-
-    const agora = serverTimestamp();
-
-    tx.set(privadoRef, {
-      id: livreId,
-      convidadoUid: usuario.uid,
-      nomeConvidado: nomeLimpo,
-      whatsapp: whatsappLimpo,
-      nomePresente: presenteLimpo,
-      nomeNormalizado: presenteNorm,
-      descricao: descricaoLimpa,
-      quantidade: qtd,
-      mensagem: mensagemLimpa,
-      status: 'reservado',
-      criadoEm: agora,
-      atualizadoEm: agora,
-    });
-
-    tx.set(publicoRef, {
-      id: livreId,
-      nomePresente: presenteLimpo,
-      nomeNormalizado: presenteNorm,
-      quantidade: qtd,
-      status: 'reservado',
-    });
-  });
+    throw err;
+  }
 
   salvarPreferenciaConvidado(nomeLimpo, whatsappLimpo || '');
   return { id: livreId, nomePresente: presenteLimpo, quantidade: qtd };
@@ -230,3 +242,4 @@ export async function atualizarStatusPresenteLivreAdmin(livreId, novoStatus) {
     }
   });
 }
+

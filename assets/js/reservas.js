@@ -13,8 +13,8 @@
 import {
   collection,
   doc,
+  getDoc,
   onSnapshot,
-  orderBy,
   query,
   runTransaction,
   serverTimestamp,
@@ -76,89 +76,99 @@ export async function reservarPresenteTransacional({
   const reservaRef = doc(db, 'reservas', reservaId);
   const configRef = doc(db, 'configuracoes', 'evento');
 
-  const resultado = await runTransaction(db, async (tx) => {
-    const [configSnap, presenteSnap, reservaExistenteSnap] = await Promise.all([
-      tx.get(configRef),
-      tx.get(presenteRef),
-      tx.get(reservaRef),
-    ]);
+  let resultado;
+  try {
+    resultado = await runTransaction(db, async (tx) => {
+      const [configSnap, presenteSnap] = await Promise.all([
+        tx.get(configRef),
+        tx.get(presenteRef),
+      ]);
 
-    // Idempotência: evita duplicidade se a mesma operação for reenviada
-    if (reservaExistenteSnap.exists()) {
+      if (configSnap.exists() && configSnap.data().reservasHabilitadas === false) {
+        throw new Error('O período de reservas está encerrado no momento.');
+      }
+
+      if (!presenteSnap.exists()) {
+        throw new Error('Este presente não foi encontrado na lista.');
+      }
+
+      const presente = presenteSnap.data();
+      if (presente.ativo !== true) {
+        throw new Error('Este presente não está mais disponível para seleção.');
+      }
+
+      const desejada = Number(presente.quantidadeDesejada);
+      const disponivel = Number(presente.quantidadeDisponivel);
+      const reservada = Number(presente.quantidadeReservada);
+      const recebida = Number(presente.quantidadeRecebida);
+
+      if (disponivel <= 0) {
+        throw new Error('Que pena! Este presente acabou de ser escolhido por outra pessoa.');
+      }
+
+      if (qtd > disponivel) {
+        throw new Error(
+          `Restam apenas ${disponivel} unidade(s) disponível(is) deste presente no momento.`,
+        );
+      }
+
+      const novaDisponivel = disponivel - qtd;
+      const novaReservada = reservada + qtd;
+
+      if (!validarInvarianteContadores(desejada, novaDisponivel, novaReservada, recebida)) {
+        throw new Error('Inconsistência detectada nos contadores do presente. Tente novamente.');
+      }
+
+      const agora = serverTimestamp();
+
+      tx.set(reservaRef, {
+        id: reservaId,
+        presenteId,
+        convidadoUid: usuario.uid,
+        nomeConvidado: nomeLimpo,
+        whatsapp: whatsappLimpo,
+        quantidade: qtd,
+        mensagem: mensagemLimpa,
+        status: 'reservado',
+        criadoEm: agora,
+        atualizadoEm: agora,
+        canceladoEm: null,
+        recebidoEm: null,
+      });
+
+      tx.update(presenteRef, {
+        quantidadeDisponivel: novaDisponivel,
+        quantidadeReservada: novaReservada,
+        ultimaOperacaoReservaId: reservaId,
+        ultimaOperacaoTipo: 'reserva',
+        atualizadoEm: agora,
+      });
+
       return {
         reservaId,
-        jaProcessada: true,
-        presenteNome: presenteSnap.exists() ? presenteSnap.data().nome : '',
+        jaProcessada: false,
+        presenteNome: presente.nome,
+        quantidade: qtd,
       };
-    }
-
-    if (configSnap.exists() && configSnap.data().reservasHabilitadas === false) {
-      throw new Error('O período de reservas está encerrado no momento.');
-    }
-
-    if (!presenteSnap.exists()) {
-      throw new Error('Este presente não foi encontrado na lista.');
-    }
-
-    const presente = presenteSnap.data();
-    if (presente.ativo !== true) {
-      throw new Error('Este presente não está mais disponível para seleção.');
-    }
-
-    const desejada = Number(presente.quantidadeDesejada);
-    const disponivel = Number(presente.quantidadeDisponivel);
-    const reservada = Number(presente.quantidadeReservada);
-    const recebida = Number(presente.quantidadeRecebida);
-
-    if (disponivel <= 0) {
-      throw new Error('Que pena! Este presente acabou de ser escolhido por outra pessoa.');
-    }
-
-    if (qtd > disponivel) {
+    });
+  } catch (err) {
+    // Idempotência: se o mesmo operacaoId já tiver sido gravado numa tentativa anterior
+    if (err?.code === 'permission-denied') {
+      try {
+        const jaExiste = await getDoc(reservaRef);
+        if (jaExiste.exists() && jaExiste.data().convidadoUid === usuario.uid) {
+          salvarPreferenciaConvidado(nomeLimpo, whatsappLimpo || '');
+          return { reservaId, jaProcessada: true, presenteNome: '', quantidade: qtd };
+        }
+      } catch {
+        // Propaga o erro tratado abaixo
+      }
       throw new Error(
-        `Restam apenas ${disponivel} unidade(s) disponível(is) deste presente no momento.`,
+        'Permissão negada pelo Firestore ao registrar a reserva. Publique o arquivo firestore.rules atualizado no Firebase Console e verifique se a autenticação anônima está ativada.',
       );
     }
-
-    const novaDisponivel = disponivel - qtd;
-    const novaReservada = reservada + qtd;
-
-    if (!validarInvarianteContadores(desejada, novaDisponivel, novaReservada, recebida)) {
-      throw new Error('Inconsistência detectada nos contadores do presente. Tente novamente.');
-    }
-
-    const agora = serverTimestamp();
-
-    tx.set(reservaRef, {
-      id: reservaId,
-      presenteId,
-      convidadoUid: usuario.uid,
-      nomeConvidado: nomeLimpo,
-      whatsapp: whatsappLimpo,
-      quantidade: qtd,
-      mensagem: mensagemLimpa,
-      status: 'reservado',
-      criadoEm: agora,
-      atualizadoEm: agora,
-      canceladoEm: null,
-      recebidoEm: null,
-    });
-
-    tx.update(presenteRef, {
-      quantidadeDisponivel: novaDisponivel,
-      quantidadeReservada: novaReservada,
-      ultimaOperacaoReservaId: reservaId,
-      ultimaOperacaoTipo: 'reserva',
-      atualizadoEm: agora,
-    });
-
-    return {
-      reservaId,
-      jaProcessada: false,
-      presenteNome: presente.nome,
-      quantidade: qtd,
-    };
-  });
+    throw err;
+  }
 
   salvarPreferenciaConvidado(nomeLimpo, whatsappLimpo || '');
   return resultado;
@@ -356,18 +366,18 @@ export function observarReservasDoConvidado(uid, onData, onError) {
     onData([]);
     return () => {};
   }
-  const q = query(
-    collection(db, 'reservas'),
-    where('convidadoUid', '==', uid),
-    orderBy('criadoEm', 'desc'),
-  );
+  const q = query(collection(db, 'reservas'), where('convidadoUid', '==', uid));
   return onSnapshot(
     q,
     (snapshot) => {
-      onData(snapshot.docs.map((d) => ({ id: d.id, ...d.data() })));
+      const lista = snapshot.docs
+        .map((d) => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => (b.criadoEm?.seconds || 0) - (a.criadoEm?.seconds || 0));
+      onData(lista);
     },
     (err) => {
       if (onError) onError(err);
     },
   );
 }
+

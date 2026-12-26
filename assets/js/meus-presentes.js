@@ -11,6 +11,7 @@ import {
 import { garantirConvidadoAutenticado } from './auth.js';
 import { observarConfiguracoes } from './configuracoes.js';
 import { db, isFirebaseConfigured } from './firebase-config.js';
+import { atualizarConfiguracoesPix, inicializarModalPix } from './pix.js';
 import {
   cancelarPresenteLivreConvidado,
   observarMeusPresentesLivres,
@@ -193,6 +194,7 @@ function renderizarLista() {
 async function iniciar() {
   registrarServiceWorker();
   inicializarCompartilhamentoModal();
+  inicializarModalPix();
   atualizarIcones();
 
   modalCancelarCtrl = criarControladorModal(document.getElementById('modal-cancelar'));
@@ -208,6 +210,7 @@ async function iniciar() {
   }
 
   const uConfig = observarConfiguracoes((cfg) => {
+    atualizarConfiguracoesPix(cfg);
     const contatoEl = document.getElementById('contato-suporte-texto');
     if (contatoEl && cfg.contatoEvento) {
       contatoEl.textContent = `fale com Rafaela & Samuel (${cfg.contatoEvento}) para apoio no cancelamento ou consulta.`;

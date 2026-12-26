@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'cha-casa-nova-rs-v2.0.0';
+const CACHE_VERSION = 'cha-casa-nova-rs-v2.2.0';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 
 const PRECACHE_ASSETS = [
@@ -25,6 +25,7 @@ const PRECACHE_ASSETS = [
   './assets/images/categorias/organizacao.jpg',
   './assets/images/categorias/decoracao.jpg',
   './assets/images/categorias/eletrodomesticos.jpg',
+  './assets/images/pix/qrcode-pix-rafaela.webp',
 ];
 
 self.addEventListener('install', (event) => {
@@ -92,7 +93,23 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Assets estáticos da mesma origem: Stale-while-revalidate seguro
+  // Scripts e estilos: Network-first para refletir atualizações imediatamente
+  if (url.origin === self.location.origin && (url.pathname.endsWith('.js') || url.pathname.endsWith('.css'))) {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response.ok) {
+            const clone = response.clone();
+            caches.open(STATIC_CACHE).then((cache) => cache.put(request, clone));
+          }
+          return response;
+        })
+        .catch(() => caches.match(request)),
+    );
+    return;
+  }
+
+  // Imagens e ícones estáticos da mesma origem: Stale-while-revalidate seguro
   if (url.origin === self.location.origin) {
     event.respondWith(
       caches.match(request).then((cached) => {

@@ -15,6 +15,7 @@ import {
 import { observarCategorias } from './categorias.js';
 import { CONFIGURACAO_FALLBACK, observarConfiguracoes } from './configuracoes.js';
 import { db, isFirebaseConfigured } from './firebase-config.js';
+import { atualizarConfiguracoesPix, inicializarModalPix } from './pix.js';
 import {
   observarPresentesLivresPublicos,
   registrarPresenteLivre,
@@ -761,6 +762,7 @@ function vincularEventos() {
 function iniciar() {
   registrarServiceWorker();
   inicializarCompartilhamentoModal();
+  inicializarModalPix();
   atualizarIcones();
 
   modalReservaCtrl = criarControladorModal(document.getElementById('modal-reserva'));
@@ -777,6 +779,7 @@ function iniciar() {
 
   const uConfig = observarConfiguracoes((cfg) => {
     estado.config = cfg;
+    atualizarConfiguracoesPix(cfg);
     document
       .getElementById('reservas-encerradas-banner')
       ?.classList.toggle('hidden', cfg.reservasHabilitadas !== false);

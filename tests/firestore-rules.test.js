@@ -278,4 +278,45 @@ describe('Firestore Security Rules — Chá de Casa Nova (Rafaela & Samuel)', ()
     await assertSucceeds(deleteDoc(doc(adminDb, 'presentes', 'jogo-panelas')));
     assert.ok(true);
   });
+
+  it('protege Configurações Pix contra alterações por convidados e exige auditoria do admin', async () => {
+    const guestDb = testEnv.authenticatedContext('guest-pix').firestore();
+    const adminDb = testEnv.authenticatedContext('admin-rafaela').firestore();
+
+    await assertFails(
+      setDoc(
+        doc(guestDb, 'configuracoes', 'evento'),
+        { pixChave: '+5500000000000', pixHabilitado: false },
+        { merge: true },
+      ),
+    );
+
+    // Admin não pode falsificar pixAtualizadoPorUid de outra conta
+    await assertFails(
+      setDoc(
+        doc(adminDb, 'configuracoes', 'evento'),
+        { pixHabilitado: true, pixAtualizadoPorUid: 'outro-uid' },
+        { merge: true },
+      ),
+    );
+
+    // Admin autorizado com próprio UID consegue atualizar configurações Pix
+    await assertSucceeds(
+      setDoc(
+        doc(adminDb, 'configuracoes', 'evento'),
+        {
+          pixHabilitado: true,
+          pixBeneficiario: 'Rafaela Araujo Diniz',
+          pixBanco: 'Itaú',
+          pixTipoChave: 'Telefone',
+          pixChave: '+55 (11) 98333-0233',
+          pixQrCodeUrl: './assets/images/pix/qrcode-pix-rafaela.webp',
+          pixAtualizadoPorUid: 'admin-rafaela',
+          pixAtualizadoEm: serverTimestamp(),
+        },
+        { merge: true },
+      ),
+    );
+  });
 });
+

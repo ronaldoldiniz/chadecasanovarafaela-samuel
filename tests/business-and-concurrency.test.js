@@ -15,12 +15,15 @@ import {
   buscarPossiveisDuplicidades,
   calcularIndicadoresDashboard,
   calcularSimilaridade,
+  formatarChavePixParaCopia,
   formatarDataBR,
   formatarMoedaBRL,
   formatarTelefoneBR,
   gerarCsvSeguro,
   normalizarTexto,
+  resolverImagemQrPix,
   sanitizarCelulaCsv,
+  validarImagemSegura,
   validarInvarianteContadores,
   validarUrlSegura,
 } from '../assets/js/utils.js';
@@ -180,6 +183,17 @@ describe('1. Regras de negócio, normalização e segurança de entradas', () =>
     assert.equal(validarUrlSegura('../segredo.txt', true), '');
     assert.equal(validarUrlSegura('./assets/images/presentes/presente-padrao.svg', true), './assets/images/presentes/presente-padrao.svg');
     assert.equal(validarUrlSegura('https://maps.google.com/?q=brasil', false), 'https://maps.google.com/?q=brasil');
+  });
+
+  it('valida imagens seguras: aceita HTTPS, relativas e data:image raster, mas bloqueia SVG e scripts', () => {
+    const jpegValido = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/';
+    assert.equal(validarImagemSegura(jpegValido), jpegValido);
+    assert.equal(validarImagemSegura('./assets/images/presentes/coz-jogo-panelas.jpg'), './assets/images/presentes/coz-jogo-panelas.jpg');
+    assert.equal(validarImagemSegura('https://exemplo.com/foto.jpg'), 'https://exemplo.com/foto.jpg');
+    assert.equal(validarImagemSegura('data:image/svg+xml;base64,PHN2Zz48c2NyaXB0Pjwvc2NyaXB0Pjwvc3ZnPg=='), '');
+    assert.equal(validarImagemSegura('data:text/html;base64,PHNjcmlwdD48L3NjcmlwdD4='), '');
+    assert.equal(validarImagemSegura('javascript:alert(1)'), '');
+    assert.equal(validarImagemSegura(`data:image/jpeg;base64,${'A'.repeat(250000)}`), '');
   });
 
   it('protege exportação CSV contra execução indevida de fórmulas (CSV Formula Injection)', () => {
@@ -386,5 +400,41 @@ describe('4. Integridade do catálogo inicial, arquivos PWA e caminhos relativos
     assert.equal(fbCfg.includes('firebase-storage'), false);
     assert.equal(fbCfg.includes('getAnalytics'), false);
     assert.equal(fbCfg.includes('getStorage'), false);
+  });
+
+  it('valida funcionalidade Pix (QR Code WebP lossless oficial, cópia da chave, validação de URL e proteção nas regras)', () => {
+    assert.equal(formatarChavePixParaCopia('+55 (11) 98333-0233', 'Telefone'), '+5511983330233');
+    assert.equal(formatarChavePixParaCopia('rafaela@exemplo.com', 'E-mail'), 'rafaela@exemplo.com');
+
+    assert.equal(
+      resolverImagemQrPix('./assets/images/pix/qrcode-pix-rafaela.webp'),
+      './assets/images/pix/qrcode-pix-rafaela.webp',
+    );
+    assert.equal(
+      resolverImagemQrPix('javascript:alert(1)'),
+      './assets/images/pix/qrcode-pix-rafaela.webp',
+    );
+    assert.equal(
+      resolverImagemQrPix('../segredo.png'),
+      './assets/images/pix/qrcode-pix-rafaela.webp',
+    );
+
+    const qrPath = resolve(ROOT, 'assets', 'images', 'pix', 'qrcode-pix-rafaela.webp');
+    assert.equal(existsSync(qrPath), true, 'QR Code Pix oficial ausente');
+    const qrBuf = readFileSync(qrPath);
+    assert.equal(qrBuf.subarray(0, 4).toString('ascii'), 'RIFF');
+    assert.equal(qrBuf.subarray(8, 12).toString('ascii'), 'WEBP');
+    assert.equal(qrBuf.subarray(12, 16).toString('ascii'), 'VP8L');
+
+    const seed = JSON.parse(readFileSync(resolve(ROOT, 'data', 'presentes-iniciais.json'), 'utf8'));
+    assert.equal(seed.configuracaoPadrao.pixHabilitado, true);
+    assert.equal(seed.configuracaoPadrao.pixBeneficiario, 'Rafaela Araujo Diniz');
+    assert.equal(seed.configuracaoPadrao.pixBanco, 'Itaú');
+    assert.equal(seed.configuracaoPadrao.pixChave, '+55 (11) 98333-0233');
+    assert.equal(seed.configuracaoPadrao.pixQrCodeUrl, './assets/images/pix/qrcode-pix-rafaela.webp');
+
+    const rules = readFileSync(resolve(ROOT, 'firestore.rules'), 'utf8');
+    assert.ok(rules.includes('isValidPixConfig'));
+    assert.ok(rules.includes('pixAtualizadoPorUid'));
   });
 });

@@ -66,6 +66,7 @@
           <a href="./index.html" class="nav-link is-active">Início</a>
           <a href="./presentes.html" class="nav-link">Lista de presentes</a>
           <a href="./presentes.html?presente-livre=1" class="nav-link">Outro presente</a>
+          <button type="button" data-open-pix class="nav-link">Presentear via Pix</button>
           <a href="./meus-presentes.html" class="nav-link">Meus presentes</a>
         </nav>
 
@@ -112,6 +113,10 @@
                 <i data-lucide="sparkles" aria-hidden="true"></i>
                 Quero dar outro presente
               </a>
+              <button type="button" data-open-pix class="btn btn-champagne">
+                <i data-lucide="qr-code" aria-hidden="true"></i>
+                Presentear via Pix
+              </button>
             </div>
           </div>
         </div>
@@ -124,6 +129,61 @@
             “Estamos construindo nosso novo lar e queremos compartilhar essa felicidade com pessoas
             especiais como você.”
           </p>
+        </div>
+      </section>
+
+      <!-- 2.5 Três Modalidades de Presente (Lista / Outro presente / Pix) -->
+      <section class="gift-modes-section" aria-label="Formas de presentear">
+        <div class="container">
+          <div class="gift-modes-grid">
+            <a href="./presentes.html" class="gift-mode-card">
+              <div>
+                <span class="gift-mode-icon" aria-hidden="true">
+                  <i data-lucide="gift"></i>
+                </span>
+                <h2 class="gift-mode-title">Escolher um presente</h2>
+                <p class="gift-mode-desc">
+                  Explore nossa lista por ambiente e reserve o item que desejar com disponibilidade em tempo real.
+                </p>
+              </div>
+              <span class="gift-mode-cta">
+                Ver lista de presentes
+                <i data-lucide="arrow-right" aria-hidden="true"></i>
+              </span>
+            </a>
+
+            <a href="./presentes.html?presente-livre=1" class="gift-mode-card">
+              <div>
+                <span class="gift-mode-icon terracotta" aria-hidden="true">
+                  <i data-lucide="sparkles"></i>
+                </span>
+                <h2 class="gift-mode-title">Oferecer outro presente</h2>
+                <p class="gift-mode-desc">
+                  Pensou em algo especial fora da lista? Registre sua escolha livre para evitar repetições.
+                </p>
+              </div>
+              <span class="gift-mode-cta">
+                Oferecer outro presente
+                <i data-lucide="arrow-right" aria-hidden="true"></i>
+              </span>
+            </a>
+
+            <button type="button" data-open-pix class="gift-mode-card is-pix">
+              <div>
+                <span class="gift-mode-icon" aria-hidden="true">
+                  <i data-lucide="heart-handshake"></i>
+                </span>
+                <h2 class="gift-mode-title">Presentear via Pix</h2>
+                <p class="gift-mode-desc">
+                  Contribua voluntariamente com qualquer valor para ajudar a construir o nosso novo lar.
+                </p>
+              </div>
+              <span class="gift-mode-cta">
+                Presentear via Pix
+                <i data-lucide="arrow-right" aria-hidden="true"></i>
+              </span>
+            </button>
+          </div>
         </div>
       </section>
 
@@ -237,7 +297,7 @@
       </section>
 
       <!-- 6. Presentes Livres ("Pensou em outro presente?") -->
-      <section class="home-section" style="padding-top: var(--space-4);" aria-labelledby="titulo-outro-presente">
+      <section class="home-section" style="padding-top: var(--space-4); padding-bottom: var(--space-6);" aria-labelledby="titulo-outro-presente">
         <div class="container">
           <div class="custom-gift-bento">
             <div>
@@ -252,6 +312,33 @@
               <i data-lucide="sparkles" aria-hidden="true"></i>
               Oferecer outro presente
             </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6.5 Contribuição Voluntária via Pix ("Seu carinho transforma nosso lar") -->
+      <section data-pix-section class="home-section" style="padding-top: 0;" aria-labelledby="titulo-pix-home">
+        <div class="container">
+          <div class="pix-bento">
+            <div class="pix-bento-head">
+              <span class="pix-bento-badge">
+                <i data-lucide="heart-handshake" aria-hidden="true"></i>
+                Contribuição via Pix
+              </span>
+              <h2 id="titulo-pix-home">Seu carinho transforma nosso lar</h2>
+              <p id="pix-section-mensagem" class="pix-bento-copy">Se você não tiver tempo de escolher um presente ou preferir contribuir de outra forma, também pode nos presentear via Pix, com o valor que desejar.
+
+Cada gesto de carinho nos ajudará a construir nosso novo lar e será recebido com muita gratidão.</p>
+              <p class="pix-bento-note">
+                “Mais importante do que o valor é ter você fazendo parte da nossa história.”
+              </p>
+            </div>
+            <div class="pix-bento-action">
+              <button type="button" data-open-pix class="btn btn-champagne">
+                <i data-lucide="qr-code" aria-hidden="true"></i>
+                Presentear via Pix
+              </button>
+            </div>
           </div>
         </div>
       </section>
@@ -285,6 +372,10 @@ Mais importante do que qualquer presente é ter você fazendo parte desse moment
         </div>
 
         <div class="footer-links">
+          <button type="button" data-open-pix>
+            <i data-lucide="qr-code" aria-hidden="true"></i>
+            Presentear via Pix
+          </button>
           <button type="button" data-open-share>
             <i data-lucide="share-2" aria-hidden="true"></i>
             Compartilhar
@@ -309,6 +400,10 @@ Mais importante do que qualquer presente é ter você fazendo parte desse moment
         <i data-lucide="sparkles" aria-hidden="true"></i>
         <span>Outro</span>
       </a>
+      <button type="button" data-open-pix class="bottom-nav-item">
+        <i data-lucide="qr-code" aria-hidden="true"></i>
+        <span>Pix</span>
+      </button>
       <a href="./meus-presentes.html" class="bottom-nav-item">
         <i data-lucide="heart-handshake" aria-hidden="true"></i>
         <span>Meus</span>

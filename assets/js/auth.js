@@ -13,7 +13,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/11.3.1/firebase-auth.js';
 import {
   doc,
-  getDoc,
+  getDocFromServer,
 } from 'https://www.gstatic.com/firebasejs/11.3.1/firebase-firestore.js';
 import { auth, db, isFirebaseConfigured } from './firebase-config.js';
 
@@ -49,8 +49,18 @@ export async function garantirConvidadoAutenticado() {
   const atual = await aguardarEstadoAuth();
   if (atual) return atual;
 
-  const credencial = await signInAnonymously(auth);
-  return credencial.user;
+  try {
+    const credencial = await signInAnonymously(auth);
+    return credencial.user;
+  } catch (err) {
+    const code = err?.code || '';
+    if (code === 'auth/admin-restricted-operation' || code === 'auth/operation-not-allowed') {
+      throw new Error(
+        'Não foi possível iniciar a sessão de convidado. Ative o provedor "Anônimo" em Firebase Authentication → Sign-in method.',
+      );
+    }
+    throw new Error('Não foi possível conectar ao serviço de autenticação agora. Tente novamente.');
+  }
 }
 
 export function observarSessao(callback) {
@@ -64,16 +74,20 @@ export function observarSessao(callback) {
 /**
  * Verifica no Firestore se o UID autenticado pertence a um administrador ativo.
  */
-export async function verificarAdministradorAtivo(uid) {
+export async function verificarAdministradorAtivo(uid, lancarErro = false) {
   if (!isFirebaseConfigured || !db || !uid) return null;
   try {
-    const snap = await getDoc(doc(db, 'administradores', uid));
+    const snap = await getDocFromServer(doc(db, 'administradores', uid));
     if (!snap.exists()) return null;
     const dados = snap.data();
     if (dados.ativo !== true) return null;
     return { uid: snap.id, ...dados };
-  } catch {
-    return null;
+  } catch (err) {
+    if (!lancarErro) return null;
+    if (err?.code === 'permission-denied') {
+      throw new Error('Sem permissão para validar o acesso administrativo. Verifique as regras do Firestore.');
+    }
+    throw new Error('Não foi possível validar o acesso administrativo agora. Tente novamente.');
   }
 }
 
@@ -104,13 +118,17 @@ export async function loginAdministrador(email, senha) {
     throw new Error('Não foi possível autenticar agora. Verifique sua conexão.');
   }
 
-  const admin = await verificarAdministradorAtivo(cred.user.uid);
-  if (!admin) {
+  try {
+    const admin = await verificarAdministradorAtivo(cred.user.uid, true);
+    if (!admin) {
+      await signOut(auth);
+      throw new Error('Esta conta não possui autorização administrativa ativa para este evento.');
+    }
+    return admin;
+  } catch (err) {
     await signOut(auth);
-    throw new Error('Esta conta não possui autorização administrativa ativa para este evento.');
+    throw err;
   }
-
-  return admin;
 }
 
 export async function solicitarRecuperacaoSenha(email) {
@@ -129,3 +147,4 @@ export async function encerrarSessao() {
     await signOut(auth);
   }
 }
+

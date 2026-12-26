@@ -16,6 +16,7 @@ import {
 import { observarCategorias } from './categorias.js';
 import { observarConfiguracoes } from './configuracoes.js';
 import { db, isFirebaseConfigured } from './firebase-config.js';
+import { atualizarConfiguracoesPix, inicializarModalPix } from './pix.js';
 import {
   atualizarIcones,
   criarIconeLucide,
@@ -115,6 +116,7 @@ function atualizarContagemRegressiva(cfg) {
 
 function aplicarConfiguracoesNaHome(cfg) {
   configAtual = cfg;
+  atualizarConfiguracoesPix(cfg);
 
   const eyebrowEl = document.getElementById('hero-eyebrow-text');
   const heroImgEl = document.getElementById('hero-bg-photo');
@@ -300,6 +302,7 @@ function renderizarPresentesDestaque(presentes) {
 function iniciar() {
   registrarServiceWorker();
   inicializarCompartilhamentoModal();
+  inicializarModalPix();
   renderizarCategoriasDestaque();
   atualizarIcones();
 

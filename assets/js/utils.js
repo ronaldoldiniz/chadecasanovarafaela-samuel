@@ -7,6 +7,19 @@ export const URL_OFICIAL = 'https://ronaldoldiniz.github.io/chadecasanovarafaela
 export const IMAGEM_PRESENTE_PADRAO = './assets/images/categorias/decoracao.jpg';
 export const IMAGEM_HERO_PADRAO = './assets/images/backgrounds/hero-home.jpg';
 export const IMAGEM_CASAL_PLACEHOLDER = IMAGEM_HERO_PADRAO;
+export const IMAGEM_PIX_QR_PADRAO = './assets/images/pix/qrcode-pix-rafaela.webp';
+
+export const PIX_PADRAO = Object.freeze({
+  pixHabilitado: true,
+  pixBeneficiario: 'Rafaela Araujo Diniz',
+  pixBanco: 'Itaú',
+  pixTipoChave: 'Telefone',
+  pixChave: '+55 (11) 98333-0233',
+  pixQrCodeUrl: IMAGEM_PIX_QR_PADRAO,
+  pixMensagem:
+    'Se você não tiver tempo de escolher um presente ou preferir contribuir de outra forma, também pode nos presentear via Pix, com o valor que desejar.\n\n' +
+    'Cada gesto de carinho nos ajudará a construir nosso novo lar e será recebido com muita gratidão.',
+});
 
 export const IMAGENS_CATEGORIAS = Object.freeze({
   cozinha: './assets/images/categorias/cozinha.jpg',
@@ -138,8 +151,11 @@ export function buscarPossiveisDuplicidades(nomeDigitado, presentes = [], presen
   return encontrados.sort((a, b) => b.score - a.score).slice(0, 6);
 }
 
+const MAX_DATA_IMAGE_CHARS = 240000;
+const SAFE_RASTER_DATA_IMAGE_RE = /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+
 /**
- * Valida se uma URL é segura para links externos ou imagens (bloqueia javascript:, data:, etc.).
+ * Valida se uma URL é segura para links externos ou caminhos relativos (bloqueia javascript:, data:, etc.).
  */
 export function validarUrlSegura(url, permitirRelativa = false) {
   const limpa = String(url ?? '').trim();
@@ -159,8 +175,87 @@ export function validarUrlSegura(url, permitirRelativa = false) {
   }
 }
 
+/**
+ * Valida URLs de imagem seguras: aceita HTTPS, caminhos relativos `./assets/...`
+ * ou imagens raster otimizadas (`data:image/jpeg|png|webp;base64,...`) dentro do limite seguro.
+ * Bloqueia `data:image/svg+xml`, `data:text/html`, `javascript:` e HTTP inseguro.
+ */
+export function validarImagemSegura(url) {
+  const limpa = String(url ?? '').trim();
+  if (!limpa) return '';
+  if (limpa.startsWith('data:')) {
+    if (limpa.length <= MAX_DATA_IMAGE_CHARS && SAFE_RASTER_DATA_IMAGE_RE.test(limpa)) {
+      return limpa;
+    }
+    return '';
+  }
+  return validarUrlSegura(limpa, true);
+}
+
+/**
+ * Redimensiona e comprime um arquivo de imagem selecionado no navegador para JPEG otimizado,
+ * permitindo armazenar fotos de presentes diretamente no Firestore sem precisar de Storage pago.
+ */
+export async function otimizarImagemArquivo(
+  file,
+  { maxLargura = 640, maxAltura = 480, maxChars = 180000 } = {},
+) {
+  if (!file || typeof file.type !== 'string' || !file.type.startsWith('image/')) {
+    throw new Error('Selecione um arquivo de imagem válido (JPG, PNG ou WebP).');
+  }
+  if (file.type === 'image/svg+xml') {
+    throw new Error('Arquivos SVG não são permitidos por segurança. Use JPG, PNG ou WebP.');
+  }
+  if (file.size > 15 * 1024 * 1024) {
+    throw new Error('A imagem selecionada é muito grande (máximo 15 MB antes da otimização).');
+  }
+
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const imagem = new Image();
+      imagem.onload = () => resolve(imagem);
+      imagem.onerror = () => reject(new Error('Não foi possível ler a imagem selecionada.'));
+      imagem.src = objectUrl;
+    });
+
+    const escala = Math.min(1, maxLargura / img.naturalWidth, maxAltura / img.naturalHeight);
+    const largura = Math.max(1, Math.round(img.naturalWidth * escala));
+    const altura = Math.max(1, Math.round(img.naturalHeight * escala));
+
+    const canvas = document.createElement('canvas');
+    canvas.width = largura;
+    canvas.height = altura;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Seu navegador não suportou o processamento da imagem.');
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, largura, altura);
+    ctx.drawImage(img, 0, 0, largura, altura);
+
+    let dataUrl = '';
+    for (const qualidade of [0.84, 0.74, 0.64, 0.52, 0.42]) {
+      dataUrl = canvas.toDataURL('image/jpeg', qualidade);
+      if (dataUrl.length <= maxChars) break;
+    }
+
+    if (!validarImagemSegura(dataUrl)) {
+      throw new Error('Não foi possível otimizar a imagem dentro do limite seguro. Tente uma foto menor.');
+    }
+
+    return {
+      dataUrl,
+      largura,
+      altura,
+      tamanhoKB: Math.max(1, Math.round((dataUrl.length * 3) / 4 / 1024)),
+    };
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
 export function resolverImagemPresente(url, categoriaId = '', itemId = '') {
-  const segura = validarUrlSegura(url, true);
+  const segura = validarImagemSegura(url);
   if (segura) return segura;
   if (itemId && /^[a-z0-9-]+$/.test(itemId)) {
     return `./assets/images/presentes/${itemId}.jpg`;
@@ -172,7 +267,32 @@ export function resolverImagemPresente(url, categoriaId = '', itemId = '') {
 }
 
 export function resolverImagemCasal(url) {
-  return validarUrlSegura(url, true) || IMAGEM_HERO_PADRAO;
+  return validarImagemSegura(url) || IMAGEM_HERO_PADRAO;
+}
+
+export function resolverImagemQrPix(url) {
+  return validarUrlSegura(url, true) || IMAGEM_PIX_QR_PADRAO;
+}
+
+/**
+ * Formata a chave Pix para cópia limpa em aplicativos bancários.
+ * Ex.: "+55 (11) 98333-0233" -> "+5511983330233" quando tipo for Telefone.
+ */
+export function formatarChavePixParaCopia(chave, tipoChave = 'Telefone') {
+  const limpa = String(chave ?? '').trim();
+  if (!limpa) return '';
+  const tipoNorm = normalizarTexto(tipoChave);
+  if (tipoNorm === 'telefone' || tipoNorm === 'celular') {
+    const temMais = limpa.startsWith('+');
+    const digitos = limpa.replace(/\D/g, '');
+    if (!digitos) return limpa;
+    if (temMais) return `+${digitos}`;
+    return digitos.startsWith('55') ? `+${digitos}` : `+55${digitos}`;
+  }
+  if (tipoNorm === 'cpf' || tipoNorm === 'cnpj') {
+    return limpa.replace(/\D/g, '');
+  }
+  return limpa;
 }
 
 export function formatarMoedaBRL(valor) {

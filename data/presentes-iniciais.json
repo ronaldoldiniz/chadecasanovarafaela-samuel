@@ -15,7 +15,14 @@
     "reservasHabilitadas": true,
     "exibirContagemRegressiva": false,
     "exibirPrecos": false,
-    "exibirLinksCompra": true
+    "exibirLinksCompra": true,
+    "pixHabilitado": true,
+    "pixBeneficiario": "Rafaela Araujo Diniz",
+    "pixBanco": "Itaú",
+    "pixTipoChave": "Telefone",
+    "pixChave": "+55 (11) 98333-0233",
+    "pixQrCodeUrl": "./assets/images/pix/qrcode-pix-rafaela.webp",
+    "pixMensagem": "Se você não tiver tempo de escolher um presente ou preferir contribuir de outra forma, também pode nos presentear via Pix, com o valor que desejar.\n\nCada gesto de carinho nos ajudará a construir nosso novo lar e será recebido com muita gratidão."
   },
   "categorias": [
     {
