@@ -367,42 +367,77 @@
 
 .countdown-compact {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-4);
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--color-border);
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--color-forest);
+  color: var(--color-offwhite);
+}
+
+@media (min-width: 768px) {
+  .countdown-compact {
+    flex-direction: row;
+    align-items: center;
+    padding: var(--space-6) var(--space-6);
+  }
+}
+
+.countdown-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.countdown-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-champagne);
+}
+
+.countdown-eyebrow svg {
+  width: 14px;
+  height: 14px;
 }
 
 .countdown-title {
-  font-size: 0.85rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.65rem);
   font-weight: 600;
-  color: var(--color-forest);
+  color: var(--color-white);
+  line-height: 1.15;
 }
 
 .countdown-cards {
   display: grid;
-  grid-template-columns: repeat(4, minmax(56px, 1fr));
+  grid-template-columns: repeat(4, minmax(60px, 1fr));
   gap: var(--space-2);
   width: 100%;
-  max-width: 320px;
+  max-width: 380px;
 }
 
 .countdown-card {
-  background: var(--color-offwhite);
-  border: 1px solid var(--color-border);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(216, 198, 166, 0.28);
   border-radius: var(--radius-sm);
-  padding: 0.55rem 0.35rem;
+  padding: 0.7rem 0.35rem;
   text-align: center;
 }
 
 .countdown-num {
   display: block;
   font-family: var(--font-display);
-  font-size: 1.45rem;
+  font-size: clamp(1.6rem, 1.35rem + 0.8vw, 2.25rem);
   font-weight: 700;
-  color: var(--color-forest);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-champagne);
   line-height: 1;
 }
 
@@ -411,9 +446,9 @@
   font-size: 0.65rem;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--color-graphite-subtle);
-  margin-top: 0.25rem;
+  letter-spacing: 0.08em;
+  color: rgba(248, 246, 240, 0.8);
+  margin-top: 0.35rem;
 }
 
 /* 5. Categorias em Destaque ("Presentes para nosso lar") */

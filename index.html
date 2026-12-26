@@ -137,7 +137,86 @@
         </div>
       </section>
 
-      <!-- 2.5 Três Modalidades de Presente (Lista / Outro presente / Pix) -->
+      <!-- 2.5 Informações do Evento + Cronômetro Decrescente -->
+      <section id="informacoes-evento" class="event-strip-section" aria-label="Informações do evento e contagem regressiva">
+        <div class="container">
+          <div class="event-bento">
+            <div id="countdown-box" class="countdown-compact" aria-live="polite">
+              <div class="countdown-head">
+                <span class="countdown-eyebrow">
+                  <i data-lucide="clock" aria-hidden="true"></i>
+                  Contagem regressiva
+                </span>
+                <p id="countdown-label" class="countdown-title">Falta pouco para celebrarmos juntos</p>
+              </div>
+              <div class="countdown-cards">
+                <div class="countdown-card">
+                  <span id="cd-dias" class="countdown-num">00</span>
+                  <span class="countdown-lbl">Dias</span>
+                </div>
+                <div class="countdown-card">
+                  <span id="cd-horas" class="countdown-num">00</span>
+                  <span class="countdown-lbl">Horas</span>
+                </div>
+                <div class="countdown-card">
+                  <span id="cd-minutos" class="countdown-num">00</span>
+                  <span class="countdown-lbl">Minutos</span>
+                </div>
+                <div class="countdown-card">
+                  <span id="cd-segundos" class="countdown-num">00</span>
+                  <span class="countdown-lbl">Segundos</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="event-facts-grid">
+              <div id="fact-data" class="event-fact">
+                <span class="event-fact-icon" aria-hidden="true">
+                  <i data-lucide="calendar"></i>
+                </span>
+                <div>
+                  <p class="event-fact-label">Data</p>
+                  <p id="event-date-value" class="event-fact-value">16/01/2027</p>
+                </div>
+              </div>
+
+              <div id="fact-horario" class="event-fact hidden">
+                <span class="event-fact-icon terracotta" aria-hidden="true">
+                  <i data-lucide="clock"></i>
+                </span>
+                <div>
+                  <p class="event-fact-label">Horário</p>
+                  <p id="event-time-value" class="event-fact-value"></p>
+                </div>
+              </div>
+
+              <div id="fact-local" class="event-fact">
+                <span class="event-fact-icon" aria-hidden="true">
+                  <i data-lucide="map-pin"></i>
+                </span>
+                <div>
+                  <p class="event-fact-label">Endereço</p>
+                  <p id="event-location-value" class="event-fact-value">Rua Olímpio Soares de Carvalho, 205 - Parque Grajaú</p>
+                  <p id="event-address-value" class="event-fact-sub hidden"></p>
+                  <a
+                    id="event-map-link"
+                    href="https://www.google.com/maps/search/?api=1&query=Rua%20Ol%C3%ADmpio%20Soares%20de%20Carvalho%2C%20205%20-%20Parque%20Graja%C3%BA"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn btn-secondary btn-sm"
+                    style="margin-top: 0.6rem;"
+                  >
+                    <i data-lucide="navigation" aria-hidden="true"></i>
+                    Como chegar
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Três Modalidades de Presente (Lista / Outro presente / Pix) -->
       <section class="gift-modes-section" aria-label="Formas de presentear">
         <div class="container">
           <div class="gift-modes-grid">
@@ -188,79 +267,6 @@
                 <i data-lucide="arrow-right" aria-hidden="true"></i>
               </span>
             </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- 3. Informações do Evento (atualizadas automaticamente pelo Firestore) -->
-      <section id="informacoes-evento" class="event-strip-section" aria-label="Informações do evento">
-        <div class="container">
-          <div class="event-bento">
-            <div class="event-facts-grid">
-              <div id="fact-data" class="event-fact">
-                <span class="event-fact-icon" aria-hidden="true">
-                  <i data-lucide="calendar"></i>
-                </span>
-                <div>
-                  <p class="event-fact-label">Data</p>
-                  <p id="event-date-value" class="event-fact-value">16/01/2027</p>
-                </div>
-              </div>
-
-              <div id="fact-horario" class="event-fact hidden">
-                <span class="event-fact-icon terracotta" aria-hidden="true">
-                  <i data-lucide="clock"></i>
-                </span>
-                <div>
-                  <p class="event-fact-label">Horário</p>
-                  <p id="event-time-value" class="event-fact-value"></p>
-                </div>
-              </div>
-
-              <div id="fact-local" class="event-fact">
-                <span class="event-fact-icon" aria-hidden="true">
-                  <i data-lucide="map-pin"></i>
-                </span>
-                <div>
-                  <p class="event-fact-label">Endereço</p>
-                  <p id="event-location-value" class="event-fact-value">Rua Olímpio Soares de Carvalho, 205 - Parque Grajaú</p>
-                  <p id="event-address-value" class="event-fact-sub hidden"></p>
-                  <a
-                    id="event-map-link"
-                    href="https://www.google.com/maps/search/?api=1&query=Rua%20Ol%C3%ADmpio%20Soares%20de%20Carvalho%2C%20205%20-%20Parque%20Graja%C3%BA"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="btn btn-secondary btn-sm"
-                    style="margin-top: 0.6rem;"
-                  >
-                    <i data-lucide="navigation" aria-hidden="true"></i>
-                    Como chegar
-                  </a>
-                </div>
-              </div>
-            </div>
-
-            <div id="countdown-box" class="countdown-compact" aria-live="polite">
-              <p id="countdown-label" class="countdown-title">Contagem regressiva para o encontro</p>
-              <div class="countdown-cards">
-                <div class="countdown-card">
-                  <span id="cd-dias" class="countdown-num">00</span>
-                  <span class="countdown-lbl">Dias</span>
-                </div>
-                <div class="countdown-card">
-                  <span id="cd-horas" class="countdown-num">00</span>
-                  <span class="countdown-lbl">Horas</span>
-                </div>
-                <div class="countdown-card">
-                  <span id="cd-minutos" class="countdown-num">00</span>
-                  <span class="countdown-lbl">Min</span>
-                </div>
-                <div class="countdown-card">
-                  <span id="cd-segundos" class="countdown-num">00</span>
-                  <span class="countdown-lbl">Seg</span>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </section>
