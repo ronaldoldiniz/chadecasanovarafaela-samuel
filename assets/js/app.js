@@ -170,10 +170,18 @@ function aplicarConfiguracoesNaHome(cfg) {
   }
   if (factLocal && valLocal) {
     factLocal.classList.toggle('hidden', !temLocal && !temEnd);
-    valLocal.textContent = temLocal ? cfg.localEvento : 'Local do evento';
-    if (valEnd) {
-      valEnd.textContent = temEnd ? cfg.enderecoEvento : '';
-      valEnd.classList.toggle('hidden', !temEnd);
+    if (temLocal) {
+      valLocal.textContent = cfg.localEvento;
+      if (valEnd) {
+        valEnd.textContent = temEnd ? cfg.enderecoEvento : '';
+        valEnd.classList.toggle('hidden', !temEnd);
+      }
+    } else if (temEnd) {
+      valLocal.textContent = cfg.enderecoEvento;
+      if (valEnd) {
+        valEnd.textContent = '';
+        valEnd.classList.add('hidden');
+      }
     }
   }
   if (mapBtn) {

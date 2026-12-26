@@ -25,15 +25,16 @@ export const CONFIGURACAO_FALLBACK = Object.freeze({
   nomeCasal: TEXTOS_OFICIAIS.nomeCasal,
   slogan: TEXTOS_OFICIAIS.slogan,
   mensagemBoasVindas: TEXTOS_OFICIAIS.mensagemBoasVindas,
-  dataEvento: '',
+  dataEvento: '2027-01-16',
   horarioEvento: '',
   localEvento: '',
-  enderecoEvento: '',
-  linkMaps: '',
+  enderecoEvento: 'Rua Olímpio Soares de Carvalho, 205 - Parque Grajaú',
+  linkMaps:
+    'https://www.google.com/maps/search/?api=1&query=Rua%20Ol%C3%ADmpio%20Soares%20de%20Carvalho%2C%20205%20-%20Parque%20Graja%C3%BA',
   fotoCasal: '',
   contatoEvento: '',
   reservasHabilitadas: true,
-  exibirContagemRegressiva: false,
+  exibirContagemRegressiva: true,
   exibirPrecos: false,
   exibirLinksCompra: true,
   pixHabilitado: PIX_PADRAO.pixHabilitado,
@@ -60,7 +61,22 @@ export function observarConfiguracoes(onData, onError) {
         onData({ ...CONFIGURACAO_FALLBACK });
         return;
       }
-      onData({ ...CONFIGURACAO_FALLBACK, ...snap.data() });
+      const dados = snap.data();
+      const mesclado = { ...CONFIGURACAO_FALLBACK, ...dados };
+      // Se o documento inicial ainda estava sem data/endereço configurados, aplica os dados oficiais do evento
+      if (!String(dados.dataEvento || '').trim()) {
+        mesclado.dataEvento = CONFIGURACAO_FALLBACK.dataEvento;
+        if (dados.exibirContagemRegressiva === false) {
+          mesclado.exibirContagemRegressiva = CONFIGURACAO_FALLBACK.exibirContagemRegressiva;
+        }
+      }
+      if (!String(dados.enderecoEvento || '').trim()) {
+        mesclado.enderecoEvento = CONFIGURACAO_FALLBACK.enderecoEvento;
+      }
+      if (!String(dados.linkMaps || '').trim()) {
+        mesclado.linkMaps = CONFIGURACAO_FALLBACK.linkMaps;
+      }
+      onData(mesclado);
     },
     (err) => {
       if (onError) onError(err);
