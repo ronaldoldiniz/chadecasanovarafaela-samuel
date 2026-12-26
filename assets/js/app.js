@@ -14,7 +14,7 @@ import {
   query,
 } from 'https://www.gstatic.com/firebasejs/11.3.1/firebase-firestore.js';
 import { observarCategorias } from './categorias.js';
-import { observarConfiguracoes } from './configuracoes.js';
+import { CONFIGURACAO_FALLBACK, observarConfiguracoes } from './configuracoes.js';
 import { db, isFirebaseConfigured } from './firebase-config.js';
 import { atualizarConfiguracoesPix, inicializarModalPix } from './pix.js';
 import {
@@ -159,6 +159,20 @@ function aplicarConfiguracoesNaHome(cfg) {
   const temLocal = Boolean(cfg.localEvento && cfg.localEvento.trim());
   const temEnd = Boolean(cfg.enderecoEvento && cfg.enderecoEvento.trim());
   const mapsSeguro = validarUrlSegura(cfg.linkMaps, false);
+
+  const heroMetaEl = document.getElementById('hero-event-meta');
+  const heroDateEl = document.getElementById('hero-event-date');
+  const heroPlaceEl = document.getElementById('hero-event-place');
+  if (heroMetaEl) {
+    heroMetaEl.classList.toggle('hidden', !temData && !temLocal && !temEnd);
+    if (heroDateEl) {
+      const textoData = temData ? formatarDataBR(cfg.dataEvento) : '';
+      heroDateEl.textContent = temHora && textoData ? `${textoData} às ${cfg.horarioEvento}` : textoData;
+    }
+    if (heroPlaceEl) {
+      heroPlaceEl.textContent = temEnd ? cfg.enderecoEvento : temLocal ? cfg.localEvento : '';
+    }
+  }
 
   if (factData && valData) {
     factData.classList.toggle('hidden', !temData);
@@ -311,6 +325,7 @@ function iniciar() {
   registrarServiceWorker();
   inicializarCompartilhamentoModal();
   inicializarModalPix();
+  aplicarConfiguracoesNaHome(CONFIGURACAO_FALLBACK);
   renderizarCategoriasDestaque();
   atualizarIcones();
 

@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'cha-casa-nova-rs-v2.2.0';
+const CACHE_VERSION = 'cha-casa-nova-rs-v2.3.0';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 
 const PRECACHE_ASSETS = [

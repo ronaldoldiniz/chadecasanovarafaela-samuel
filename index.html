@@ -103,6 +103,11 @@
             <p id="hero-eyebrow-text" class="hero-eyebrow">Chá de Casa Nova — Rafaela &amp; Samuel</p>
             <h1 class="hero-headline">Todo lar começa com amor.</h1>
             <p class="hero-subcopy">Faça parte dessa nova história com a gente.</p>
+            <p id="hero-event-meta" class="hero-event-meta">
+              <span><i data-lucide="calendar" aria-hidden="true"></i> <span id="hero-event-date">16/01/2027</span></span>
+              <span aria-hidden="true">•</span>
+              <span><i data-lucide="map-pin" aria-hidden="true"></i> <span id="hero-event-place">Rua Olímpio Soares de Carvalho, 205 - Parque Grajaú</span></span>
+            </p>
 
             <div class="hero-cta-group">
               <a href="./presentes.html" class="btn hero-btn-primary">
@@ -187,18 +192,18 @@
         </div>
       </section>
 
-      <!-- 3. Informações do Evento (exibida somente quando configurada no Firestore) -->
-      <section id="informacoes-evento" class="event-strip-section hidden" aria-label="Informações do evento">
+      <!-- 3. Informações do Evento (atualizadas automaticamente pelo Firestore) -->
+      <section id="informacoes-evento" class="event-strip-section" aria-label="Informações do evento">
         <div class="container">
           <div class="event-bento">
             <div class="event-facts-grid">
-              <div id="fact-data" class="event-fact hidden">
+              <div id="fact-data" class="event-fact">
                 <span class="event-fact-icon" aria-hidden="true">
                   <i data-lucide="calendar"></i>
                 </span>
                 <div>
                   <p class="event-fact-label">Data</p>
-                  <p id="event-date-value" class="event-fact-value"></p>
+                  <p id="event-date-value" class="event-fact-value">16/01/2027</p>
                 </div>
               </div>
 
@@ -212,20 +217,20 @@
                 </div>
               </div>
 
-              <div id="fact-local" class="event-fact hidden">
+              <div id="fact-local" class="event-fact">
                 <span class="event-fact-icon" aria-hidden="true">
                   <i data-lucide="map-pin"></i>
                 </span>
                 <div>
-                  <p class="event-fact-label">Local</p>
-                  <p id="event-location-value" class="event-fact-value"></p>
+                  <p class="event-fact-label">Endereço</p>
+                  <p id="event-location-value" class="event-fact-value">Rua Olímpio Soares de Carvalho, 205 - Parque Grajaú</p>
                   <p id="event-address-value" class="event-fact-sub hidden"></p>
                   <a
                     id="event-map-link"
-                    href="#"
+                    href="https://www.google.com/maps/search/?api=1&query=Rua%20Ol%C3%ADmpio%20Soares%20de%20Carvalho%2C%20205%20-%20Parque%20Graja%C3%BA"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="btn btn-secondary btn-sm hidden"
+                    class="btn btn-secondary btn-sm"
                     style="margin-top: 0.6rem;"
                   >
                     <i data-lucide="navigation" aria-hidden="true"></i>
@@ -235,7 +240,7 @@
               </div>
             </div>
 
-            <div id="countdown-box" class="countdown-compact hidden" aria-live="polite">
+            <div id="countdown-box" class="countdown-compact" aria-live="polite">
               <p id="countdown-label" class="countdown-title">Contagem regressiva para o encontro</p>
               <div class="countdown-cards">
                 <div class="countdown-card">
